@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play build (gradle bundleRelease -Pplay, see app/build.gradle): Play installs the
+     updates, so the in-app updater and its permission are taken out. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+
+    <application>
+        <receiver android:name=".Updater$InstallResult" tools:node="remove" />
+    </application>
+</manifest>

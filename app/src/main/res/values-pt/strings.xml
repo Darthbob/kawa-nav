@@ -147,6 +147,17 @@
     <string name="main_affiliation_notice">O KawaNav é um projeto independente, sem vínculo nem apoio da Kawasaki ou do Google.</string>
     <string name="settings_about_data">Dados das estradas © colaboradores do OpenStreetMap, disponíveis sob a Open Database License (ODbL), baixados do Geofabrik.</string>
     <string name="settings_about_licence">KawaNav © 2026 Darthbob e jackyes. Software livre sob a GNU General Public License v3, sem qualquer garantia. Código-fonte: github.com/Darthbob/kawa-nav</string>
+    <string name="map_consent_title">Mostrar o mapa do OpenStreetMap?</string>
+    <string name="map_consent_message">O mapa só é mostrado se aceitares. O KawaNav carrega então as suas imagens de openstreetmap.org para a zona que estás a ver: o OpenStreetMap vê essa zona e o teu endereço IP. Sem mapa, o trajeto e a rota são desenhados sobre um fundo simples.\n\nPodes mudar isto a qualquer momento: Definições, %1$s, %2$s.</string>
+    <string name="map_consent_accept">Aceitar</string>
+    <string name="map_consent_decline">Recusar</string>
+    <string name="settings_privacy">Privacidade</string>
+    <string name="settings_privacy_sub">O que o KawaNav faz com os teus dados</string>
+    <string name="settings_google_play">KawaNav no Google Play</string>
+    <string name="settings_google_play_sub">Abre a página da app na Play Store</string>
+    <string name="settings_privacy_text">O KawaNav não recolhe dados pessoais: sem conta, sem publicidade, sem análise, sem servidor próprio. O que grava (passeios com o trajeto GPS, dados da mota, abastecimentos, manutenção, definições) fica no teu telemóvel.\n\nLocalização: usada só no telemóvel, para os avisos de curva, a navegação e a gravação de passeios, após o arranque automático também em segundo plano. Não é enviada para lado nenhum.\n\nBluetooth: só para o painel da tua mota.\n\nNotificações: o KawaNav lê as indicações do Google Maps e, para os ícones no painel, que tipo de notificação chegou (chamada, mensagem, e-mail). Nada disso é guardado ou enviado.\n\nOs dados só saem do telemóvel quando és tu a iniciar:\n• Mapa: só depois de aceitares, as suas imagens vêm de openstreetmap.org, que vê a zona mostrada e o teu endereço IP.\n• Pesquisa de locais no planeador: o texto pesquisado, ou o ponto que tocas, vai para o serviço de localização do telemóvel (na maioria dos telemóveis, o da Google).\n• Abrir no Google Maps: o Google Maps recebe o local.\n• Os mapas offline são descarregados de download.geofabrik.de; nada sobre ti é enviado.\n• Exportar e partilhar: os ficheiros vão só para onde os envias.\n• A cópia de segurança do Android pode guardar os teus dados com encriptação ponto a ponto na tua própria conta Google; ativas ou desativas nas definições do telemóvel.</string>
+    <string name="settings_privacy_updates">A versão do GitHub pergunta ainda ao github.com se há uma versão nova, no máximo a cada 6 horas.</string>
+    <string name="settings_privacy_contact">Perguntas sobre privacidade: github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Versão %1$s</string>
     <string name="settings_log_none">Nenhum registro para exportar</string>
     <plurals name="settings_log_files">
@@ -298,6 +309,10 @@
     <string name="turn_departure">Partida</string>
     <string name="turn_destination">Destino</string>
     <string name="turn_waypoint">Parada %1$d</string>
+    <string name="main_play_title">O KawaNav está no Google Play</string>
+    <string name="main_play_text">Instala o KawaNav a partir do Google Play por cima desta versão: as tuas viagens, definições e mapas offline ficam, e a partir daí o Play mantém-no atualizado. Se ficares, as atualizações continuam a chegar do GitHub como antes.</string>
+    <string name="main_play_open">Abrir o Google Play</string>
+    <string name="main_play_stay">Ficar com o GitHub</string>
     <string name="main_update_title">O KawaNav %1$s está disponível</string>
     <string name="main_update_downloading">Baixando o KawaNav %1$s</string>
 
@@ -956,7 +971,7 @@
     <string name="record_paused_title">Passeio pausado</string>
     <string name="common_what_options">O que significam as opções?</string>
     <string name="bg_location_title">Localização: “Permitir o tempo todo”</string>
-    <string name="bg_location_message">O início automático abre o KawaNav enquanto o celular está bloqueado no bolso. Para mostrar então os avisos de curva, o KawaNav precisa do GPS em segundo plano.\n\nNa próxima tela, escolha “Permitir o tempo todo”.\n\nSem isso, as setas do Google Maps ainda funcionam, mas os avisos de curva só começam depois que você abre o KawaNav.</string>
+    <string name="bg_location_message">O KawaNav coleta sua localização para mostrar os avisos de curva no painel da moto e gravar seu passeio, mesmo quando o app está fechado ou não está em uso: o início automático abre o KawaNav enquanto o celular está bloqueado no bolso. Sua localização só é processada no celular e não é compartilhada.\n\nNa próxima tela, escolha “Permitir o tempo todo”.\n\nSem isso, as setas do Google Maps ainda funcionam, mas os avisos de curva só começam depois que você abre o KawaNav.</string>
 
     <!-- Service: with values -->
     <string name="bridge_not_taken">Não aceito: a moto respondeu %1$s.</string>

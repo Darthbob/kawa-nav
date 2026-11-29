@@ -25,6 +25,27 @@ Pushes that do not change the version are only built and tested (CI). A failed r
 publishes nothing (at most a draft release is left: delete it under Releases); fix the cause and
 push again.
 
+## Google Play
+
+Play gets a bundle built on the computer and uploaded by hand in the Play Console (Create new
+release), after the version is on `main`:
+
+    gradle bundleRelease -Pplay
+
+`-Pplay` leaves out the in-app updater and its permission `REQUEST_INSTALL_PACKAGES` (Play installs
+the updates itself and allows no other way); everything else is as in the GitHub APK. The bundle is `app/build/outputs/bundle/release/app-release.aab`,
+signed with the release key from `keystore.properties`. Play takes each versionCode only once.
+
+Play signs the APKs it delivers with the same release key as the GitHub APKs (app signing key upgraded
+from Google's own key in November 2026, with a rotation proof for the first Play testers' installs). So
+the Play version installs over a GitHub APK and keeps the rider's data. Give each version the same
+versionCode and versionName on both: the GitHub updater compares versionName, Play versionCode.
+
+The one exception is the switch: 1.5.0 (versionCode 40) is GitHub only and offers Google Play once
+after the update (`MainActivity.offerPlay`). Play's first public release is 1.5.1 (versionCode 41),
+built from the 1.5.0 code with only the version raised and never merged to `main`, so Play sees it as
+an update over every GitHub install and takes it over. From 1.5.2 on both get the same versions again.
+
 ## The release key on GitHub
 
 Every version is signed with the same key (certificate SHA-256

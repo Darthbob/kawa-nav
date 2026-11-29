@@ -287,7 +287,8 @@ public final class Hub {
     /** When a ride ends after the bike is switched off: an index into {@link RideEnd#labels}. */
     public static final String KEY_RIDE_END = "ride_end";
     /**
-     * OpenStreetMap's map under a recorded ride's track (on unless turned off). The map pictures come from
+     * OpenStreetMap's map under a recorded ride's track and in the planner: off until the rider accepts it
+     * where the map would be (KawaActivity.mapConsent) or switches it on. The map pictures come from
      * openstreetmap.org, which then sees the area looked at: the one thing about a ride that leaves the phone.
      */
     public static final String KEY_RIDE_MAP = "ride_map";

@@ -62,10 +62,10 @@ public final class TrackView extends View {
     /** The rider zoomed or moved the map: a new size of the view keeps it, instead of fitting the ride again. */
     private boolean moved;
 
-    /** The map is drawn unless the rider turned it off ({@link Hub#KEY_RIDE_MAP}). */
+    /** The map is drawn once the rider accepted it ({@link Hub#KEY_RIDE_MAP}). */
     public TrackView(Context context) {
         super(context);
-        boolean map = Hub.prefs(context).getBoolean(Hub.KEY_RIDE_MAP, true);
+        boolean map = Hub.prefs(context).getBoolean(Hub.KEY_RIDE_MAP, false);
         density = context.getResources().getDisplayMetrics().density;
         tilePx = MapTiles.TILE * Math.max(1f, density * 0.75f);
         boolean night = Ui.night(context);
@@ -133,6 +133,12 @@ public final class TrackView extends View {
         }
         this.marked = marked;
         if (marked >= 0) showMarked();
+        invalidate();
+    }
+
+    /** Starts drawing OpenStreetMap's map under the track (the rider just accepted it). */
+    public void showMap() {
+        if (tiles == null) tiles = new MapTiles(getContext(), this::postInvalidateOnAnimation);
         invalidate();
     }
 

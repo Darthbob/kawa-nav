@@ -83,6 +83,7 @@ public class MainActivity extends KawaActivity {
     private boolean listenerSettingsOpened; // notification access settings opened, see onResume
     // in-app update
     private static final String KEY_UPDATE_SKIPPED = "update_skipped"; // version the user skipped
+    private static final String KEY_PLAY_OFFERED = "play_offered"; // the Google Play notice was shown
     // when the last update check ran: the notification listener keeps the process alive for days, so it
     // is checked again whenever the app is opened and this is long enough ago; 0 = not yet, or it failed
     private static volatile long updateCheckedAt;
@@ -227,7 +228,7 @@ public class MainActivity extends KawaActivity {
         }
         handler.post(this::continueSetup);
         long now = System.currentTimeMillis();
-        if (now - updateCheckedAt >= UPDATE_CHECK_MS) {
+        if (!BuildConfig.PLAY && now - updateCheckedAt >= UPDATE_CHECK_MS) { // not in the Play build: Play updates it
             updateCheckedAt = now;
             checkForUpdate();
         }
@@ -320,6 +321,35 @@ public class MainActivity extends KawaActivity {
             return;
         }
         prefs.edit().putInt(KEY_SETUP_STEP, SETUP_STEPS).apply(); // nothing left to ask for
+        offerPlay();
+    }
+
+    /**
+     * Once, in the GitHub build of a rider who updated it (not a new install): KawaNav is on Google Play,
+     * which installs over this version, keeps the data and takes over the updates.
+     */
+    private void offerPlay() {
+        if (BuildConfig.PLAY || prefs.getBoolean(KEY_PLAY_OFFERED, false) || !updatedBefore()) return;
+        prefs.edit().putBoolean(KEY_PLAY_OFFERED, true).apply();
+        Logger.log("Google Play offered");
+        setupDialog = true; // an update offered meanwhile waits for the next start
+        new AlertDialog.Builder(this)
+                .setTitle(Lang.t(R.string.main_play_title))
+                .setMessage(Lang.t(R.string.main_play_text))
+                .setPositiveButton(Lang.t(R.string.main_play_open), (d, w) -> openPlayPage())
+                .setNegativeButton(Lang.t(R.string.main_play_stay), null)
+                .setOnDismissListener(d -> setupDialog = false)
+                .show();
+    }
+
+    /** Whether this install was updated at least once, rather than installed fresh. */
+    private boolean updatedBefore() {
+        try {
+            android.content.pm.PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return p.lastUpdateTime > p.firstInstallTime;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     /**
