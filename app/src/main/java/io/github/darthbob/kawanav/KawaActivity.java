@@ -1159,6 +1159,41 @@ public abstract class KawaActivity extends Activity {
                 .show();
     }
 
+    /**
+     * Asked before OpenStreetMap's map is loaded: this panel stands in for the map until the rider decides,
+     * the answer is kept in {@link Hub#KEY_RIDE_MAP} (and can be changed in the settings), and
+     * {@code decided} gets true for the map, false for a plain background. The caller gives the panel its
+     * background. Null when the rider already decided (here or with the switch in the settings).
+     */
+    protected LinearLayout mapConsent(java.util.function.Consumer<Boolean> decided) {
+        if (prefs.contains(Hub.KEY_RIDE_MAP)) return null;
+        LinearLayout c = column();
+        c.setPadding(dp(Ui.CARD_PAD_H), dp(Ui.CARD_PAD_V), dp(Ui.CARD_PAD_H), dp(Ui.CARD_PAD_V));
+        c.addView(cardTitle(Lang.t(R.string.map_consent_title)));
+        TextView t = text(14, false);
+        t.setText(Lang.t(R.string.map_consent_message, Lang.t(R.string.settings_section_recording),
+                Lang.t(R.string.settings_ride_map)));
+        t.setPadding(0, dp(Ui.SPACE1), 0, dp(Ui.SPACE3));
+        c.addView(t);
+        LinearLayout buttons = row();
+        View.OnClickListener answer = v -> {
+            boolean yes = v.getTag() == Boolean.TRUE;
+            prefs.edit().putBoolean(Hub.KEY_RIDE_MAP, yes).apply();
+            c.setVisibility(View.GONE);
+            decided.accept(yes);
+        };
+        Button no = secondaryButton(Lang.t(R.string.map_consent_decline), answer);
+        no.setTag(Boolean.FALSE);
+        Button yes = primaryButton(Lang.t(R.string.map_consent_accept), answer);
+        yes.setTag(Boolean.TRUE);
+        LinearLayout.LayoutParams gap = weight();
+        gap.rightMargin = dp(Ui.SPACE2);
+        buttons.addView(no, gap);
+        buttons.addView(yes, weight());
+        c.addView(buttons);
+        return c;
+    }
+
     // ------------------------------------------------------------------ layout params
 
     protected int dp(int v) {
@@ -1178,5 +1213,15 @@ public abstract class KawaActivity extends Activity {
 
     protected LinearLayout.LayoutParams matchWrap() {
         return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    /** KawaNav's store page: the Play Store opens it, or the browser on a phone without it. */
+    void openPlayPage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+        } catch (android.content.ActivityNotFoundException e) {
+            Logger.log("No app for the Play Store page: " + e);
+        }
     }
 }

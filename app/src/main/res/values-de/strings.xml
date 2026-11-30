@@ -146,6 +146,17 @@
     <string name="main_affiliation_notice">KawaNav ist ein unabhängiges Projekt, nicht mit Kawasaki oder Google verbunden oder von ihnen unterstützt.</string>
     <string name="settings_about_data">Straßendaten © OpenStreetMap-Mitwirkende, verfügbar unter der Open Database License (ODbL), heruntergeladen von Geofabrik.</string>
     <string name="settings_about_licence">KawaNav © 2026 Darthbob und jackyes. Freie Software unter der GNU General Public License v3, ohne jede Gewährleistung. Quellcode: github.com/Darthbob/kawa-nav</string>
+    <string name="map_consent_title">Karte von OpenStreetMap anzeigen?</string>
+    <string name="map_consent_message">Die Karte wird nur angezeigt, wenn du zustimmst. KawaNav lädt ihre Bilder dann für den Ausschnitt, den du ansiehst, von openstreetmap.org: OpenStreetMap sieht diesen Ausschnitt und deine IP-Adresse. Ohne Karte werden Spur und Route auf schlichtem Hintergrund gezeigt.\n\nDu kannst das jederzeit ändern: Einstellungen, %1$s, %2$s.</string>
+    <string name="map_consent_accept">Zustimmen</string>
+    <string name="map_consent_decline">Ablehnen</string>
+    <string name="settings_privacy">Datenschutz</string>
+    <string name="settings_privacy_sub">Was KawaNav mit deinen Daten macht</string>
+    <string name="settings_google_play">KawaNav bei Google Play</string>
+    <string name="settings_google_play_sub">Öffnet die Seite der App im Play Store</string>
+    <string name="settings_privacy_text">KawaNav erhebt keine personenbezogenen Daten: kein Konto, keine Werbung, keine Analyse, kein eigener Server. Was die App aufzeichnet (Fahrten mit GPS-Spur, Daten des Motorrads, Tankbuch, Wartung, Einstellungen), bleibt auf deinem Handy.\n\nStandort: nur auf dem Handy, für Kurvenwarnungen, Navigation und Fahrtaufzeichnung, nach dem Autostart auch im Hintergrund. Er wird nirgendwohin gesendet.\n\nBluetooth: nur zum Display deines Motorrads.\n\nBenachrichtigungen: KawaNav liest die Abbiegehinweise von Google Maps und, für die Symbole im Display, welche Art Benachrichtigung kam (Anruf, Nachricht, E-Mail). Davon wird nichts gespeichert oder gesendet.\n\nDaten verlassen das Handy nur, wenn du es auslöst:\n• Karte: erst nach deiner Zustimmung kommen ihre Bilder von openstreetmap.org; OpenStreetMap sieht den gezeigten Ausschnitt und deine IP-Adresse.\n• Ortssuche im Routenplaner: der Suchtext oder der angetippte Punkt geht an den Ortsdienst deines Handys (auf den meisten Handys den von Google).\n• In Google Maps öffnen: Google Maps bekommt den Ort.\n• Offline-Karten werden von download.geofabrik.de geladen; dabei wird nichts über dich gesendet.\n• Exportieren und Teilen: Dateien gehen nur dorthin, wohin du sie schickst.\n• Androids Backup kann deine Daten Ende-zu-Ende-verschlüsselt in deinem eigenen Google-Konto sichern; du schaltest es in den Einstellungen des Handys ein oder aus.</string>
+    <string name="settings_privacy_updates">Die Version von GitHub fragt außerdem höchstens alle 6 Stunden bei github.com nach einer neuen Version.</string>
+    <string name="settings_privacy_contact">Fragen zum Datenschutz: github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_log_none">Kein Protokoll zum Exportieren</string>
     <plurals name="settings_log_files">
@@ -295,6 +306,10 @@
     <string name="turn_departure">Start</string>
     <string name="turn_destination">Ziel</string>
     <string name="turn_waypoint">Zwischenziel %1$d</string>
+    <string name="main_play_title">KawaNav gibt es bei Google Play</string>
+    <string name="main_play_text">Installiere KawaNav aus Google Play über diese Version: Deine Fahrten, Einstellungen und Offline-Karten bleiben, und Play hält die App ab dann aktuell. Wenn du bleibst, kommen die Updates wie bisher von GitHub.</string>
+    <string name="main_play_open">Google Play öffnen</string>
+    <string name="main_play_stay">Bei GitHub bleiben</string>
     <string name="main_update_title">KawaNav %1$s ist verfügbar</string>
     <string name="main_update_downloading">KawaNav %1$s wird heruntergeladen</string>
 
@@ -944,7 +959,7 @@
     <string name="record_paused_title">Fahrt pausiert</string>
     <string name="common_what_options">Was bedeuten die Optionen?</string>
     <string name="bg_location_title">Standort: „Immer zulassen“</string>
-    <string name="bg_location_message">Der Autostart startet KawaNav, während dein Handy gesperrt in der Tasche steckt. Um dann Kurvenwarnungen zu zeigen, braucht KawaNav GPS im Hintergrund.\n\nWähle auf dem nächsten Bildschirm „Immer zulassen“.\n\nOhne das funktionieren die Pfeile von Google Maps trotzdem, aber die Kurvenwarnungen beginnen erst, wenn du KawaNav öffnest.</string>
+    <string name="bg_location_message">KawaNav erfasst deinen Standort, um Kurvenwarnungen im Display des Motorrads zu zeigen und deine Fahrt aufzuzeichnen, auch wenn die App geschlossen ist oder nicht verwendet wird: Der Autostart startet KawaNav, während dein Handy gesperrt in der Tasche steckt. Der Standort wird nur auf deinem Handy verarbeitet und nicht weitergegeben.\n\nWähle auf dem nächsten Bildschirm „Immer zulassen“.\n\nOhne das funktionieren die Pfeile von Google Maps trotzdem, aber die Kurvenwarnungen beginnen erst, wenn du KawaNav öffnest.</string>
 
     <!-- Service: with values -->
     <string name="bridge_not_taken">Nicht übernommen: Das Motorrad hat %1$s.</string>

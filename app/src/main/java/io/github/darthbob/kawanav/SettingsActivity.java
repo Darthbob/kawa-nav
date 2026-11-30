@@ -438,7 +438,7 @@ public class SettingsActivity extends KawaActivity {
                 RideEnd.labels(), prefs.getInt(Hub.KEY_RIDE_END, RideEnd.DEFAULT),
                 pos -> prefs.edit().putInt(Hub.KEY_RIDE_END, pos).apply()));
         addRow(c, switchRow(Lang.t(R.string.settings_ride_map), Lang.t(R.string.settings_ride_map_sub),
-                Hub.KEY_RIDE_MAP, true));
+                Hub.KEY_RIDE_MAP, false));
         addRow(c, listRow(R.drawable.ic_list, Lang.t(R.string.settings_rides), Lang.t(R.string.settings_rides_sub),
                 null, true, v -> openTab(TAB_RIDES, null)));
         return c;
@@ -522,8 +522,23 @@ public class SettingsActivity extends KawaActivity {
         t.setAutoLinkMask(android.text.util.Linkify.WEB_URLS);
         t.setLinkTextColor(Ui.accentText(night));
         c.addView(t);
+        addRow(c, listRow(R.drawable.ic_info, Lang.t(R.string.settings_privacy), Lang.t(R.string.settings_privacy_sub),
+                null, false, v -> showPrivacy()));
         addRow(c, listRow(R.drawable.ic_download, Lang.t(R.string.settings_export_log), Lang.t(R.string.settings_export_log_sub), null, false, v -> exportLog()));
+        addRow(c, listRow(R.drawable.ic_star, Lang.t(R.string.settings_google_play), Lang.t(R.string.settings_google_play_sub),
+                null, false, v -> openPlayPage()));
         return c;
+    }
+
+    /** What KawaNav does with the rider's data (Play asks for it in the app as well as in the store listing). */
+    private void showPrivacy() {
+        new AlertDialog.Builder(this)
+                .setTitle(Lang.t(R.string.settings_privacy))
+                .setMessage(Lang.t(R.string.settings_privacy_text)
+                        + (BuildConfig.PLAY ? "" : "\n\n" + Lang.t(R.string.settings_privacy_updates))
+                        + "\n\n" + Lang.t(R.string.settings_privacy_contact))
+                .setPositiveButton(Lang.t(R.string.main_notice_ok), null)
+                .show();
     }
 
     /**

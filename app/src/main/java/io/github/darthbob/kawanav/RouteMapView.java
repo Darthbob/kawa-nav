@@ -168,7 +168,7 @@ public final class RouteMapView extends View {
         border.setColor(night ? 0xB3FF6B6B : 0xB3D32F2F);
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         if (night) tilePaint.setColorFilter(darkMap());
-        if (Hub.prefs(context).getBoolean(Hub.KEY_RIDE_MAP, true)) tiles = new MapTiles(context, this::postInvalidateOnAnimation);
+        if (Hub.prefs(context).getBoolean(Hub.KEY_RIDE_MAP, false)) tiles = new MapTiles(context, this::postInvalidateOnAnimation);
         scaler = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
             public boolean onScale(ScaleGestureDetector d) {
@@ -622,6 +622,12 @@ public final class RouteMapView extends View {
             cx = px - ox / ppw;
             cy = py - oy / ppw;
         }
+        invalidate();
+    }
+
+    /** Starts drawing OpenStreetMap's map (the rider just accepted it). */
+    public void showMap() {
+        if (tiles == null) tiles = new MapTiles(getContext(), this::postInvalidateOnAnimation);
         invalidate();
     }
 

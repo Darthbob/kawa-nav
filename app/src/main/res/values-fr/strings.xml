@@ -147,6 +147,17 @@
     <string name="main_affiliation_notice">KawaNav est un projet indépendant, ni affilié à Kawasaki ou Google, ni approuvé par eux.</string>
     <string name="settings_about_data">Données routières © contributeurs d’OpenStreetMap, disponibles sous licence Open Database License (ODbL), téléchargées depuis Geofabrik.</string>
     <string name="settings_about_licence">KawaNav © 2026 Darthbob et jackyes. Logiciel libre sous licence GNU General Public License v3, sans aucune garantie. Code source : github.com/Darthbob/kawa-nav</string>
+    <string name="map_consent_title">Afficher la carte d\'OpenStreetMap ?</string>
+    <string name="map_consent_message">La carte ne s\'affiche que si tu acceptes. KawaNav charge alors ses images depuis openstreetmap.org pour la zone que tu regardes : OpenStreetMap voit cette zone et ton adresse IP. Sans carte, la trace et l\'itinéraire sont dessinés sur un fond uni.\n\nTu peux le changer à tout moment : Réglages, %1$s, %2$s.</string>
+    <string name="map_consent_accept">Accepter</string>
+    <string name="map_consent_decline">Refuser</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="settings_privacy_sub">Ce que KawaNav fait de tes données</string>
+    <string name="settings_google_play">KawaNav sur Google Play</string>
+    <string name="settings_google_play_sub">Ouvre la page de l\'appli dans le Play Store</string>
+    <string name="settings_privacy_text">KawaNav ne collecte aucune donnée personnelle : pas de compte, pas de publicité, pas d\'analyse, pas de serveur à lui. Ce qu\'il enregistre (trajets avec leur trace GPS, données de la moto, pleins, entretien, réglages) reste sur ton téléphone.\n\nPosition : utilisée uniquement sur le téléphone, pour les alertes de virage, la navigation et l\'enregistrement des trajets, après le démarrage automatique aussi en arrière-plan. Elle n\'est envoyée nulle part.\n\nBluetooth : uniquement vers le tableau de bord de ta moto.\n\nNotifications : KawaNav lit les indications de Google Maps et, pour les icônes du tableau de bord, le type de notification reçue (appel, message, e-mail). Rien de cela n\'est enregistré ni envoyé.\n\nLes données ne quittent le téléphone que lorsque tu le déclenches :\n• Carte : seulement après ton accord, ses images viennent d\'openstreetmap.org, qui voit la zone affichée et ton adresse IP.\n• Recherche de lieux dans le planificateur : le texte recherché, ou le point que tu touches, va au service de localisation du téléphone (sur la plupart des téléphones, celui de Google).\n• Ouvrir dans Google Maps : Google Maps reçoit le lieu.\n• Les cartes hors ligne sont téléchargées depuis download.geofabrik.de ; rien sur toi n\'est envoyé.\n• Exporter et partager : les fichiers vont seulement là où tu les envoies.\n• La sauvegarde d\'Android peut garder tes données chiffrées de bout en bout dans ton propre compte Google ; tu l\'actives ou la désactives dans les réglages du téléphone.</string>
+    <string name="settings_privacy_updates">La version de GitHub demande aussi à github.com s\'il y a une nouvelle version, au plus toutes les 6 heures.</string>
+    <string name="settings_privacy_contact">Questions sur la confidentialité : github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_log_none">Aucun journal à exporter</string>
     <plurals name="settings_log_files">
@@ -298,6 +309,10 @@
     <string name="turn_departure">Départ</string>
     <string name="turn_destination">Destination</string>
     <string name="turn_waypoint">Étape %1$d</string>
+    <string name="main_play_title">KawaNav est sur Google Play</string>
+    <string name="main_play_text">Installe KawaNav depuis Google Play par-dessus cette version : tes trajets, tes réglages et tes cartes hors ligne restent, et Play la tient ensuite à jour. Si tu restes, les mises à jour continuent d\'arriver de GitHub comme avant.</string>
+    <string name="main_play_open">Ouvrir Google Play</string>
+    <string name="main_play_stay">Rester sur GitHub</string>
     <string name="main_update_title">KawaNav %1$s est disponible</string>
     <string name="main_update_downloading">Téléchargement de KawaNav %1$s</string>
 
@@ -956,7 +971,7 @@
     <string name="record_paused_title">Trajet en pause</string>
     <string name="common_what_options">Que signifient les options ?</string>
     <string name="bg_location_title">Position : « Toujours autoriser »</string>
-    <string name="bg_location_message">Le démarrage automatique lance KawaNav pendant que votre téléphone est verrouillé dans votre poche. Pour afficher alors les alertes de virage, KawaNav a besoin du GPS en arrière-plan.\n\nSur l’écran suivant, choisissez « Toujours autoriser ».\n\nSans cela, les flèches de Google Maps marchent quand même, mais les alertes de virage ne commencent qu’après l’ouverture de KawaNav.</string>
+    <string name="bg_location_message">KawaNav collecte votre position pour afficher les alertes de virage sur l’écran de la moto et enregistrer votre trajet, même lorsque l’app est fermée ou n’est pas utilisée : le démarrage automatique lance KawaNav pendant que votre téléphone est verrouillé dans votre poche. Votre position est traitée uniquement sur votre téléphone et n’est pas partagée.\n\nSur l’écran suivant, choisissez « Toujours autoriser ».\n\nSans cela, les flèches de Google Maps marchent quand même, mais les alertes de virage ne commencent qu’après l’ouverture de KawaNav.</string>
 
     <!-- Service: with values -->
     <string name="bridge_not_taken">Non accepté : la moto a répondu %1$s.</string>

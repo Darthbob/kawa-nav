@@ -168,15 +168,20 @@ The log, the debug tools, the exported files and the release notes stay in Engli
 
 ## 📦 Install
 
-1. Download the APK from the [Releases](../../releases) page and open it on the phone (allow
-   installing apps from your browser or file manager when Android asks). Later versions: KawaNav
-   offers them itself when you open it (it looks for one at most every 6 hours).
+1. Install KawaNav from [Google Play](https://play.google.com/store/apps/details?id=io.github.darthbob.kawanav),
+   which keeps it up to date. Or download the APK from the [Releases](../../releases) page and open it
+   on the phone (allow installing apps from your browser or file manager when Android asks). Later
+   versions: KawaNav offers them itself when you open it (it looks for one at most every 6 hours).
+   Both are the same app signed with the same key, so Play can be installed over the APK at any time and
+   keeps your rides and settings (Settings → About → **KawaNav on Google Play** opens its page); from
+   then on Play updates it.
 2. Open KawaNav. On the first start it walks you through pairing, permissions and notification
    access, explaining each step. Anything missing later shows up in an **orange banner** at the top
    of Home, each item with a button that fixes it.
 
 🔒 **Notification access greyed out?** Android 13 and newer protect notification access ("Restricted
-setting") for apps installed from a downloaded APK instead of an app store. Unlock it once:
+setting") for apps installed from a downloaded APK instead of an app store (not when installed from
+Google Play). Unlock it once:
 
 1. In the notification access screen, tap KawaNav and its greyed-out switch once. Android refuses
    ("App was denied access"), but only after this attempt does the menu entry in step 2 appear.
@@ -613,7 +618,9 @@ opens it.
 
 Everything stays on the phone: no account, no upload. The one exception is the map under a track: its
 pictures come from openstreetmap.org, which so sees the area of the map you look at (not the track, nor
-any of the ride's values); switch "Map under the track" off and nothing is fetched. Only Android's own
+any of the ride's values). It is only loaded after you accept it: the first time a ride or the route
+planner would show it, KawaNav asks in its place, and "Map under the track" in the settings changes
+the answer later. Only Android's own
 backup takes the rides, the
 refuels, the battery readings, the maintenance log, the settings and the bike's last values along to a new
 phone, and the cloud backup only when it is

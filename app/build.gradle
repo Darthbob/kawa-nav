@@ -8,6 +8,11 @@ def keystoreFile = rootProject.file('keystore.properties')
 def keystore = new Properties()
 if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
 
+// Google Play build: gradle bundleRelease -Pplay (BuildConfig.PLAY). Play installs the updates itself
+// and allows no other way, so this build has no in-app updater and src/play/AndroidManifest.xml takes
+// out REQUEST_INSTALL_PACKAGES. The GitHub APKs are built without -Pplay.
+def play = project.hasProperty('play')
+
 android {
     namespace 'io.github.darthbob.kawanav'
     compileSdk 36
@@ -16,8 +21,13 @@ android {
         applicationId 'io.github.darthbob.kawanav'
         minSdk 33
         targetSdk 36
-        versionCode 36
-        versionName '1.4.0'
+        versionCode 40
+        versionName '1.5.0'
+        buildConfigField 'boolean', 'PLAY', "${play}"
+    }
+
+    sourceSets {
+        if (play) release.manifest.srcFile 'src/play/AndroidManifest.xml'
     }
 
     // BuildConfig.DEBUG: the debug card (dash icon tests, phone name, Bluetooth service list) only in debug builds

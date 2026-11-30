@@ -39,6 +39,7 @@ public class RideActivity extends KawaActivity {
     private LinearLayout summary;
     private LinearLayout chartCard;
     private LinearLayout trackCard;
+    private View mapCredit;   // OpenStreetMap's credit, shown with the map
     private TrackView track;
     /** Under the map: what the track's colours mean right now. */
     private TextView trackNote;
@@ -151,17 +152,35 @@ public class RideActivity extends KawaActivity {
         frame.addView(track, new android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
-        if (track.hasMap()) {
-            android.widget.FrameLayout.LayoutParams at = new android.widget.FrameLayout.LayoutParams(
-                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
-                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
-                    android.view.Gravity.BOTTOM | android.view.Gravity.END);
-            at.setMargins(0, 0, dp(Ui.SPACE1), dp(Ui.SPACE1));   // clear of the round corner
-            frame.addView(attribution(), at);
-        }
+        android.widget.FrameLayout.LayoutParams at = new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM | android.view.Gravity.END);
+        at.setMargins(0, 0, dp(Ui.SPACE1), dp(Ui.SPACE1));   // clear of the round corner
+        mapCredit = attribution();
+        mapCredit.setVisibility(track.hasMap() ? View.VISIBLE : View.GONE);
+        frame.addView(mapCredit, at);
         LinearLayout.LayoutParams lp = matchWrap();
         lp.height = dp(260);
         lp.setMargins(0, dp(Ui.SPACE2), 0, dp(Ui.SPACE2));
+        // asked in the track's place first, then the track with or without the map
+        LinearLayout consent = mapConsent(yes -> {
+            if (yes) {
+                track.showMap();
+                mapCredit.setVisibility(View.VISIBLE);
+            }
+            frame.setVisibility(View.VISIBLE);
+        });
+        if (consent != null) {
+            GradientDrawable cbg = new GradientDrawable();
+            cbg.setColor(Ui.surfaceSunken(night));
+            cbg.setCornerRadius(dp(Ui.RADIUS_TILE));
+            consent.setBackground(cbg);
+            LinearLayout.LayoutParams clp = matchWrap();
+            clp.setMargins(0, dp(Ui.SPACE2), 0, dp(Ui.SPACE2));
+            c.addView(consent, clp);
+            frame.setVisibility(View.GONE);
+        }
         c.addView(frame, lp);
         trackNote = note("");
         c.addView(trackNote);

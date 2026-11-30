@@ -146,6 +146,17 @@
     <string name="main_affiliation_notice">KawaNav är ett fristående projekt, inte knutet till eller godkänt av Kawasaki eller Google.</string>
     <string name="settings_about_data">Vägdata © OpenStreetMap-bidragsgivare, tillgängliga under Open Database License (ODbL), nedladdade från Geofabrik.</string>
     <string name="settings_about_licence">KawaNav © 2026 Darthbob och jackyes. Fri programvara under GNU General Public License v3, utan någon garanti. Källkod: github.com/Darthbob/kawa-nav</string>
+    <string name="map_consent_title">Visa kartan från OpenStreetMap?</string>
+    <string name="map_consent_message">Kartan visas bara om du godkänner. KawaNav hämtar då dess bilder från openstreetmap.org för området du tittar på: OpenStreetMap ser det området och din IP-adress. Utan karta ritas spåret och rutten på en enkel bakgrund.\n\nDu kan ändra det när som helst: Inställningar, %1$s, %2$s.</string>
+    <string name="map_consent_accept">Godkänn</string>
+    <string name="map_consent_decline">Avböj</string>
+    <string name="settings_privacy">Integritet</string>
+    <string name="settings_privacy_sub">Vad KawaNav gör med dina uppgifter</string>
+    <string name="settings_google_play">KawaNav på Google Play</string>
+    <string name="settings_google_play_sub">Öppnar appens sida i Play Butik</string>
+    <string name="settings_privacy_text">KawaNav samlar inte in några personuppgifter: inget konto, ingen reklam, ingen analys, ingen egen server. Det som spelas in (turer med GPS-spår, motorcykelns data, tankningar, underhåll, inställningar) stannar på din telefon.\n\nPlats: används bara på telefonen, för kurvvarningar, navigering och turinspelning, efter autostart även i bakgrunden. Den skickas ingenstans.\n\nBluetooth: bara till din motorcykels display.\n\nAviseringar: KawaNav läser vägbeskrivningarna från Google Maps och, för symbolerna på displayen, vilken sorts avisering som kom (samtal, meddelande, e-post). Inget av det sparas eller skickas.\n\nUppgifter lämnar telefonen bara när du startar det:\n• Karta: först efter att du godkänt kommer dess bilder från openstreetmap.org, som ser det visade området och din IP-adress.\n• Platssökning i ruttplaneraren: söktexten, eller punkten du trycker på, går till telefonens platstjänst (på de flesta telefoner Googles).\n• Öppna i Google Maps: Google Maps får platsen.\n• Offlinekartor laddas ner från download.geofabrik.de; inget om dig skickas.\n• Exportera och dela: filer går bara dit du skickar dem.\n• Androids säkerhetskopiering kan spara dina uppgifter end-to-end-krypterade i ditt eget Google-konto; du slår på eller av den i telefonens inställningar.</string>
+    <string name="settings_privacy_updates">Versionen från GitHub frågar dessutom github.com efter en ny version, högst var 6:e timme.</string>
+    <string name="settings_privacy_contact">Frågor om integritet: github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_log_none">Ingen logg att exportera</string>
     <plurals name="settings_log_files">
@@ -295,6 +306,10 @@
     <string name="turn_departure">Avfärd</string>
     <string name="turn_destination">Mål</string>
     <string name="turn_waypoint">Delmål %1$d</string>
+    <string name="main_play_title">KawaNav finns på Google Play</string>
+    <string name="main_play_text">Installera KawaNav från Google Play över den här versionen: dina turer, inställningar och offlinekartor finns kvar, och Play håller appen uppdaterad från och med då. Om du stannar kommer uppdateringarna från GitHub som tidigare.</string>
+    <string name="main_play_open">Öppna Google Play</string>
+    <string name="main_play_stay">Stanna kvar på GitHub</string>
     <string name="main_update_title">KawaNav %1$s finns</string>
     <string name="main_update_downloading">Laddar ner KawaNav %1$s</string>
 
@@ -944,7 +959,7 @@
     <string name="record_paused_title">Turen pausad</string>
     <string name="common_what_options">Vad betyder alternativen?</string>
     <string name="bg_location_title">Plats: ”Tillåt alltid”</string>
-    <string name="bg_location_message">Autostart startar KawaNav medan telefonen ligger låst i fickan. För att då visa kurvvarningar behöver KawaNav GPS i bakgrunden.\n\nVälj ”Tillåt alltid” på nästa skärm.\n\nUtan det fungerar Google Maps pilar ändå, men kurvvarningarna börjar först när du öppnar KawaNav.</string>
+    <string name="bg_location_message">KawaNav samlar in din plats för att visa kurvvarningar på motorcykelns display och spela in din åktur, även när appen är stängd eller inte används: autostart startar KawaNav medan telefonen ligger låst i fickan. Platsen behandlas bara på telefonen och delas inte.\n\nVälj ”Tillåt alltid” på nästa skärm.\n\nUtan det fungerar Google Maps pilar ändå, men kurvvarningarna börjar först när du öppnar KawaNav.</string>
 
     <!-- Service: with values -->
     <string name="bridge_not_taken">Inte godtaget: motorcykeln svarade %1$s.</string>

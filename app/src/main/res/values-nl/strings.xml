@@ -146,6 +146,17 @@
     <string name="main_affiliation_notice">KawaNav is een onafhankelijk project, niet verbonden aan of goedgekeurd door Kawasaki of Google.</string>
     <string name="settings_about_data">Weggegevens © OpenStreetMap-bijdragers, beschikbaar onder de Open Database License (ODbL), gedownload van Geofabrik.</string>
     <string name="settings_about_licence">KawaNav © 2026 Darthbob en jackyes. Vrije software onder de GNU General Public License v3, zonder enige garantie. Broncode: github.com/Darthbob/kawa-nav</string>
+    <string name="map_consent_title">De kaart van OpenStreetMap tonen?</string>
+    <string name="map_consent_message">De kaart wordt alleen getoond als je akkoord gaat. KawaNav laadt dan de kaartbeelden van openstreetmap.org voor het gebied dat je bekijkt: OpenStreetMap ziet dat gebied en je IP-adres. Zonder kaart worden het spoor en de route op een effen achtergrond getekend.\n\nJe kunt dit altijd wijzigen: Instellingen, %1$s, %2$s.</string>
+    <string name="map_consent_accept">Akkoord</string>
+    <string name="map_consent_decline">Weigeren</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_sub">Wat KawaNav met je gegevens doet</string>
+    <string name="settings_google_play">KawaNav op Google Play</string>
+    <string name="settings_google_play_sub">Opent de pagina van de app in de Play Store</string>
+    <string name="settings_privacy_text">KawaNav verzamelt geen persoonsgegevens: geen account, geen reclame, geen analyse, geen eigen server. Wat de app opneemt (ritten met hun gps-spoor, gegevens van de motor, tankbeurten, onderhoud, instellingen) blijft op je telefoon.\n\nLocatie: alleen op de telefoon gebruikt, voor bochtwaarschuwingen, navigatie en ritopname, na de autostart ook op de achtergrond. Ze wordt nergens heen gestuurd.\n\nBluetooth: alleen naar het dashboard van je motor.\n\nMeldingen: KawaNav leest de aanwijzingen van Google Maps en, voor de pictogrammen op het dashboard, welk soort melding binnenkwam (oproep, bericht, e-mail). Daarvan wordt niets opgeslagen of verstuurd.\n\nGegevens verlaten de telefoon alleen als jij dat start:\n• Kaart: pas nadat je akkoord gaat, komen de kaartbeelden van openstreetmap.org, dat het getoonde gebied en je IP-adres ziet.\n• Plaatsen zoeken in de routeplanner: de zoektekst, of het punt dat je aantikt, gaat naar de locatiedienst van je telefoon (op de meeste telefoons die van Google).\n• Openen in Google Maps: Google Maps krijgt de plaats.\n• Offline kaarten worden gedownload van download.geofabrik.de; er wordt niets over jou verstuurd.\n• Exporteren en delen: bestanden gaan alleen naar waar jij ze heen stuurt.\n• De back-up van Android kan je gegevens end-to-end versleuteld in je eigen Google-account bewaren; je zet hem aan of uit in de instellingen van de telefoon.</string>
+    <string name="settings_privacy_updates">De versie van GitHub vraagt bovendien hoogstens elke 6 uur aan github.com of er een nieuwe versie is.</string>
+    <string name="settings_privacy_contact">Vragen over privacy: github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Versie %1$s</string>
     <string name="settings_log_none">Geen logboek om te exporteren</string>
     <plurals name="settings_log_files">
@@ -295,6 +306,10 @@
     <string name="turn_departure">Vertrek</string>
     <string name="turn_destination">Bestemming</string>
     <string name="turn_waypoint">Tussenstop %1$d</string>
+    <string name="main_play_title">KawaNav staat op Google Play</string>
+    <string name="main_play_text">Installeer KawaNav uit Google Play over deze versie: je ritten, instellingen en offline kaarten blijven, en Play houdt de app daarna up-to-date. Als je blijft, komen de updates zoals voorheen van GitHub.</string>
+    <string name="main_play_open">Google Play openen</string>
+    <string name="main_play_stay">Bij GitHub blijven</string>
     <string name="main_update_title">KawaNav %1$s is beschikbaar</string>
     <string name="main_update_downloading">KawaNav %1$s wordt gedownload</string>
 
@@ -944,7 +959,7 @@
     <string name="record_paused_title">Rit gepauzeerd</string>
     <string name="common_what_options">Wat betekenen de opties?</string>
     <string name="bg_location_title">Locatie: „Altijd toestaan”</string>
-    <string name="bg_location_message">Het automatisch starten start KawaNav terwijl je telefoon vergrendeld in je zak zit. Om dan bochtwaarschuwingen te tonen, heeft KawaNav gps op de achtergrond nodig.\n\nKies op het volgende scherm „Altijd toestaan”.\n\nZonder dat werken de pijlen van Google Maps toch, maar de bochtwaarschuwingen beginnen pas nadat je KawaNav opent.</string>
+    <string name="bg_location_message">KawaNav verzamelt je locatie om bochtwaarschuwingen op het display van de motor te tonen en je rit op te nemen, ook als de app gesloten is of niet wordt gebruikt: het automatisch starten start KawaNav terwijl je telefoon vergrendeld in je zak zit. Je locatie wordt alleen op je telefoon verwerkt en niet gedeeld.\n\nKies op het volgende scherm „Altijd toestaan”.\n\nZonder dat werken de pijlen van Google Maps toch, maar de bochtwaarschuwingen beginnen pas nadat je KawaNav opent.</string>
 
     <!-- Service: with values -->
     <string name="bridge_not_taken">Niet aangenomen: de motor antwoordde %1$s.</string>

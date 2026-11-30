@@ -163,6 +163,19 @@ public class PlannerActivity extends KawaActivity {
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(MATCH, WRAP, Gravity.TOP);
         tlp.setMargins(dp(Ui.SPACE3), dp(Ui.SPACE3), dp(Ui.SPACE3), 0);
         frame.addView(topBox, tlp);
+        // asked under the bar in the map's place first, then the map with or without its pictures
+        LinearLayout consent = mapConsent(yes -> {
+            if (yes) map.showMap();
+            map.setVisibility(View.VISIBLE);
+        });
+        if (consent != null) {
+            consent.setBackground(rounded(Ui.surface(night), dp(Ui.RADIUS_GROUP)));
+            consent.setElevation(dp(2));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(MATCH, WRAP);
+            clp.topMargin = dp(Ui.SPACE2);
+            topBox.addView(consent, 1, clp);
+            map.setVisibility(View.INVISIBLE);
+        }
 
         sheet = column();
         GradientDrawable sbg = new GradientDrawable();

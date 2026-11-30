@@ -22,6 +22,21 @@ The in-app updater ([Updater.java](app/src/main/java/io/github/darthbob/kawanav/
 offers the newest release to installed apps and reads the changes from `changelog.json` on `main`.
 Pull requests fail when `changelog.json` has no entry for the current versionName.
 
+### Two builds: GitHub and Google Play
+
+The same code makes both. The GitHub APKs (CI, release workflow) are the normal build. The Play
+bundle is built by hand with `gradle bundleRelease -Pplay` and uploaded in the Play Console
+(see [RELEASING.md](docs/RELEASING.md#google-play)). `-Pplay` sets `BuildConfig.PLAY`, and
+`app/src/play/AndroidManifest.xml` changes the merged manifest: the Play build has no in-app
+updater and no `REQUEST_INSTALL_PACKAGES` (Play allows updates only through Play). Everything else
+is the same in both. Play takes each `versionCode` only once: a bundle uploaded and then replaced
+needs the next one.
+
+KawaNav sends nothing off the phone unless the rider asks for it, in both builds: the Play listing
+declares that the app collects and shares no data. A feature that sends data somewhere (a server,
+an online service) stays off until the rider accepts it where it is used, as the OpenStreetMap map
+does (`KawaActivity.mapConsent`), and is listed in the privacy text (`settings_privacy_text`).
+
 User-visible changes that are not released yet can already be added to the top entry of a new,
 higher version in `changelog.json`; the version in `app/build.gradle` decides when it is released.
 
