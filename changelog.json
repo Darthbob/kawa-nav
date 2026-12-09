@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "1.5.2",
+      "changes": [
+        "A language picked under Settings, Appearance, Language shows at once in the version from Google Play too, instead of in English until KawaNav was restarted",
+        "The lists that open from a choice in the settings no longer cut off the bottom of letters such as g and p"
+      ]
+    },
+    {
       "version": "1.5.0",
       "changes": [
         "KawaNav is on Google Play: after this update KawaNav offers once to open its page there, and Settings, About, \"KawaNav on Google Play\" opens it any time. Installed from Play over this version, your rides and settings stay and Play keeps KawaNav up to date; the updates from GitHub carry on as before",

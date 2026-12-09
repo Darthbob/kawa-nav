@@ -10,6 +10,10 @@ same way Kawasaki's Rideology app does (Bluetooth LE, see [docs/PROTOCOL.md](doc
 replaces Rideology's link to the bike.
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=io.github.darthbob.kawanav"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80" alt="Get it on Google Play"></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home-dark.png" width="200" alt="Home in dark mode: link status, what the dash shows, the bike's range, fuel and odometer, and the menu">
   <img src="docs/screenshots/bike-dark.png" width="200" alt="The bike's screen in dark mode: remaining range, fuel gauge, battery and the dash's values">
   <img src="docs/screenshots/rides-light.png" width="200" alt="Riding log in light mode: totals for the week, month and year, records and the recorded rides">
@@ -64,14 +68,14 @@ Z900 (2026, "Kawasaki-ZR900S") with a Pixel 9. Free software under the
   intercom is connected.
 - 🔑 **Starts by itself** when the bike is switched on (or the helmet intercom connects), also with the
   phone locked in a pocket, and stops 5 minutes after the bike is switched off (once a ride being
-  recorded has ended, see [Recording rides](#recording-rides)).
+  recorded has ended, see [Recording rides](#-recording-rides)).
 - 📊 **The bike's own data**: odometer, trip A/B, fuel and range, battery voltage, outside and engine
   temperatures, maintenance reminders, VIN, and live values while riding (speed, engine speed, gear,
   throttle, lean angle). The last values are kept, so they are there with the ignition off, and the
   phone remembers where the bike was parked ("Walk to the bike").
 - 🗺️ **Ride recording**: records once a second — the bike's values and the phone's GPS track — and keeps
   the rides with a summary, a track on a map you can zoom coloured by the value the chart shows, charts you can zoom for any value (touch to see where you were)
-  and export as Rideology's CSV or as GPX. Since 0.8 the ride also holds what the suspension unit and the
+  and export as Rideology's CSV or as GPX. The ride also holds what the suspension unit and the
   body were doing (travel, accelerations, rotation rates, filtered wheel speeds) and the rest of the live
   frame (torque, brake pressures, ABS state, damping, cruise control). A ride survives the app being
   killed, and so does its sample file: a compression interrupted while the app is killed leaves the
@@ -153,7 +157,7 @@ icon is not recognised.
 Distances are read in m/km, mi/ft/yd and Cyrillic/Greek units (м/км, μ/χλμ). The word lists are in
 `MapsParser.java`.
 
-### 🗣️ App languages
+### 💬 App languages
 
 KawaNav's screens and its voice (navigation, curve, camera and cold engine warnings) speak **English,
 German, Italian, French, Spanish, Dutch, Portuguese, Polish and Swedish**. They follow the phone's
@@ -171,7 +175,8 @@ The log, the debug tools, the exported files and the release notes stay in Engli
 1. Install KawaNav from [Google Play](https://play.google.com/store/apps/details?id=io.github.darthbob.kawanav),
    which keeps it up to date. Or download the APK from the [Releases](../../releases) page and open it
    on the phone (allow installing apps from your browser or file manager when Android asks). Later
-   versions: KawaNav offers them itself when you open it (it looks for one at most every 6 hours).
+   versions: the APK from GitHub offers them itself when you open it (it asks github.com for one at most
+   every 6 hours); the version from Play leaves updates to Play.
    Both are the same app signed with the same key, so Play can be installed over the APK at any time and
    keeps your rides and settings (Settings → About → **KawaNav on Google Play** opens its page); from
    then on Play updates it.
@@ -241,6 +246,10 @@ In the **Settings** tab:
 | [Beeps instead of words](#spoken-curve-warnings) | Off | The warnings as beeps in the ear of the bend's side |
 | Which curves count | Normal | Only tight ones / Normal / Also gentle ones / All over 15° (explained in the app) |
 | [Look ahead](#look-ahead) | 1000 m | 500 / 1000 / 1500 / 2000 m |
+| [Roads](#-route-planner-and-navigation) | Curvy | Fastest / Curvy / Extra curvy: the route kind the planner starts with (under Navigation) |
+| [Spoken navigation](#-route-planner-and-navigation) | On | KawaNav's own navigation says each maneuver |
+| [Avoid motorways, Avoid tolls](#-route-planner-and-navigation) | Off | Such roads only when there is no other way |
+| [Avoid gravel](#-route-planner-and-navigation) | On | Unpaved roads only when there is no other way |
 | [Phone battery](#phone-battery) | On | Phone battery icon on the dash |
 | [Battery warnings](#battery-warnings) | On | Warnings when the bike's 12 V battery reads low |
 | [Clutch warning](#clutch-warning) | On | A warning after a recorded ride whose clutch slipped under load |
@@ -248,13 +257,16 @@ In the **Settings** tab:
 | [Cold engine: revs](#cold-engine-warning) | 4,500 rpm | 3,000 to 7,000 rpm: the engine speed the warning comes above |
 | [Cold engine: warm from](#cold-engine-warning) | 70 °C | 50 / 60 / 70 / 80 °C: the coolant temperature from which the engine counts as warm |
 | [Fuel economy](#fuel-economy) | L/100 km | km/L / L/100 km / MPG US / MPG UK |
-| [Start recording by itself](#recording-rides) | Off | Begins a ride when the bike is connected and moving |
-| [End a ride](#recording-rides) | At once | At once / After 5 min / After 15 min: when a ride ends after the bike is switched off |
+| [Start recording by itself](#-recording-rides) | Off | Begins a ride when the bike is connected and moving |
+| [End a ride](#-recording-rides) | At once | At once / After 5 min / After 15 min: when a ride ends after the bike is switched off |
+| Map under the track | Off until you accept | The OpenStreetMap map under a ride's track and in the route planner, see [Recording rides](#-recording-rides) |
 | Set the dash clock from the phone | Off | Sets the dash clock once per connection |
 | Call icon on the dash | Off | Shows an icon while a call comes in, also a WhatsApp/Telegram/Signal call (needs notification access) |
 | Mail and message icon on the dash | Off | Same for mail and messages (Gmail, Outlook, Messages, WhatsApp, Telegram, Signal, …) |
 | [Speed camera warnings](#-speed-cameras) | Off | Cameras on the phone and on the dash |
+| [Warn about a camera](#-speed-cameras) | 500 m | 300 / 500 / 800 m: how far ahead a camera is warned |
 | [Say speed cameras](#-speed-cameras) | Off | Each camera also said in the helmet (or beeped) |
+| Send arrows and icons anyway | Off | Sends them also when the dash says it cannot show them (see [Known limitations](#-known-limitations)) |
 | [Distances in feet](#distances-in-feet) | Off | Imperial distances |
 | [Left-hand traffic](#left-hand-traffic) | Off | For countries driving on the left (UK, Ireland, …) |
 | Theme | Like the phone | Like the phone / Light / Dark: the app's colours (under Appearance) |
@@ -357,8 +369,8 @@ through a bend; from the bend's radius in the map data it gives the speed you wo
   taken with less lean, half with more. It is used up to 45°.
 - It needs 30 bends. Until then it leans as Normal, and the setting says how many bends it has so far.
 - It is worked out again each time KawaNav starts, so a ride finished today counts from the next start.
-  Rides recorded before this version count once they are summarised again, which happens the first
-  time this is worked out, or when they are opened.
+  Rides recorded with a version before 1.2 count once they are summarised again, which happens the
+  first time this is worked out, or when they are opened.
 - The lean comes from the bike, so only rides recorded with the bike connected have bends. It is the
   bike's own reading as recorded (its scaling is among the [known limitations](#-known-limitations)).
 
@@ -517,7 +529,7 @@ left ("in 230 km or by 3 Mar 2027"), "soon" within a tenth of its kilometres or 
 once it is past. A due reminder sends a notification once, while KawaNav is running, and the bike screen
 lists it; logging the job again starts it over. The kilometres use the odometer the bike last sent.
 
-### 🗺️ Recording rides
+### 📈 Recording rides
 
 The round button in the middle of the bottom bar (or turning "Start recording by itself" on) records one
 line per second: the bike's values that second and the phone's position. Tapping it again pauses,
@@ -567,7 +579,8 @@ has:
   speed until another value is picked); the note under the map gives the values the colours stand for.
   Pinch or double-tap to zoom, drag to move around, and the corner button shows the whole ride again. The map
   is fetched for the area you look at and kept on the phone for a while; without a network the track is
-  drawn on its own. It can be turned off in Settings → "Map under the track";
+  drawn on its own. The map is only loaded once you accept it (see below); "Map under the track" in the
+  settings changes the answer;
 - charts for any value the ride recorded — speed (from the bike and from the GPS), engine speed, gear,
   throttle, lean angle, the yaw, roll and pitch rates, temperatures, tyres, battery, fuel use, brake pressure and
   the raw brake values, suspension travel and its speed, the body's accelerations, the filtered wheel
@@ -616,11 +629,14 @@ keeps your **records** (fastest ride, most lean each way, longest ride, distance
 that ends announces its summary — distance, time, fuel, best lean, top speed — in a notification that
 opens it.
 
-Everything stays on the phone: no account, no upload. The one exception is the map under a track: its
-pictures come from openstreetmap.org, which so sees the area of the map you look at (not the track, nor
-any of the ride's values). It is only loaded after you accept it: the first time a ride or the route
-planner would show it, KawaNav asks in its place, and "Map under the track" in the settings changes
-the answer later. Only Android's own
+Everything stays on the phone: no account, no upload. The map under a track is the one thing a ride
+shows from the internet: its pictures come from openstreetmap.org, which so sees the area of the map you
+look at (not the track, nor any of the ride's values). It is only loaded after you accept it: the first
+time a ride or the route planner would show it, KawaNav asks in its place, and "Map under the track" in
+the settings changes the answer later. Otherwise data leaves the phone only when you start it: a place
+search in the route planner (it goes to the phone's location service), the offline map downloads from
+Geofabrik, and in the version from GitHub the check for a new version on github.com. Settings → About →
+**Privacy** lists all of it. Only Android's own
 backup takes the rides, the
 refuels, the battery readings, the maintenance log, the settings and the bike's last values along to a new
 phone, and the cloud backup only when it is
@@ -631,8 +647,8 @@ end-to-end encrypted (phone with a screen lock); offline maps and the log are le
 The bike's screen reads the ride settings (riding mode, power, KTRC, quickshifter, engine brake, and the
 suspension settings on bikes that have them) and shows them with the name and the number the bike sent.
 
-Since 1.2.1 they can be written back from the normal app too, not only from the debug build. Both
-writes, the ride settings and the shift lamp, have been tried on a Z900.
+They can be written back too. Both writes, the ride settings and the shift lamp, have been tried on
+a Z900.
 
 - **Ride settings**: riding mode, power, KTRC and quickshifter, and optionally a name for them (up to
   18 bytes, as Rideology sends the title of a setting; whether the dash shows it is not known yet).
@@ -673,7 +689,7 @@ settings it reads back are the ones sent.
 Rideology does not write the suspension settings (KECS) on these dashes either, so KawaNav only reads
 them.
 
-### 🛣️ Route planner and navigation
+### 🧭 Route planner and navigation
 
 Open it from the Home menu (**Route planner**) or Settings → "Navigation". Routes are computed on the
 phone from the downloaded regions (see [Offline maps](#-offline-maps)): no mobile data is needed to plan
@@ -685,8 +701,8 @@ still downloading it says to wait for it.
 The map fills the screen; the panel under it holds the points, the route kinds and **Start
 navigation**. The route is planned again as soon as anything changes: no button to press. A thin red
 line on the map marks the border of each downloaded region, so you see how far the offline roads reach
-(with several regions, each has its own line). For regions downloaded before this version the planner
-fetches the border once, a few KB, the next time it is opened with a connection.
+(with several regions, each has its own line). For a region downloaded with an older KawaNav the
+planner fetches the border once, a few KB, the next time it is opened with a connection.
 
 - **A to B**: the start is your position: the planner takes it from Android's location service (GPS,
   Wi-Fi and cell towers), so it comes within seconds also in a building, a few tens of metres off at
@@ -715,7 +731,7 @@ fetches the border once, a few KB, the next time it is opened with a connection.
 - **Navigation**: *Start navigation* shows the next maneuver on the dash (the same arrows as for Google
   Maps, roundabouts with their exit number) and on the phone, and says it a few hundred metres before
   (from farther away on fast roads) and again at it. Leaving the route gives a new one within a few
-  seconds. With "Curves between Maps instructions" or the spoken curve warnings on, the curves are those
+  seconds. With "Curve warnings during navigation" or the spoken curve warnings on, the curves are those
   of the planned route. It goes on with the screen off and without the bike; stop it on the navigation
   screen (**Stop**, then *Tap again*: one touch with a glove does not end it) or in its notification.
   The navigation screen shows the next maneuver's arrow (the exit number in a roundabout's ring), and
@@ -748,7 +764,7 @@ Curves, the route planner and the navigation only work where a region is downloa
 fetched while riding. The app says "No offline roads…" when the current area is missing. Download the
 regions you ride in under Settings → "Offline maps", preferably over Wi-Fi.
 
-- Since 1.3 a download also builds the region's **route planning data**, which takes about as much
+- A download also builds the region's **route planning data**, which takes about as much
   storage again as its road tiles (Andorra: 0.4 MB tiles, 0.4 MB routing data). Regions downloaded with
   an older KawaNav show "No route planning data yet" and **Update**: download them once more.
 
@@ -782,7 +798,7 @@ over within 250 m, so the maneuver stays visible longer.
 - **Where the data comes from**: the OpenStreetMap extract of the downloaded regions
   (`highway=speed_camera`, `camera:type`, `enforcement`), converted on the phone like the roads. No
   server is asked while riding, and nothing is uploaded.
-- **Regions downloaded before this version have no camera data**: download them again (Settings →
+- **Regions downloaded with an older KawaNav may have no camera data**: download them again (Settings →
   Offline maps); the app says so on the region.
 - The warning distance is a setting (300 / 500 / 800 m, 500 m by default). A camera that is right beside
   the rider or behind is not warned again, so passing one does not repeat.

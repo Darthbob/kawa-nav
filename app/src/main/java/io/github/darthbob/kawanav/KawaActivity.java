@@ -1084,6 +1084,10 @@ public abstract class KawaActivity extends Activity {
                 t.setTextColor(Ui.ink(night));
                 t.setTextSize(16);
                 t.setPadding(dp(Ui.SPACE4), dp(14), dp(Ui.SPACE4), dp(14));
+                // the row's own height: Android's row is a fixed 48 dp, too low for this padding, and it cut
+                // off the bottom of g, p and y (more so with a larger font in the phone's settings)
+                t.setLayoutParams(new android.widget.AbsListView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
                 t.setMinimumHeight(dp(Ui.TOUCH_MIN));
                 return t;
             }
