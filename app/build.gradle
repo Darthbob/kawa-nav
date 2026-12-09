@@ -21,13 +21,22 @@ android {
         applicationId 'io.github.darthbob.kawanav'
         minSdk 33
         targetSdk 36
-        versionCode 40
-        versionName '1.5.0'
+        versionCode 42
+        versionName '1.5.2'
         buildConfigField 'boolean', 'PLAY', "${play}"
     }
 
     sourceSets {
         if (play) release.manifest.srcFile 'src/play/AndroidManifest.xml'
+    }
+
+    // The Play bundle keeps every language in the base APK. Split by language, Play installs only the
+    // phone's languages, and a language chosen in the settings (Lang.choose) shows in English until Play
+    // has fetched its split in the background and the app restarts.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     // BuildConfig.DEBUG: the debug card (dash icon tests, phone name, Bluetooth service list) only in debug builds
