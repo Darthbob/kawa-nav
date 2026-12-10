@@ -978,7 +978,7 @@ public class SettingsActivity extends KawaActivity {
             long size = Geofabrik.size(r.pbfUrl);
             runOnUiThread(() -> {
                 if (selectedRegion != r) return;
-                long free = getCacheDir().getUsableSpace();
+                long free = getNoBackupFilesDir().getUsableSpace(); // where OfflineService.workDir is
                 regionInfo.setText(size < 0 ? r.label() : Lang.t(R.string.settings_region_size,
                         r.label(), size / 1e6, Math.max(1, size / 1e6 * 0.18), (size * 1.25 + 500e6) / 1e9, free / 1e9));
             });

@@ -1,7 +1,6 @@
 package io.github.darthbob.kawanav;
 
 import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -81,6 +80,7 @@ public final class PbfImporter {
     private final Progress progress;
     private final Inflater inflater = new Inflater();
 
+    private boolean sorted; // the file is sorted by type then id (Geofabrik's are)
     private long[] blobPos; // file offset of each data blob
     private int[] blobLen;
     private int blobCount;
@@ -94,9 +94,15 @@ public final class PbfImporter {
     private File routingDir;
     private int[] graphSize = {0, 0};
 
-    /** Speed cameras seen while the nodes are read (they are read once: in the first round). */
+    /** Speed cameras seen while the nodes are read (each node blob is looked at once, see cameraScanned). */
     private final Map<Long, Hazards.Camera> cameras = new java.util.LinkedHashMap<>();
-    private boolean scanCameras;
+    private boolean[] cameraScanned; // per blob: its cameras are taken (a blob can be read by two rounds)
+
+    /** Every so many road point ids, kept while the ways are read: the rounds are cut at its quantiles. */
+    private final IdSample refSample = new IdSample();
+    /** Per blob: the id of its first node, once looked up (sorted files: ascending over the node blobs). */
+    private long[] blobFirstId;
+    private static final long UNKNOWN = Long.MIN_VALUE;
 
     /** Delete the PBF file once it is read completely (before the tiles are written). */
     public PbfImporter deleteWhenRead() {
@@ -125,7 +131,10 @@ public final class PbfImporter {
 
     /** Speed cameras inside the region, for {@link HazardStore}. */
     public java.util.List<Hazards.Camera> cameras() {
-        return new java.util.ArrayList<>(cameras.values());
+        // by id: the order of the file (sorted by id), whichever thread found them
+        java.util.List<Hazards.Camera> list = new java.util.ArrayList<>(cameras.values());
+        list.sort((a, b) -> Long.compare(a.id, b.id));
+        return list;
     }
 
     /** @return {roads, complete tiles, partial tiles} */
@@ -134,10 +143,10 @@ public final class PbfImporter {
         File waysFile = new File(tmpDir, "ways.bin");
         RouteGraphBuilder graph = null;
         try {
-            boolean sorted = indexBlobs();
+            sorted = indexBlobs();
             int firstWay = sorted ? firstBlobOf(1) : 0;
             int roads = readWays(firstWay, sorted, waysFile);
-            File coords = resolve(waysFile, roads, sorted ? firstWay : blobCount);
+            File[] coords = resolve(waysFile, roads, sorted ? firstWay : blobCount);
             if (deleteWhenRead) pbf.delete(); // frees the storage the tiles are about to need
             if (routingDir != null) graph = new RouteGraphBuilder(routingDir, tmpDir);
             int[] res = writeTiles(waysFile, coords, roads, graph);
@@ -213,6 +222,11 @@ public final class PbfImporter {
     }
 
     private byte[] readBlob(RandomAccessFile f, long pos, int size) throws IOException {
+        return readBlob(f, pos, size, inflater);
+    }
+
+    /** One blob, unpacked with {@code inflater}: each thread reading blobs has its own. */
+    private static byte[] readBlob(RandomAccessFile f, long pos, int size, Inflater inflater) throws IOException {
         byte[] raw = new byte[size];
         f.seek(pos);
         f.readFully(raw);
@@ -323,6 +337,10 @@ public final class PbfImporter {
         return new Block(readBlob(f, blobPos[i], blobLen[i]));
     }
 
+    private Block block(RandomAccessFile f, int i, Inflater inflater) throws IOException {
+        return new Block(readBlob(f, blobPos[i], blobLen[i], inflater));
+    }
+
     /** First blob whose content is at least of the kind (binary search, file sorted by type). */
     private int firstBlobOf(int kind) throws IOException {
         int lo = 0, hi = blobCount;
@@ -341,11 +359,11 @@ public final class PbfImporter {
     private int readWays(int from, boolean sorted, File out) throws Exception {
         int roads = 0;
         try (RandomAccessFile f = new RandomAccessFile(pbf, "r");
-             DataOutputStream w = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(out), 1 << 16))) {
+             DataOutputStream w = new DataOutputStream(new PlainBufferedOut(new FileOutputStream(out), 1 << 16))) {
             for (int i = from; i < blobCount; i++) {
                 check();
-                if (i % 50 == 0) progress.status(String.format(java.util.Locale.ROOT,
-                        "Reading roads… %d%% · %d roads", (i - from) * 100 / Math.max(1, blobCount - from), roads));
+                if (i % 50 == 0) progress.status(Lang.t(R.string.offline_step_roads,
+                        (i - from) * 100 / Math.max(1, blobCount - from)));
                 Block bl = block(f, i);
                 if (sorted && bl.kind() == 2) break; // relations follow: no more ways
                 for (int[] g : bl.groups) {
@@ -354,7 +372,7 @@ public final class PbfImporter {
                         int k = p.key();
                         if ((k >>> 3) == 3) {
                             int l = (int) p.varint();
-                            int n = way(bl, p.pos, p.pos + l, w);
+                            int n = way(bl, p.pos, p.pos + l, w, refSample);
                             if (n > 0) {
                                 roads++;
                                 totalRefs += n;
@@ -371,7 +389,7 @@ public final class PbfImporter {
     }
 
     /** Writes the way to the temporary file if it is a road; returns its number of points (0: no road). */
-    private static int way(Block bl, int start, int end, DataOutputStream w) throws IOException {
+    private static int way(Block bl, int start, int end, DataOutputStream w, IdSample sample) throws IOException {
         Pb p = new Pb(bl.b, start, end);
         long id = 0;
         int keysS = -1, keysE = -1, valsS = -1, valsE = -1, refsS = -1, refsE = -1;
@@ -437,7 +455,10 @@ public final class PbfImporter {
         w.writeInt(RouteGraphBuilder.attributes(surface, tracktype, smoothness, maxspeed, access, motorVehicle,
                 motorcycle, toll, sidewalk, lit, highway));
         w.writeInt(nodes.size);
-        for (int i = 0; i < nodes.size; i++) w.writeLong(nodes.a[i]);
+        for (int i = 0; i < nodes.size; i++) {
+            w.writeLong(nodes.a[i]);
+            sample.add(nodes.a[i]);
+        }
         return nodes.size;
     }
 
@@ -462,142 +483,443 @@ public final class PbfImporter {
     }
 
     private static DataInputStream in(File f) throws IOException {
-        return new DataInputStream(new BufferedInputStream(new FileInputStream(f), 1 << 16));
+        return new DataInputStream(new PlainBufferedIn(new FileInputStream(f), 1 << 16));
     }
 
     private static DataOutputStream out(File f) throws IOException {
-        return new DataOutputStream(new BufferedOutputStream(new FileOutputStream(f), 1 << 16));
+        return new DataOutputStream(new PlainBufferedOut(new FileOutputStream(f), 1 << 16));
+    }
+
+    /**
+     * A buffered input stream without locks. {@link java.io.BufferedInputStream} takes a lock for every
+     * byte, and {@link DataInputStream#readInt} reads an int byte by byte: for the billions of numbers of
+     * a country this was the biggest cost of the conversion.
+     */
+    static final class PlainBufferedIn extends java.io.InputStream {
+        private final java.io.InputStream in;
+        private final byte[] buf;
+        private int pos, end;
+
+        PlainBufferedIn(java.io.InputStream in, int size) {
+            this.in = in;
+            this.buf = new byte[size];
+        }
+
+        private boolean fill() throws IOException {
+            int n = in.read(buf, 0, buf.length);
+            if (n <= 0) return false;
+            pos = 0;
+            end = n;
+            return true;
+        }
+
+        @Override
+        public int read() throws IOException {
+            if (pos == end && !fill()) return -1;
+            return buf[pos++] & 0xff;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            if (len == 0) return 0;
+            if (pos == end) {
+                if (len >= buf.length) return in.read(b, off, len);
+                if (!fill()) return -1;
+            }
+            int n = Math.min(len, end - pos);
+            System.arraycopy(buf, pos, b, off, n);
+            pos += n;
+            return n;
+        }
+
+        @Override
+        public void close() throws IOException {
+            in.close();
+        }
+    }
+
+    /** A buffered output stream without locks, see {@link PlainBufferedIn}. */
+    static final class PlainBufferedOut extends java.io.OutputStream {
+        private final java.io.OutputStream out;
+        private final byte[] buf;
+        private int pos;
+
+        PlainBufferedOut(java.io.OutputStream out, int size) {
+            this.out = out;
+            this.buf = new byte[size];
+        }
+
+        @Override
+        public void write(int b) throws IOException {
+            if (pos == buf.length) flushBuffer();
+            buf[pos++] = (byte) b;
+        }
+
+        @Override
+        public void write(byte[] b, int off, int len) throws IOException {
+            if (len >= buf.length) {
+                flushBuffer();
+                out.write(b, off, len);
+                return;
+            }
+            if (len > buf.length - pos) flushBuffer();
+            System.arraycopy(b, off, buf, pos, len);
+            pos += len;
+        }
+
+        private void flushBuffer() throws IOException {
+            if (pos > 0) out.write(buf, 0, pos);
+            pos = 0;
+        }
+
+        @Override
+        public void flush() throws IOException {
+            flushBuffer();
+            out.flush();
+        }
+
+        @Override
+        public void close() throws IOException {
+            try {
+                flushBuffer();
+            } finally {
+                out.close();
+            }
+        }
     }
 
     // ------------------------------------------------------------------ pass 2: coordinates in rounds
 
+    /** Where the rounds are cut, see {@link #roundBounds}: round k takes {@code bounds[k] <= id < bounds[k + 1]}. */
+    private long[] bounds;
+
     /**
-     * Fills a coordinate file (lat7, lon7 and a junction byte per road point, in the order of the ways
-     * file). Round k handles the node ids with id % rounds == k, so each round's id list fits in memory.
-     * A point is a junction when more than one road point refers to its node (two roads meet, or a way
-     * passes it twice); the routing graph cuts the ways there.
+     * Fills one coordinate file per round: lat7, lon7, a junction byte and the point index for each road
+     * point of the round, in the order the points come in the ways file ({@link #writeTiles} takes each
+     * point's values from its round's file). Round k handles the node ids in the k-th range of
+     * {@link #roundBounds}, so each round's id list fits in memory.
+     *
+     * <p>The road points are first split into one id file per round, once: a round then reads and writes
+     * only its own points, not the whole ways and coordinate files (for India 15 rounds of 1.3 + 1.5 GB
+     * read and 1.5 GB written each). In a sorted file the node blobs come in id order, so a round also
+     * only reads the blobs of its own range.
+     *
+     * <p>The point index numbers the distinct nodes of all roads in the order of their ids (rounds go up
+     * by id, and each round's ids are sorted): the routing graph numbers its junctions with it instead
+     * of keeping their ids, see {@link RouteGraphBuilder}. A point is a junction when more than one road
+     * point refers to its node (two roads meet, or a way passes it twice); the routing graph cuts the
+     * ways there.
      */
-    private File resolve(File waysFile, int roads, int nodeBlobs) throws Exception {
+    private File[] resolve(File waysFile, int roads, int nodeBlobs) throws Exception {
         int rounds = (int) Math.max(1, (totalRefs + roundRefs - 1) / roundRefs);
-        File coords = null;
+        bounds = roundBounds(refSample.sorted(), rounds);
+        cameraScanned = new boolean[blobCount];
+        blobFirstId = new long[blobCount];
+        Arrays.fill(blobFirstId, UNKNOWN);
+
+        File[] idFiles = new File[rounds];
+        long[] count = new long[rounds];
+        DataOutputStream[] split = new DataOutputStream[rounds];
         WayHead h = new WayHead();
-        for (int k = 0; k < rounds; k++) {
-            // the node blobs are read once: look for cameras then (the other rounds read them again)
-            scanCameras = k == 0;
-            String round = rounds > 1 ? " (round " + (k + 1) + "/" + rounds + ")" : "";
-            progress.status("Collecting road points" + round + "…");
-            LongList ids = new LongList((int) Math.min(Integer.MAX_VALUE - 16, totalRefs / rounds + totalRefs / 20 + 16));
-            try (DataInputStream w = in(waysFile)) {
-                for (int r = 0; r < roads; r++) {
-                    h.read(w);
-                    for (int i = 0; i < h.n; i++) {
-                        long id = w.readLong();
-                        if (Math.floorMod(id, rounds) == k) ids.add(id);
-                    }
+        try (DataInputStream w = in(waysFile)) {
+            for (int k = 0; k < rounds; k++) {
+                idFiles[k] = new File(tmpDir, "ids" + k + ".bin");
+                split[k] = out(idFiles[k]);
+            }
+            for (int r = 0; r < roads; r++) {
+                if (r % 20000 == 0) {
+                    check();
+                    progress.status(Lang.t(R.string.offline_step_split, (long) r * 100 / Math.max(1, roads)));
                 }
+                h.read(w);
+                for (int i = 0; i < h.n; i++) {
+                    long id = w.readLong();
+                    int k = roundOf(bounds, id);
+                    split[k].writeLong(id);
+                    count[k]++;
+                }
+            }
+        } finally {
+            for (DataOutputStream o : split) if (o != null) o.close();
+        }
+
+        File[] coords = new File[rounds];
+        int pointBase = 0; // point index of the round's first node
+        for (int k = 0; k < rounds; k++) {
+            long from = bounds[k], until = bounds[k + 1]; // this round's ids: from <= id < until
+            String round = rounds > 1 ? Lang.t(R.string.offline_round, k + 1, rounds) : "";
+            progress.status(Lang.t(R.string.offline_step_collect, round));
+            if (count[k] > Integer.MAX_VALUE - 16) throw new IOException("too many road points in a round");
+            LongList ids = new LongList((int) count[k] + 16);
+            try (DataInputStream in = in(idFiles[k])) {
+                for (long i = 0; i < count[k]; i++) ids.add(in.readLong());
             }
             check();
             java.util.BitSet multi = new java.util.BitSet();
             need = ids.sortedUnique(multi);
+            ids = null;
             lat7 = new int[need.length];
             lon7 = new int[need.length];
             Arrays.fill(lat7, MISSING);
-            hint = 0;
-            readNodes(nodeBlobs, round);
-            // merge this round's coordinates into the coordinate file
-            File next = new File(tmpDir, "coords" + k + ".bin");
-            try (DataInputStream w = in(waysFile);
-                 DataInputStream old = coords == null ? null : in(coords);
-                 DataOutputStream c = out(next)) {
-                for (int r = 0; r < roads; r++) {
-                    h.read(w);
-                    for (int i = 0; i < h.n; i++) {
-                        long id = w.readLong();
-                        int la = MISSING, lo = MISSING;
-                        byte junction = 0;
-                        if (old != null) {
-                            la = old.readInt();
-                            lo = old.readInt();
-                            junction = old.readByte();
-                        }
-                        if (Math.floorMod(id, rounds) == k) {
-                            int j = Arrays.binarySearch(need, id);
-                            if (j >= 0) {
-                                la = lat7[j];
-                                lo = lon7[j];
-                                if (multi.get(j)) junction = 1;
-                            }
-                        }
-                        c.writeInt(la);
-                        c.writeInt(lo);
-                        c.writeByte(junction);
-                    }
+            readNodes(nodeBlobs, round, from, until);
+            check();
+            progress.status(Lang.t(R.string.offline_step_save, round));
+            coords[k] = new File(tmpDir, "coords" + k + ".bin");
+            try (DataInputStream in = in(idFiles[k]); DataOutputStream c = out(coords[k])) {
+                for (long i = 0; i < count[k]; i++) {
+                    int j = Arrays.binarySearch(need, in.readLong()); // every id of the round is in need
+                    c.writeInt(lat7[j]);
+                    c.writeInt(lon7[j]);
+                    c.writeByte(multi.get(j) ? 1 : 0);
+                    c.writeInt(pointBase + j);
                 }
             }
-            if (coords != null) coords.delete();
-            coords = next;
+            idFiles[k].delete();
+            if (pointBase + (long) need.length > Integer.MAX_VALUE) throw new IOException("too many road points");
+            pointBase += need.length;
             need = null;
             lat7 = lon7 = null;
         }
         return coords;
     }
 
+    /** Has a batch's text lines made by the helper threads and hands it to every band writer. */
+    private static void send(TileBatch batch, java.util.concurrent.ExecutorService formatters, BandWriter[] writers)
+            throws Exception {
+        if (batch.roads.isEmpty()) return;
+        int parts = writers.length;
+        batch.formatted = new java.util.concurrent.CountDownLatch(parts);
+        int size = batch.roads.size();
+        for (int p = 0; p < parts; p++) {
+            int from = size * p / parts, to = size * (p + 1) / parts;
+            formatters.execute(() -> {
+                try {
+                    for (int i = from; i < to; i++) batch.roads.get(i).format();
+                } finally {
+                    batch.formatted.countDown();
+                }
+            });
+        }
+        for (BandWriter w : writers) {
+            while (!w.queue.offer(batch, 100, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                if (w.failed != null) break;
+            }
+            if (w.failed instanceof Exception) throw (Exception) w.failed;
+            if (w.failed != null) throw new RuntimeException(w.failed);
+        }
+    }
+
+    /** The round a node id belongs to: the last k with {@code bounds[k] <= id}. */
+    static int roundOf(long[] bounds, long id) {
+        int lo = 0, hi = bounds.length - 2;
+        while (lo < hi) {
+            int m = (lo + hi + 1) >>> 1;
+            if (bounds[m] <= id) lo = m;
+            else hi = m - 1;
+        }
+        return lo;
+    }
+
     // ------------------------------------------------------------------ pass 2: nodes
 
-    private void readNodes(int until, String round) throws Exception {
-        int found = 0;
+    /** Threads that read node blobs at the same time; each holds one unpacked blob. */
+    static int maxThreads = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors()));
+
+    /** One reading thread's place: where its last id was found, how many it found, whether to take cameras. */
+    private static final class Cursor {
+        int hint, found;
+        boolean scanCameras;
+    }
+
+    /**
+     * Reads the coordinates of the round's node ids, {@code lo <= id < hi}, from the node blobs before
+     * {@code until}, in {@link #maxThreads} threads. A sorted file holds its nodes in id order, so only the
+     * blobs from the one the range starts in to the last one starting below {@code hi} are read; an unsorted
+     * one is read whole. Each id is stored once, at its own index, so the threads never write the same place.
+     */
+    private void readNodes(int until, String round, long lo, long hi) throws Exception {
+        int from, to;
         try (RandomAccessFile f = new RandomAccessFile(pbf, "r")) {
-            for (int i = 0; i < until; i++) {
-                check();
-                if (i % 50 == 0) progress.status(String.format(java.util.Locale.ROOT,
-                        "Reading coordinates%s… %d%%", round, i * 100 / Math.max(1, until)));
-                Block bl = block(f, i);
-                if (bl.kind() != 0 && until == blobCount) continue;
-                for (int[] g : bl.groups) {
-                    Pb p = new Pb(bl.b, g[0], g[1]);
-                    while (p.more()) {
-                        int k = p.key();
-                        int field = k >>> 3;
-                        if (field == 2) {
-                            int l = (int) p.varint();
-                            found += dense(bl, p.pos, p.pos + l);
-                            p.pos += l;
-                        } else if (field == 1) {
-                            int l = (int) p.varint();
-                            found += node(bl, p.pos, p.pos + l);
-                            p.pos += l;
-                        } else {
-                            p.skip(k);
+            from = sorted ? firstBlobFor(f, until, lo) : 0;
+            to = sorted && hi != Long.MAX_VALUE ? Math.min(until, firstBlobFor(f, until, hi - 1) + 1) : until;
+        }
+        java.util.concurrent.atomic.AtomicInteger next = new java.util.concurrent.atomic.AtomicInteger(from);
+        java.util.concurrent.atomic.AtomicInteger found = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(maxThreads);
+        try {
+            List<java.util.concurrent.Future<Void>> work = new ArrayList<>();
+            for (int t = 0; t < maxThreads; t++) {
+                work.add(pool.submit(() -> {
+                    Inflater inf = new Inflater();
+                    Cursor c = new Cursor();
+                    try (RandomAccessFile f = new RandomAccessFile(pbf, "r")) {
+                        for (int i; (i = next.getAndIncrement()) < to; ) {
+                            check();
+                            if (i % 50 == 0) progress.status(Lang.t(R.string.offline_step_coords,
+                                    round, i * 100 / Math.max(1, until)));
+                            Block bl = block(f, i, inf);
+                            if (!sorted && bl.kind() != 0) continue;
+                            if (sorted) blobFirstId[i] = firstNodeId(bl);
+                            c.scanCameras = !cameraScanned[i];
+                            cameraScanned[i] = true;
+                            nodes(c, bl);
                         }
+                    } finally {
+                        inf.end();
                     }
+                    found.addAndGet(c.found);
+                    return null;
+                }));
+            }
+            for (java.util.concurrent.Future<Void> w : work) {
+                try {
+                    w.get();
+                } catch (java.util.concurrent.ExecutionException e) {
+                    next.set(Integer.MAX_VALUE); // the other threads stop at their next blob
+                    if (e.getCause() instanceof Exception) throw (Exception) e.getCause();
+                    if (e.getCause() instanceof Error) throw (Error) e.getCause();
+                    throw e;
+                }
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        if (found.get() < need.length) Logger.log("Offline: " + (need.length - found.get()) + " road points without coordinates");
+    }
+
+    /** The nodes of one block: their coordinates into lat7/lon7 where they are road points of the round. */
+    private void nodes(Cursor c, Block bl) {
+        for (int[] g : bl.groups) {
+            Pb p = new Pb(bl.b, g[0], g[1]);
+            while (p.more()) {
+                int k = p.key();
+                int field = k >>> 3;
+                if (field == 2) {
+                    int l = (int) p.varint();
+                    c.found += dense(c, bl, p.pos, p.pos + l);
+                    p.pos += l;
+                } else if (field == 1) {
+                    int l = (int) p.varint();
+                    c.found += node(c, bl, p.pos, p.pos + l);
+                    p.pos += l;
+                } else {
+                    p.skip(k);
                 }
             }
         }
-        if (found < need.length) progress.status("Note: " + (need.length - found) + " road points without coordinates");
     }
 
-    private int hint; // nodes come sorted: continue the search where the last id was
+    /**
+     * The blob a sorted file's range {@code lo…} starts in: the last node blob whose first id is at or
+     * below {@code lo} (binary search; the first ids looked up are kept, so later rounds decompress few).
+     */
+    private int firstBlobFor(RandomAccessFile f, int until, long lo) throws IOException {
+        int a = 0, b = until; // first blob whose first id is above lo
+        while (a < b) {
+            int m = (a + b) >>> 1;
+            if (firstNodeId(f, m) <= lo) a = m + 1;
+            else b = m;
+        }
+        return Math.max(0, a - 1);
+    }
 
-    private int store(long id, int la, int lo) {
+    private long firstNodeId(RandomAccessFile f, int i) throws IOException {
+        if (blobFirstId[i] == UNKNOWN) blobFirstId[i] = firstNodeId(block(f, i));
+        return blobFirstId[i];
+    }
+
+    /** Id of a block's first node (dense or plain); Long.MIN_VALUE + 1 for a block without nodes. */
+    private static long firstNodeId(Block bl) {
+        for (int[] g : bl.groups) {
+            Pb p = new Pb(bl.b, g[0], g[1]);
+            while (p.more()) {
+                int k = p.key();
+                int field = k >>> 3;
+                if (field == 2 || field == 1) { // dense nodes / node
+                    int l = (int) p.varint();
+                    Pb q = new Pb(bl.b, p.pos, p.pos + l);
+                    while (q.more()) {
+                        int qk = q.key();
+                        if (field == 2 && qk >>> 3 == 1) { // packed ids: the first is the id itself
+                            q.varint();
+                            return q.sint();
+                        }
+                        if (field == 1 && qk >>> 3 == 1) return q.sint();
+                        q.skip(qk);
+                    }
+                    p.pos += l;
+                } else {
+                    p.skip(k);
+                }
+            }
+        }
+        return UNKNOWN + 1;
+    }
+
+    /**
+     * Where the rounds are cut: {@code rounds + 1} ascending ids, from Long.MIN_VALUE to Long.MAX_VALUE,
+     * round k taking {@code bounds[k] <= id < bounds[k + 1]}. The cuts are quantiles of the sorted
+     * sample of road point ids, so each round gets about as many points as the others.
+     */
+    static long[] roundBounds(long[] sample, int rounds) {
+        long[] b = new long[rounds + 1];
+        b[0] = Long.MIN_VALUE;
+        b[rounds] = Long.MAX_VALUE;
+        for (int k = 1; k < rounds; k++) {
+            b[k] = sample.length == 0 ? Long.MAX_VALUE : sample[(int) ((long) k * sample.length / rounds)];
+        }
+        return b;
+    }
+
+    /**
+     * Every 2^shift-th value added, at most {@link #CAP}: when full, every second one is dropped and the
+     * step doubles, so the sample stays evenly spread over everything added without knowing the count first.
+     */
+    static final class IdSample {
+        static final int CAP = 1 << 20; // 8 MB
+        private long[] a = new long[1024];
+        private int size, shift;
+        private long seen;
+
+        void add(long v) {
+            if ((seen++ & ((1L << shift) - 1)) != 0) return;
+            if (size == a.length) a = Arrays.copyOf(a, Math.min(CAP, a.length * 2));
+            a[size++] = v;
+            if (size == CAP) {
+                for (int i = 0; i < size / 2; i++) a[i] = a[2 * i];
+                size /= 2;
+                shift++;
+            }
+        }
+
+        long[] sorted() {
+            long[] r = Arrays.copyOf(a, size);
+            Arrays.sort(r);
+            return r;
+        }
+    }
+
+    /** Nodes come sorted: the search goes on from where the thread's last id was ({@code c.hint}). */
+    private int store(Cursor c, long id, int la, int lo) {
         int i;
-        if (hint < need.length && need[hint] == id) {
-            i = hint;
-        } else if (hint < need.length && id > need[hint]) {
-            i = Arrays.binarySearch(need, hint, need.length, id);
+        if (c.hint < need.length && need[c.hint] == id) {
+            i = c.hint;
+        } else if (c.hint < need.length && id > need[c.hint]) {
+            i = Arrays.binarySearch(need, c.hint, need.length, id);
         } else {
             i = Arrays.binarySearch(need, id);
         }
         if (i < 0) {
-            hint = Math.min(need.length, -i - 1);
+            c.hint = Math.min(need.length, -i - 1);
             return 0;
         }
-        hint = i + 1;
+        c.hint = i + 1;
         lat7[i] = la;
         lon7[i] = lo;
         return 1;
     }
 
-    private int dense(Block bl, int start, int end) {
+    private int dense(Cursor c, Block bl, int start, int end) {
         Pb p = new Pb(bl.b, start, end);
         int idS = -1, idE = 0, laS = -1, laE = 0, loS = -1, loE = 0, kvS = -1, kvE = 0;
         while (p.more()) {
@@ -616,7 +938,7 @@ public final class PbfImporter {
         }
         if (idS < 0 || laS < 0 || loS < 0) return 0;
         Pb ip = new Pb(bl.b, idS, idE), ap = new Pb(bl.b, laS, laE), op = new Pb(bl.b, loS, loE);
-        Pb kp = scanCameras && kvS >= 0 ? new Pb(bl.b, kvS, kvE) : null;
+        Pb kp = c.scanCameras && kvS >= 0 ? new Pb(bl.b, kvS, kvE) : null;
         long id = 0, la = 0, lo = 0;
         int n = 0;
         while (ip.more()) {
@@ -624,13 +946,13 @@ public final class PbfImporter {
             la += ap.sint();
             lo += op.sint();
             int la7 = bl.lat7(la), lo7 = bl.lon7(lo);
-            n += store(id, la7, lo7);
+            n += store(c, id, la7, lo7);
             if (kp != null) denseTags(bl, kp, id, la7, lo7);
         }
         return n;
     }
 
-    private int node(Block bl, int start, int end) {
+    private int node(Cursor c, Block bl, int start, int end) {
         Pb p = new Pb(bl.b, start, end);
         long id = 0, la = 0, lo = 0;
         int keysS = -1, keysE = 0, valsS = -1, valsE = 0;
@@ -650,10 +972,10 @@ public final class PbfImporter {
             }
         }
         int la7 = bl.lat7(la), lo7 = bl.lon7(lo);
-        if (scanCameras && keysS >= 0 && valsS >= 0) {
+        if (c.scanCameras && keysS >= 0 && valsS >= 0) {
             cameraTags(bl, new Pb(bl.b, keysS, keysE), new Pb(bl.b, valsS, valsE), id, la7, lo7);
         }
-        return store(id, la7, lo7);
+        return store(c, id, la7, lo7);
     }
 
     // ------------------------------------------------------------------ speed cameras
@@ -709,7 +1031,9 @@ public final class PbfImporter {
         else if ("traffic_signals".equals(enforcement)) kind = "red_light";
         if (kind == null || kind.isEmpty()) return;
         if (!region.contains(lat7 / 1e7, lon7 / 1e7)) return;
-        cameras.put(id, new Hazards.Camera(id, lat7, lon7, kind, maxspeedKmh(maxspeed)));
+        synchronized (cameras) { // node blobs are read in several threads
+            cameras.put(id, new Hazards.Camera(id, lat7, lon7, kind, maxspeedKmh(maxspeed)));
+        }
     }
 
     /** Key/value ids of a plain node, without separators. */
@@ -748,33 +1072,142 @@ public final class PbfImporter {
         return (int) Math.floor(v7 / 1e7 / RoadStore.TILE_DEG);
     }
 
-    /** Sorts the roads into bucket files of {@link #BAND_ROWS} tile rows, then writes each band's tiles. */
-    private int[] writeTiles(File waysFile, File coordsFile, int roads, RouteGraphBuilder graph) throws Exception {
-        Map<Integer, DataOutputStream> buckets = new HashMap<>();
+    /** Roads handed from the reading thread to the band writers at a time. */
+    private static final int TILE_BATCH = 2048;
+
+    /** One road on its way into the band files: its text line and the tiles it touches, by band. */
+    private static final class TileRoad {
+        long id;
+        String highway, name, ref, oneway, junction;
+        long[] ids;
+        int[] la, lo;
+        int m;
+        byte[] line;
+        Map<Integer, Set<Long>> perBand;
+
+        void format() {
+            line = tsv(id, highway, name, ref, oneway, junction, ids, la, lo, m).getBytes(StandardCharsets.UTF_8);
+            perBand = new HashMap<>();
+            for (int i = 0; i < m; i++) {
+                int ty = tileOf7(la[i]), tx = tileOf7(lo[i]);
+                perBand.computeIfAbsent(Math.floorDiv(ty, BAND_ROWS), x -> new HashSet<>()).add(key(ty, tx));
+            }
+            ids = null;
+            la = lo = null;
+        }
+    }
+
+    /** A batch of roads; the writers wait until all its text lines are made. */
+    private static final class TileBatch {
+        final List<TileRoad> roads = new ArrayList<>(TILE_BATCH);
+        java.util.concurrent.CountDownLatch formatted;
+        static final TileBatch END = new TileBatch();
+    }
+
+    /**
+     * Writes the band files of some of the bands (band number modulo the writer count): each band has
+     * one writer, which takes the roads in the order they were read, so a band file comes out the same
+     * as written by one thread. Compressing is most of the work, and the writers do it side by side.
+     */
+    private final class BandWriter implements Runnable {
+        final int index, count;
+        final java.util.concurrent.BlockingQueue<TileBatch> queue = new java.util.concurrent.ArrayBlockingQueue<>(3);
+        final Map<Integer, DataOutputStream> buckets = new HashMap<>();
+        volatile Throwable failed;
+
+        BandWriter(int index, int count) {
+            this.index = index;
+            this.count = count;
+        }
+
+        @Override
+        public void run() {
+            try {
+                while (true) {
+                    TileBatch batch = queue.take();
+                    if (batch == TileBatch.END) break;
+                    batch.formatted.await();
+                    for (TileRoad road : batch.roads) {
+                        for (Map.Entry<Integer, Set<Long>> e : road.perBand.entrySet()) {
+                            if (Math.floorMod(e.getKey(), count) != index) continue;
+                            DataOutputStream b = buckets.get(e.getKey());
+                            if (b == null) {
+                                // compressed (fast level): a country's roads as text would need GBs
+                                b = new DataOutputStream(new PlainBufferedOut(new java.util.zip.DeflaterOutputStream(
+                                        new FileOutputStream(new File(tmpDir, "band" + e.getKey() + ".bin")),
+                                        new java.util.zip.Deflater(1), 1 << 15), 1 << 15));
+                                buckets.put(e.getKey(), b);
+                            }
+                            b.writeInt(e.getValue().size());
+                            for (long t : e.getValue()) b.writeLong(t);
+                            b.writeInt(road.line.length);
+                            b.write(road.line);
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+                failed = t;
+                queue.clear(); // the reading thread must not wait for room that never comes
+            } finally {
+                for (DataOutputStream b : buckets.values()) {
+                    try {
+                        b.close();
+                    } catch (IOException e) {
+                        if (failed == null) failed = e;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Sorts the roads into bucket files of {@link #BAND_ROWS} tile rows, then writes each band's tiles.
+     * This thread reads the roads in order and feeds the routing graph (which needs that order); helper
+     * threads make each road's text line, and {@link BandWriter}s compress it into the band files.
+     */
+    private int[] writeTiles(File waysFile, File[] coordFiles, int roads, RouteGraphBuilder graph) throws Exception {
+        Set<Integer> written = new HashSet<>();
         int done = 0;
         WayHead h = new WayHead();
-        try (DataInputStream in = in(waysFile); DataInputStream cin = in(coordsFile)) {
+        // each road point's values come from its round's file, which holds them in the order of the ways
+        DataInputStream[] coords = new DataInputStream[coordFiles.length];
+        int threads = maxThreads;
+        BandWriter[] writers = new BandWriter[threads];
+        Thread[] writerThreads = new Thread[threads];
+        java.util.concurrent.ExecutorService formatters = java.util.concurrent.Executors.newFixedThreadPool(threads);
+        try (DataInputStream in = in(waysFile)) {
+            for (int t = 0; t < threads; t++) {
+                writers[t] = new BandWriter(t, threads);
+                writerThreads[t] = new Thread(writers[t], "offline-bands-" + t);
+                writerThreads[t].start();
+            }
+            for (int k = 0; k < coords.length; k++) coords[k] = in(coordFiles[k]);
+            TileBatch batch = new TileBatch();
             for (int r = 0; r < roads; r++) {
                 if (r % 20000 == 0) {
                     check();
-                    progress.status(String.format(java.util.Locale.ROOT, "Sorting roads into tiles… %d%%", r * 100 / Math.max(1, roads)));
+                    progress.status(Lang.t(R.string.offline_step_sort, (long) r * 100 / Math.max(1, roads)));
                 }
                 h.read(in);
                 int n = h.n;
                 long[] ids = new long[n];
+                int[] points = new int[n];
                 int[] la = new int[n], lo = new int[n];
                 boolean[] junction = new boolean[n], gapBefore = new boolean[n];
                 int m = 0;
                 boolean gap = false;
                 for (int i = 0; i < n; i++) {
                     long node = in.readLong();
+                    DataInputStream cin = coords[coords.length == 1 ? 0 : roundOf(bounds, node)];
                     int a = cin.readInt(), o = cin.readInt();
                     byte j = cin.readByte();
+                    int point = cin.readInt();
                     if (a == MISSING) { // outside the extract
                         gap = m > 0;
                         continue;
                     }
                     ids[m] = node;
+                    points[m] = point;
                     la[m] = a;
                     lo[m] = o;
                     junction[m] = j != 0;
@@ -784,38 +1217,46 @@ public final class PbfImporter {
                 }
                 if (m < 2) continue;
                 if (graph != null) {
-                    graph.addWay(h.highway, h.name, h.ref, h.oneway, h.junction, h.attributes, ids, la, lo,
+                    graph.addWay(h.highway, h.name, h.ref, h.oneway, h.junction, h.attributes, ids, points, la, lo,
                             junction, gapBefore, m);
                 }
-                byte[] line = tsv(h.id, h.highway, h.name, h.ref, h.oneway, h.junction, ids, la, lo, m)
-                        .getBytes(StandardCharsets.UTF_8);
-                // tiles touched, grouped by band
-                Map<Integer, Set<Long>> perBand = new HashMap<>();
-                for (int i = 0; i < m; i++) {
-                    int ty = tileOf7(la[i]), tx = tileOf7(lo[i]);
-                    perBand.computeIfAbsent(Math.floorDiv(ty, BAND_ROWS), x -> new HashSet<>()).add(key(ty, tx));
-                }
-                for (Map.Entry<Integer, Set<Long>> e : perBand.entrySet()) {
-                    DataOutputStream b = buckets.get(e.getKey());
-                    if (b == null) {
-                        // compressed (fast level): a country's roads as text would need GBs
-                        b = new DataOutputStream(new BufferedOutputStream(new java.util.zip.DeflaterOutputStream(
-                                new FileOutputStream(new File(tmpDir, "band" + e.getKey() + ".bin")),
-                                new java.util.zip.Deflater(1), 1 << 15), 1 << 15));
-                        buckets.put(e.getKey(), b);
-                    }
-                    b.writeInt(e.getValue().size());
-                    for (long t : e.getValue()) b.writeLong(t);
-                    b.writeInt(line.length);
-                    b.write(line);
+                TileRoad road = new TileRoad();
+                road.id = h.id;
+                road.highway = h.highway;
+                road.name = h.name;
+                road.ref = h.ref;
+                road.oneway = h.oneway;
+                road.junction = h.junction;
+                road.ids = ids;
+                road.la = la;
+                road.lo = lo;
+                road.m = m;
+                batch.roads.add(road);
+                if (batch.roads.size() == TILE_BATCH) {
+                    send(batch, formatters, writers);
+                    batch = new TileBatch();
                 }
                 done++;
             }
+            send(batch, formatters, writers);
         } finally {
-            for (DataOutputStream b : buckets.values()) b.close();
+            for (int t = 0; t < threads; t++) {
+                if (writers[t] == null) continue;
+                while (!writers[t].queue.offer(TileBatch.END, 100, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                    if (writers[t].failed != null) writers[t].queue.clear();
+                }
+            }
+            for (Thread t : writerThreads) if (t != null) t.join();
+            formatters.shutdownNow();
+            for (DataInputStream c : coords) if (c != null) c.close();
+        }
+        for (BandWriter w : writers) {
+            if (w.failed instanceof Exception) throw (Exception) w.failed;
+            if (w.failed != null) throw new RuntimeException(w.failed);
+            written.addAll(w.buckets.keySet());
         }
         waysFile.delete();
-        coordsFile.delete();
+        for (File f : coordFiles) f.delete();
 
         // every band of the region, also those without roads (empty tiles inside are complete too)
         double[] bb = region.bbox(); // minLat, minLon, maxLat, maxLon
@@ -823,18 +1264,18 @@ public final class PbfImporter {
         int tx0 = RoadStore.tileX(bb[1]), tx1 = RoadStore.tileX(bb[3]);
         int complete = 0, partial = 0;
         int b0 = Math.floorDiv(ty0, BAND_ROWS), b1 = Math.floorDiv(ty1, BAND_ROWS);
-        Set<Integer> bands = new HashSet<>(buckets.keySet());
+        Set<Integer> bands = new HashSet<>(written);
         for (int b = b0; b <= b1; b++) bands.add(b);
         List<Integer> order = new ArrayList<>(bands);
         java.util.Collections.sort(order);
         int bi = 0;
         for (int band : order) {
             check();
-            progress.status(String.format(java.util.Locale.ROOT, "Writing tiles… %d%%", bi++ * 100 / Math.max(1, order.size())));
+            progress.status(Lang.t(R.string.offline_step_write, bi++ * 100 / Math.max(1, order.size())));
             Map<Long, List<String>> tiles = new HashMap<>();
             File bf = new File(tmpDir, "band" + band + ".bin");
             if (bf.exists()) {
-                try (DataInputStream in = new DataInputStream(new BufferedInputStream(
+                try (DataInputStream in = new DataInputStream(new PlainBufferedIn(
                         new java.util.zip.InflaterInputStream(new FileInputStream(bf)), 1 << 16))) {
                     while (true) {
                         int nt;

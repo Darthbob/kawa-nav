@@ -1045,6 +1045,20 @@
     <string name="offline_downloading">%1$s: %2$.0f / %3$.0f MB gedownload</string>
     <string name="offline_no_space">niet genoeg vrije opslag: %1$s heeft ongeveer %2$.1f GB nodig, %3$.1f GB vrij</string>
     <string name="offline_cameras">%1$s: flitsers worden opgeslagen…</string>
+    <string name="offline_round">\u0020(ronde %1$d/%2$d)</string>
+    <string name="offline_step_roads">Wegen lezen… %1$d%%</string>
+    <string name="offline_step_split">Wegpunten over rondes verdelen… %1$d%%</string>
+    <string name="offline_step_collect">Wegpunten verzamelen%1$s…</string>
+    <string name="offline_step_coords">Coördinaten lezen%1$s… %2$d%%</string>
+    <string name="offline_step_save">Coördinaten opslaan%1$s…</string>
+    <string name="offline_step_sort">Wegen over tegels verdelen… %1$d%%</string>
+    <string name="offline_step_write">Tegels schrijven… %1$d%%</string>
+    <string name="offline_step_graph_junctions">Gegevens voor routeplanning: kruispunten…</string>
+    <string name="offline_step_graph_roads">Gegevens voor routeplanning: wegen %1$d%%</string>
+    <string name="offline_step_graph_border">Gegevens voor routeplanning: regiogrens…</string>
+    <string name="offline_step_graph_connections">Gegevens voor routeplanning: verbindingen…</string>
+    <string name="offline_step_graph_index">Gegevens voor routeplanning: zoekindex…</string>
+    <string name="offline_step_graph_curves">Gegevens voor routeplanning: bochten %1$d%%</string>
     <string name="offline_done">Klaar: %1$s, %2$d wegen in %3$d tegels (+%4$d randtegels), %5$d flitsers, %6$d kruispunten voor navigatie · %7$.1f MB · %8$d s</string>
 
     <!-- Offline maps -->

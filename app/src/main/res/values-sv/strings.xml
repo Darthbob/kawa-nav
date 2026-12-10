@@ -1045,6 +1045,20 @@
     <string name="offline_downloading">%1$s: laddar ner %2$.0f / %3$.0f MB</string>
     <string name="offline_no_space">inte tillräckligt med ledigt utrymme: %1$s behöver ungefär %2$.1f GB, %3$.1f GB ledigt</string>
     <string name="offline_cameras">%1$s: sparar fartkameror…</string>
+    <string name="offline_round">\u0020(omgång %1$d/%2$d)</string>
+    <string name="offline_step_roads">Läser vägar… %1$d %%</string>
+    <string name="offline_step_split">Fördelar vägpunkter på omgångar… %1$d %%</string>
+    <string name="offline_step_collect">Samlar vägpunkter%1$s…</string>
+    <string name="offline_step_coords">Läser koordinater%1$s… %2$d %%</string>
+    <string name="offline_step_save">Sparar koordinater%1$s…</string>
+    <string name="offline_step_sort">Fördelar vägar på rutor… %1$d %%</string>
+    <string name="offline_step_write">Skriver rutor… %1$d %%</string>
+    <string name="offline_step_graph_junctions">Data för ruttplanering: korsningar…</string>
+    <string name="offline_step_graph_roads">Data för ruttplanering: vägar %1$d %%</string>
+    <string name="offline_step_graph_border">Data för ruttplanering: regiongräns…</string>
+    <string name="offline_step_graph_connections">Data för ruttplanering: förbindelser…</string>
+    <string name="offline_step_graph_index">Data för ruttplanering: sökindex…</string>
+    <string name="offline_step_graph_curves">Data för ruttplanering: kurvor %1$d %%</string>
     <string name="offline_done">Klart: %1$s, %2$d vägar i %3$d rutor (+%4$d kantrutor), %5$d fartkameror, %6$d korsningar för navigering · %7$.1f MB · %8$d s</string>
 
     <!-- Offline maps -->

@@ -1071,6 +1071,20 @@
     <string name="offline_downloading">%1$s: pobieranie %2$.0f / %3$.0f MB</string>
     <string name="offline_no_space">za mało wolnego miejsca: %1$s potrzebuje ok. %2$.1f GB, wolne: %3$.1f GB</string>
     <string name="offline_cameras">%1$s: zapisywanie fotoradarów…</string>
+    <string name="offline_round">\u0020(runda %1$d/%2$d)</string>
+    <string name="offline_step_roads">Wczytywanie dróg… %1$d%%</string>
+    <string name="offline_step_split">Dzielenie punktów dróg na rundy… %1$d%%</string>
+    <string name="offline_step_collect">Zbieranie punktów dróg%1$s…</string>
+    <string name="offline_step_coords">Wczytywanie współrzędnych%1$s… %2$d%%</string>
+    <string name="offline_step_save">Zapisywanie współrzędnych%1$s…</string>
+    <string name="offline_step_sort">Przydzielanie dróg do kafelków… %1$d%%</string>
+    <string name="offline_step_write">Zapisywanie kafelków… %1$d%%</string>
+    <string name="offline_step_graph_junctions">Dane do planowania tras: skrzyżowania…</string>
+    <string name="offline_step_graph_roads">Dane do planowania tras: drogi %1$d%%</string>
+    <string name="offline_step_graph_border">Dane do planowania tras: granica regionu…</string>
+    <string name="offline_step_graph_connections">Dane do planowania tras: połączenia…</string>
+    <string name="offline_step_graph_index">Dane do planowania tras: indeks wyszukiwania…</string>
+    <string name="offline_step_graph_curves">Dane do planowania tras: zakręty %1$d%%</string>
     <string name="offline_done">Gotowe: %1$s, %2$d dróg w %3$d kafelkach (+%4$d kafelków brzegowych), %5$d fotoradarów, %6$d skrzyżowań do nawigacji · %7$.1f MB · %8$d s</string>
 
     <!-- Offline maps -->

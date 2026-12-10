@@ -18,5 +18,6 @@ public class KawaApp extends Application {
         Logger.installCrashHandler();
         Lang.init(this);
         Ui.keepTheme(this);
+        new Thread(() -> OfflineService.clearLeftovers(this), "offline-leftovers").start();
     }
 }

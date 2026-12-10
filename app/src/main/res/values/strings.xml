@@ -1045,6 +1045,20 @@
     <string name="offline_downloading">%1$s: downloading %2$.0f / %3$.0f MB</string>
     <string name="offline_no_space">not enough free storage: %1$s needs about %2$.1f GB, %3$.1f GB free</string>
     <string name="offline_cameras">%1$s: storing speed cameras…</string>
+    <string name="offline_round">\u0020(round %1$d/%2$d)</string>
+    <string name="offline_step_roads">Reading roads… %1$d%%</string>
+    <string name="offline_step_split">Sorting road points into rounds… %1$d%%</string>
+    <string name="offline_step_collect">Collecting road points%1$s…</string>
+    <string name="offline_step_coords">Reading coordinates%1$s… %2$d%%</string>
+    <string name="offline_step_save">Saving coordinates%1$s…</string>
+    <string name="offline_step_sort">Sorting roads into tiles… %1$d%%</string>
+    <string name="offline_step_write">Writing tiles… %1$d%%</string>
+    <string name="offline_step_graph_junctions">Route planning data: junctions…</string>
+    <string name="offline_step_graph_roads">Route planning data: roads %1$d%%</string>
+    <string name="offline_step_graph_border">Route planning data: region border…</string>
+    <string name="offline_step_graph_connections">Route planning data: connections…</string>
+    <string name="offline_step_graph_index">Route planning data: search index…</string>
+    <string name="offline_step_graph_curves">Route planning data: bends %1$d%%</string>
     <string name="offline_done" tools:ignore="PluralsCandidate">Done: %1$s, %2$d roads in %3$d tiles (+%4$d border tiles), %5$d speed cameras, %6$d junctions for navigation · %7$.1f MB · %8$d s</string>
 
     <!-- Offline maps -->

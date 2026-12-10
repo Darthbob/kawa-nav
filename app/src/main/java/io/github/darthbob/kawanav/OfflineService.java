@@ -39,6 +39,39 @@ public class OfflineService extends Service {
         cancel = true;
     }
 
+    /**
+     * Where a region is downloaded and converted. Not the cache folder: Android empties that whenever the
+     * phone runs low on storage, also while it is in use, and took a 1.7 GB extract away halfway through
+     * its conversion. No backup either: the files are gone once the region is converted.
+     */
+    static File workDir(Context c) {
+        return new File(c.getNoBackupFilesDir(), "geofabrik");
+    }
+
+    /**
+     * Clears what downloads left behind, since Android no longer does: the files of a download cancelled or
+     * failed more than a day ago (a newer one is continued or reused when the region is downloaded again),
+     * and the cache folder of earlier versions. From {@link KawaApp}, off the main thread.
+     */
+    static void clearLeftovers(Context c) {
+        deleteTree(new File(c.getCacheDir(), "geofabrik")); // up to 1.5.2
+        File[] fs = workDir(c).listFiles();
+        if (fs == null || Hub.offlineRunning) return;
+        long old = System.currentTimeMillis() - 24 * 3600_000L;
+        for (File f : fs) {
+            if (f.lastModified() < old) {
+                Logger.log("Offline: removing a leftover download file, " + f.getName());
+                deleteTree(f);
+            }
+        }
+    }
+
+    private static void deleteTree(File f) {
+        File[] fs = f.listFiles();
+        if (fs != null) for (File x : fs) deleteTree(x);
+        f.delete();
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -116,7 +149,7 @@ public class OfflineService extends Service {
         if (r == null) throw new Exception("unknown region " + id);
         String label = r.name;
         Logger.log("Offline region: " + r.label() + " from " + r.pbfUrl);
-        File dir = new File(getCacheDir(), "geofabrik");
+        File dir = workDir(this);
         dir.mkdirs();
         // a Geofabrik id can contain "/" (us/alabama): folded for the file names, see OfflineRegions.safeKey
         String key = OfflineRegions.safeKey(id);
