@@ -172,6 +172,7 @@
     <string name="settings_free_mode_active">Activo</string>
     <string name="settings_regions_none">Aún no hay regiones descargadas</string>
     <string name="settings_regions_stored">Descargado · %1$.0f MB</string>
+    <string name="settings_regions_loading">Leyendo los mapas descargados…</string>
     <string name="settings_region_checking">Buscando datos más recientes…</string>
     <string name="settings_region_check_failed">No se pudieron buscar datos más recientes (¿sin conexión?)</string>
     <string name="settings_region_newer">Datos más recientes disponibles del %1$s</string>
@@ -1058,6 +1059,20 @@
     <string name="offline_downloading">%1$s: descargando %2$.0f / %3$.0f MB</string>
     <string name="offline_no_space">no hay suficiente espacio libre: %1$s necesita unos %2$.1f GB, %3$.1f GB libres</string>
     <string name="offline_cameras">%1$s: guardando los radares…</string>
+    <string name="offline_round">\u0020(pasada %1$d/%2$d)</string>
+    <string name="offline_step_roads">Leyendo carreteras… %1$d %%</string>
+    <string name="offline_step_split">Repartiendo los puntos de carretera en pasadas… %1$d %%</string>
+    <string name="offline_step_collect">Reuniendo los puntos de carretera%1$s…</string>
+    <string name="offline_step_coords">Leyendo coordenadas%1$s… %2$d %%</string>
+    <string name="offline_step_save">Guardando coordenadas%1$s…</string>
+    <string name="offline_step_sort">Ordenando las carreteras en teselas… %1$d %%</string>
+    <string name="offline_step_write">Escribiendo teselas… %1$d %%</string>
+    <string name="offline_step_graph_junctions">Datos para planificar rutas: cruces…</string>
+    <string name="offline_step_graph_roads">Datos para planificar rutas: carreteras %1$d %%</string>
+    <string name="offline_step_graph_border">Datos para planificar rutas: límite de la región…</string>
+    <string name="offline_step_graph_connections">Datos para planificar rutas: conexiones…</string>
+    <string name="offline_step_graph_index">Datos para planificar rutas: índice de búsqueda…</string>
+    <string name="offline_step_graph_curves">Datos para planificar rutas: curvas %1$d %%</string>
     <string name="offline_done">Hecho: %1$s, %2$d carreteras en %3$d teselas (+%4$d teselas de borde), %5$d radares, %6$d cruces para la navegación · %7$.1f MB · %8$d s</string>
 
     <!-- Offline maps -->

@@ -89,6 +89,7 @@ public class SettingsActivity extends KawaActivity {
     private Button regionButton;
     private TextView regionInfo;
     private ProgressBar offlineProgress;
+    private LinearLayout regionsLoading;
     private TextView offlineStatus;
     private List<Geofabrik.Region> regions = new ArrayList<>();
     private Geofabrik.Region selectedRegion;
@@ -454,6 +455,17 @@ public class SettingsActivity extends KawaActivity {
         storedView = itemTitle("");
         storedView.setPadding(0, dp(10), 0, dp(4));
         c.addView(storedView);
+        // while the downloaded regions are read (a country's are many files): a spinner, not an empty list
+        regionsLoading = new LinearLayout(this);
+        regionsLoading.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        regionsLoading.setPadding(0, dp(6), 0, dp(6));
+        ProgressBar spinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
+        spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Ui.accent(night)));
+        regionsLoading.addView(spinner, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        TextView loadingText = secondary(Lang.t(R.string.settings_regions_loading));
+        loadingText.setPadding(dp(10), 0, 0, 0);
+        regionsLoading.addView(loadingText);
+        c.addView(regionsLoading);
         regionsList = column();
         c.addView(regionsList);
 
@@ -846,33 +858,41 @@ public class SettingsActivity extends KawaActivity {
 
     // ------------------------------------------------------------------ offline maps
 
-    /** Rebuilds the list of downloaded regions; sizes and update checks run in the background. */
+    /**
+     * Rebuilds the list of downloaded regions in the background: the regions at once (from their
+     * summaries), then the tiles of no region (the whole tile folder is listed: a country has 200,000)
+     * and the update checks (network).
+     */
     private void refreshRegions() {
+        regionsLoading.setVisibility(View.VISIBLE);
         new Thread(() -> {
-            List<OfflineRegions.Region> list = offlineRegions.list();
-            Map<String, Long> sizes = new HashMap<>();
-            for (OfflineRegions.Region r : list) sizes.put(r.id, offlineRegions.bytes(r.tiles));
-            java.util.Set<String> other = offlineRegions.unassigned();
-            long otherBytes = offlineRegions.bytes(other);
-            runOnUiThread(() -> showRegions(list, sizes, otherBytes));
+            long t0 = android.os.SystemClock.elapsedRealtime();
+            List<OfflineRegions.Summary> list = offlineRegions.summaries();
+            runOnUiThread(() -> showRegions(list, 0));
+            long t1 = android.os.SystemClock.elapsedRealtime();
+            long otherBytes = offlineRegions.bytes(offlineRegions.unassigned());
+            Logger.log("Offline regions listed in " + (t1 - t0) + " ms, tiles of no region measured in "
+                    + (android.os.SystemClock.elapsedRealtime() - t1) + " ms");
+            if (otherBytes > 0) runOnUiThread(() -> showRegions(list, otherBytes));
             boolean checked = false;
-            for (OfflineRegions.Region r : list) {
+            for (OfflineRegions.Summary r : list) {
                 if (serverDates.containsKey(r.id)) continue;
                 serverDates.put(r.id, Geofabrik.head(r.pbfUrl)[1]);
                 checked = true;
             }
-            if (checked) runOnUiThread(() -> showRegions(list, sizes, otherBytes));
+            if (checked) runOnUiThread(() -> showRegions(list, otherBytes));
         }, "regions-list").start();
     }
 
-    private void showRegions(List<OfflineRegions.Region> list, Map<String, Long> sizes, long otherBytes) {
+    private void showRegions(List<OfflineRegions.Summary> list, long otherBytes) {
+        regionsLoading.setVisibility(View.GONE);
         regionsList.removeAllViews();
         long total = otherBytes;
-        for (Long b : sizes.values()) total += b;
+        for (OfflineRegions.Summary r : list) total += r.bytes;
         storedView.setText(list.isEmpty() && otherBytes == 0 ? Lang.t(R.string.settings_regions_none)
                 : Lang.t(R.string.settings_regions_stored, Math.max(1, total / 1e6)));
         java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
-        for (OfflineRegions.Region r : list) {
+        for (OfflineRegions.Summary r : list) {
             Long server = serverDates.get(r.id);
             // a region from before the camera or the navigation data is worth downloading again even without newer data
             boolean routing = offlineRegions.hasRouting(r.id);
@@ -882,7 +902,7 @@ public class SettingsActivity extends KawaActivity {
                     : update ? Lang.t(R.string.settings_region_newer, df.format(new java.util.Date(server)))
                     : Lang.t(R.string.settings_region_up_to_date);
             String sub = Lang.t(R.string.settings_region_data, df.format(new java.util.Date(r.dataDate)),
-                    Math.max(1, sizes.get(r.id) / 1e6)) + "\n" + state
+                    Math.max(1, r.bytes / 1e6)) + "\n" + state
                     + (r.hazards ? "" : "\n" + Lang.t(R.string.settings_region_no_cameras))
                     + (routing ? "" : "\n" + Lang.t(R.string.settings_region_no_routing));
             regionsList.addView(regionRow(r.label, sub, update ? () -> updateRegion(r) : null,
@@ -909,7 +929,7 @@ public class SettingsActivity extends KawaActivity {
         return r;
     }
 
-    private void updateRegion(OfflineRegions.Region r) {
+    private void updateRegion(OfflineRegions.Summary r) {
         if (Hub.offlineRunning) return;
         for (Geofabrik.Region g : regions) {
             if (g.id.equals(r.id)) {
@@ -920,7 +940,7 @@ public class SettingsActivity extends KawaActivity {
         startDownload(r.id, r.label);
     }
 
-    private void confirmDeleteRegion(OfflineRegions.Region r) {
+    private void confirmDeleteRegion(OfflineRegions.Summary r) {
         if (Hub.offlineRunning) return;
         new AlertDialog.Builder(this)
                 .setTitle(Lang.t(R.string.settings_delete_region_title, r.label))
@@ -978,7 +998,7 @@ public class SettingsActivity extends KawaActivity {
             long size = Geofabrik.size(r.pbfUrl);
             runOnUiThread(() -> {
                 if (selectedRegion != r) return;
-                long free = getCacheDir().getUsableSpace();
+                long free = getNoBackupFilesDir().getUsableSpace(); // where OfflineService.workDir is
                 regionInfo.setText(size < 0 ? r.label() : Lang.t(R.string.settings_region_size,
                         r.label(), size / 1e6, Math.max(1, size / 1e6 * 0.18), (size * 1.25 + 500e6) / 1e9, free / 1e9));
             });

@@ -773,7 +773,8 @@ regions you ride in under Settings → "Offline maps", preferably over Wi-Fi.
   storage of about 1.25 × the file size + 500 MB.
 - The extract is converted on the phone into road tiles and then deleted. Examples on a Pixel 9:
   Oberbayern 258 MB → 22 MB stored in ~35 s; Germany 4.8 GB → 383 MB stored in ~23 min (9 min
-  download, 14 min conversion). Android stops such a download after six hours in a day (the limit on
+  download, 14 min conversion, before 1.5.3 made converting faster). Large countries convert too:
+  India (1.7 GB, 9 million roads) fits in the memory Android gives an app. Android stops such a download after six hours in a day (the limit on
   background data work); the app then says so in the notification and the download can be started again.
 - Each region is listed with its data date and size. **Update** appears when Geofabrik's data is
   30 days newer; **Delete** removes the region's tiles, except tiles another downloaded region also

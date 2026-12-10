@@ -1,7 +1,5 @@
 package io.github.darthbob.kawanav;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.BufferedWriter;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -26,8 +24,11 @@ import java.util.Properties;
  * way is cut at its junctions into edges, each with its length, attributes and curviness, and the
  * result is written as the flat files {@link RouteGraph} maps into memory.
  *
- * Plain Java without Android classes. Memory: the junction ids (8 bytes each) and their coordinates
- * while the edges are numbered, then 8 bytes per edge for the adjacency and the spatial index.
+ * Plain Java without Android classes. Memory stays small for a country too: a junction is a bit over
+ * the road point indices of {@link PbfImporter} (a few MB for India's 150 million points), and the big
+ * tables (node coordinates, adjacency, spatial index) are built in memory-mapped files, outside the
+ * Java heap. Before, the junction ids alone took 16 bytes per edge on the heap, and a region of some
+ * 14 million edges (India) ran out of Android's 512 MB.
  *
  * Files of a region (all ints little-endian unless noted):
  * <ul>
@@ -49,7 +50,10 @@ public final class RouteGraphBuilder {
     private final File dir;
     private final File tmp;
     private final DataOutputStream edgesOut;
-    private final PbfImporter.LongList towerIds = new PbfImporter.LongList(1 << 16);
+    /** The road point indices that are a node of the graph: an end of an edge. */
+    private final java.util.BitSet towers = new java.util.BitSet();
+    /** The cells of each edge's spatial index while the edges are numbered (read back for the index). */
+    private final File cellsTmp;
     private final Map<String, Integer> names = new HashMap<>();
     private int edgeCount;
     /** Kilometres of residential streets per town cell: many of them make the cell built-up. */
@@ -61,8 +65,9 @@ public final class RouteGraphBuilder {
     public RouteGraphBuilder(File dir, File tmpDir) throws IOException {
         this.dir = dir;
         this.tmp = new File(tmpDir, "graph-edges.bin");
+        this.cellsTmp = new File(tmpDir, "graph-cells.bin");
         tmpDir.mkdirs();
-        edgesOut = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(tmp), 1 << 16));
+        edgesOut = new DataOutputStream(new PbfImporter.PlainBufferedOut(new FileOutputStream(tmp), 1 << 16));
         names.put("\t", 0);
     }
 
@@ -191,27 +196,29 @@ public final class RouteGraphBuilder {
     // ------------------------------------------------------------------ edges
 
     /**
-     * Adds a way: points {@code 0..n-1} with their OSM ids, coordinates (1e-7 degrees) and whether
+     * Adds a way: points {@code 0..n-1} with their OSM ids, their road point indices (one number per
+     * node, in the order of the OSM ids, see {@link PbfImporter}), coordinates (1e-7 degrees) and whether
      * another road uses the point too (a junction). Points the extract does not hold are already left
      * out by the caller; {@code gapBefore[i]} marks a point that follows such a hole, where the way is
      * cut instead of joining the two sides with a straight line.
      */
     void addWay(String highway, String name, String ref, String oneway, String junction, int attributes,
-                long[] ids, int[] lat7, int[] lon7, boolean[] junctionAt, boolean[] gapBefore, int n) throws IOException {
+                long[] ids, int[] points, int[] lat7, int[] lon7, boolean[] junctionAt, boolean[] gapBefore, int n)
+            throws IOException {
         int cls = roadClass(highway);
         if (cls < 0 || n < 2) return;
         int start = 0;
         for (int i = 1; i <= n; i++) {
             if (i == n || gapBefore[i]) {
                 if (i - start >= 2) addPiece(cls, name, ref, oneway, junction, highway, attributes,
-                        ids, lat7, lon7, junctionAt, start, i - 1);
+                        ids, points, lat7, lon7, junctionAt, start, i - 1);
                 start = i;
             }
         }
     }
 
     private void addPiece(int cls, String name, String ref, String oneway, String junction, String highway,
-                          int attributes, long[] ids, int[] lat7, int[] lon7, boolean[] junctionAt,
+                          int attributes, long[] ids, int[] points, int[] lat7, int[] lon7, boolean[] junctionAt,
                           int from, int to) throws IOException {
         int n = to - from + 1;
         double lat0 = lat7[from] / 1e7, lon0 = lon7[from] / 1e7;
@@ -249,6 +256,8 @@ public final class RouteGraphBuilder {
             int hEnd = (int) Math.round(RoadNetwork.bearing(x[i - 1], y[i - 1], x[i], y[i])) % 360;
             edgesOut.writeLong(ids[from + s]);
             edgesOut.writeLong(ids[from + i]);
+            edgesOut.writeInt(points[from + s]);
+            edgesOut.writeInt(points[from + i]);
             edgesOut.writeInt(lat7[from + s]);
             edgesOut.writeInt(lon7[from + s]);
             edgesOut.writeInt(lat7[from + i]);
@@ -262,8 +271,8 @@ public final class RouteGraphBuilder {
                 edgesOut.writeInt(lat7[from + k]);
                 edgesOut.writeInt(lon7[from + k]);
             }
-            towerIds.add(ids[from + s]);
-            towerIds.add(ids[from + i]);
+            towers.set(points[from + s]);
+            towers.set(points[from + i]);
             edgeCount++;
             s = i;
         }
@@ -363,6 +372,8 @@ public final class RouteGraphBuilder {
 
     /**
      * Numbers the junctions, writes the region's files and replaces the previous graph in {@code dir}.
+     * A node's number is the count of nodes with a smaller road point index, so the nodes come in the
+     * order of their OSM ids. The large tables are written through memory-mapped files, not the heap.
      *
      * @return {nodes, edges}
      */
@@ -372,30 +383,37 @@ public final class RouteGraphBuilder {
         deleteTree(out);
         out.mkdirs();
         try {
-            progress.status("Building routing data: junctions…");
-            long[] towers = towerIds.sortedUnique();
-            int nodes = towers.length;
-            int[] nlat = new int[nodes], nlon = new int[nodes];
-            int[] ea = new int[edgeCount], eb = new int[edgeCount];
-            PbfImporter.LongList cells = new PbfImporter.LongList(Math.max(16, edgeCount + edgeCount / 2));
+            progress.status(Lang.t(R.string.offline_step_graph_junctions));
+            // node number of a road point: the junction bits before it
+            long[] words = towers.toLongArray();
+            int[] rankBase = new int[words.length + 1];
+            for (int w = 0; w < words.length; w++) rankBase[w + 1] = rankBase[w] + Long.bitCount(words[w]);
+            int nodes = rankBase[words.length];
+            MappedInts nodeXY = new MappedInts(new File(out, "nodes.bin"), 2L * nodes);
+            java.util.BitSet seen = new java.util.BitSet(nodes);
+            List<long[]> borderNodes = new ArrayList<>(); // {OSM id, node} of the junctions in border tiles
+            Map<Long, Boolean> inside = new HashMap<>();
+            IntIntMap cellCount = new IntIntMap();
 
-            progress.status("Building routing data: roads…");
+            progress.status(Lang.t(R.string.offline_step_graph_roads, 0));
             int geoInts = 0;
-            try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(tmp), 1 << 16));
+            long cellPairs = 0;
+            int[] cellBuf = new int[64];
+            try (DataInputStream in = new DataInputStream(new PbfImporter.PlainBufferedIn(new FileInputStream(tmp), 1 << 16));
                  DataOutputStream edges = le(new File(out, "edges.bin"));
-                 DataOutputStream geo = le(new File(out, "geometry.bin"))) {
+                 DataOutputStream geo = le(new File(out, "geometry.bin"));
+                 DataOutputStream cellsOut = new DataOutputStream(new PbfImporter.PlainBufferedOut(new FileOutputStream(cellsTmp), 1 << 16))) {
                 for (int e = 0; e < edgeCount; e++) {
                     if (e % 200_000 == 0) {
                         if (progress.cancelled()) throw new PbfImporter.CancelledException();
-                        progress.status(String.format(java.util.Locale.ROOT, "Building routing data: roads %d%%",
-                                (long) e * 100 / Math.max(1, edgeCount)));
+                        progress.status(Lang.t(R.string.offline_step_graph_roads, (long) e * 100 / Math.max(1, edgeCount)));
                     }
-                    int a = Arrays.binarySearch(towers, in.readLong());
-                    int b = Arrays.binarySearch(towers, in.readLong());
-                    nlat[a] = in.readInt();
-                    nlon[a] = in.readInt();
-                    nlat[b] = in.readInt();
-                    nlon[b] = in.readInt();
+                    long osmA = in.readLong(), osmB = in.readLong();
+                    int a = rank(words, rankBase, in.readInt());
+                    int b = rank(words, rankBase, in.readInt());
+                    int la = in.readInt(), oa = in.readInt(), lb = in.readInt(), ob = in.readInt();
+                    node(nodeXY, seen, border, inside, borderNodes, a, osmA, la, oa);
+                    node(nodeXY, seen, border, inside, borderNodes, b, osmB, lb, ob);
                     int len = in.readInt(), flags = in.readInt(), bearings = in.readInt(), name = in.readInt();
                     int inner = in.readInt();
                     int[] gl = new int[inner], go = new int[inner];
@@ -403,10 +421,8 @@ public final class RouteGraphBuilder {
                         gl[k] = in.readInt();
                         go[k] = in.readInt();
                     }
-                    ea[e] = a;
-                    eb[e] = b;
-                    double midLat = inner > 0 ? gl[inner / 2] : (nlat[a] + (double) nlat[b]) / 2;
-                    double midLon = inner > 0 ? go[inner / 2] : (nlon[a] + (double) nlon[b]) / 2;
+                    double midLat = inner > 0 ? gl[inner / 2] : (la + (double) lb) / 2;
+                    double midLon = inner > 0 ? go[inner / 2] : (oa + (double) ob) / 2;
                     if (!motorway(flags & RouteGraph.F_CLASS) && streets.get(townCell(midLat, midLon)) >= TOWN_STREET_KM) {
                         flags |= RouteGraph.F_URBAN;
                     }
@@ -416,68 +432,88 @@ public final class RouteGraphBuilder {
                         for (int k = 0; k < inner; k++) writeInts(geo, gl[k], go[k]);
                         geoInts += 1 + 2 * inner;
                     }
-                    addCells(cells, e, nlat[a], nlon[a], gl, go, nlat[b], nlon[b]);
+                    cellBuf = edgeCells(cellBuf, la, oa, gl, go, lb, ob);
+                    int nc = cellBuf[0];
+                    cellsOut.writeInt(nc);
+                    for (int k = 1; k <= nc; k++) {
+                        cellsOut.writeInt(cellBuf[k]);
+                        cellCount.add(cellBuf[k], 1);
+                    }
+                    cellPairs += nc;
                 }
             }
             tmp.delete();
+            nodeXY.done();
 
-            try (DataOutputStream n = le(new File(out, "nodes.bin"))) {
-                for (int i = 0; i < nodes; i++) writeInts(n, nlat[i], nlon[i]);
-            }
-
-            progress.status("Building routing data: border…");
-            Map<Long, Boolean> inside = new HashMap<>();
+            progress.status(Lang.t(R.string.offline_step_graph_border));
+            borderNodes.sort((x, y) -> Long.compare(x[1], y[1]));
             try (DataOutputStream bo = le(new File(out, "border.bin"))) {
-                for (int i = 0; i < nodes; i++) {
-                    int ty = (int) Math.floor(nlat[i] / 1e7 / RoadStore.TILE_DEG);
-                    int tx = (int) Math.floor(nlon[i] / 1e7 / RoadStore.TILE_DEG);
-                    long key = ((long) ty << 32) | (tx & 0xffffffffL);
-                    Boolean in = inside.get(key);
-                    if (in == null) {
-                        in = border.containsTile(ty, tx);
-                        inside.put(key, in);
-                    }
-                    if (!in) {
-                        bo.writeLong(Long.reverseBytes(towers[i]));
-                        writeInts(bo, i);
+                for (long[] bn : borderNodes) {
+                    bo.writeLong(Long.reverseBytes(bn[0]));
+                    writeInts(bo, (int) bn[1]);
+                }
+            }
+            borderNodes = null;
+            seen = null;
+
+            progress.status(Lang.t(R.string.offline_step_graph_connections));
+            // adjacency by counting: degrees, their running sum, then each node's edges in edge order
+            MappedInts edgeFile = MappedInts.read(new File(out, "edges.bin"));
+            MappedInts off = new MappedInts(new File(out, "adjoff.bin"), nodes + 1L);
+            for (int e = 0; e < edgeCount; e++) {
+                int a = edgeFile.get((long) e * RouteGraph.EDGE_INTS), b = edgeFile.get((long) e * RouteGraph.EDGE_INTS + 1);
+                off.put(a + 1L, off.get(a + 1L) + 1);
+                off.put(b + 1L, off.get(b + 1L) + 1);
+            }
+            for (long i = 0; i < nodes; i++) off.put(i + 1, off.get(i + 1) + off.get(i));
+            MappedInts adj = new MappedInts(new File(out, "adj.bin"), 2L * edgeCount);
+            for (int e = 0; e < edgeCount; e++) {
+                int a = edgeFile.get((long) e * RouteGraph.EDGE_INTS), b = edgeFile.get((long) e * RouteGraph.EDGE_INTS + 1);
+                int pa = off.get(a);
+                off.put(a, pa + 1);
+                adj.put(pa, e * 2);
+                int pb = off.get(b);
+                off.put(b, pb + 1);
+                adj.put(pb, e * 2 + 1);
+            }
+            // each start has moved to the next node's start: back by one
+            for (long i = nodes; i > 0; i--) off.put(i, off.get(i - 1));
+            off.put(0, 0);
+            off.done();
+            adj.done();
+            edgeFile = null;
+
+            progress.status(Lang.t(R.string.offline_step_graph_index));
+            // the cells in ascending order, each with the index of its first edge in celledges.bin
+            int[] keys = cellCount.keys();
+            Arrays.sort(keys);
+            int cellCount2 = keys.length;
+            if (cellPairs > Integer.MAX_VALUE) throw new IOException("routing index too large");
+            try (DataOutputStream c = le(new File(out, "cells.bin"))) {
+                int first = 0;
+                for (int key : keys) {
+                    writeInts(c, key, first);
+                    int n = cellCount.get(key);
+                    cellCount.put(key, first); // from here on: where the cell's next edge goes
+                    first += n;
+                }
+                writeInts(c, Integer.MAX_VALUE, first); // end marker: the last cell's list ends here
+            }
+            MappedInts ce = new MappedInts(new File(out, "celledges.bin"), cellPairs);
+            try (DataInputStream in = new DataInputStream(new PbfImporter.PlainBufferedIn(new FileInputStream(cellsTmp), 1 << 16))) {
+                for (int e = 0; e < edgeCount; e++) {
+                    int nc = in.readInt();
+                    for (int k = 0; k < nc; k++) {
+                        int key = in.readInt();
+                        int at = cellCount.get(key);
+                        cellCount.put(key, at + 1);
+                        ce.put(at, e);
                     }
                 }
             }
-            towers = null;
-            nlat = nlon = null;
-
-            progress.status("Building routing data: connections…");
-            int[] off = new int[nodes + 1];
-            for (int e = 0; e < edgeCount; e++) {
-                off[ea[e] + 1]++;
-                off[eb[e] + 1]++;
-            }
-            for (int i = 0; i < nodes; i++) off[i + 1] += off[i];
-            int[] fill = Arrays.copyOf(off, nodes);
-            int[] adj = new int[2 * edgeCount];
-            for (int e = 0; e < edgeCount; e++) {
-                adj[fill[ea[e]]++] = e * 2;
-                adj[fill[eb[e]]++] = e * 2 + 1;
-            }
-            ea = eb = null;
-            fill = null;
-            writeIntFile(new File(out, "adjoff.bin"), off, off.length);
-            writeIntFile(new File(out, "adj.bin"), adj, adj.length);
-            adj = null;
-            off = null;
-
-            progress.status("Building routing data: index…");
-            long[] pairs = cells.sortedUnique();
-            int cellCount = 0;
-            for (int i = 0; i < pairs.length; i++) if (i == 0 || (pairs[i] >>> 32) != (pairs[i - 1] >>> 32)) cellCount++;
-            try (DataOutputStream c = le(new File(out, "cells.bin"));
-                 DataOutputStream ce = le(new File(out, "celledges.bin"))) {
-                for (int i = 0; i < pairs.length; i++) {
-                    if (i == 0 || (pairs[i] >>> 32) != (pairs[i - 1] >>> 32)) writeInts(c, (int) (pairs[i] >>> 32), i);
-                    writeInts(ce, (int) pairs[i]);
-                }
-                writeInts(c, Integer.MAX_VALUE, pairs.length); // end marker: the last cell's list ends here
-            }
+            ce.done();
+            cellsTmp.delete();
+            cellCount = null;
 
             String[] byId = new String[names.size()];
             for (Map.Entry<String, Integer> e : names.entrySet()) byId[e.getValue()] = e.getKey();
@@ -493,7 +529,7 @@ public final class RouteGraphBuilder {
             meta.setProperty("version", String.valueOf(RouteGraph.FORMAT));
             meta.setProperty("nodes", String.valueOf(nodes));
             meta.setProperty("edges", String.valueOf(edgeCount));
-            meta.setProperty("cells", String.valueOf(cellCount));
+            meta.setProperty("cells", String.valueOf(cellCount2));
             meta.setProperty("built", String.valueOf(System.currentTimeMillis()));
             try (FileOutputStream f = new FileOutputStream(new File(out, "meta.properties"))) {
                 meta.store(f, "KawaNav routing graph");
@@ -506,7 +542,146 @@ public final class RouteGraphBuilder {
             return new int[]{nodes, edgeCount};
         } finally {
             tmp.delete();
+            cellsTmp.delete();
             deleteTree(out);
+        }
+    }
+
+    /** Node number of a road point that is a node: the nodes before it. */
+    private static int rank(long[] words, int[] rankBase, int point) {
+        int w = point >>> 6;
+        return rankBase[w] + Long.bitCount(words[w] & ((1L << (point & 63)) - 1));
+    }
+
+    /** A node's coordinates into nodes.bin and, the first time, whether it lies in a border tile. */
+    private static void node(MappedInts nodeXY, java.util.BitSet seen, Border border, Map<Long, Boolean> inside,
+                             List<long[]> borderNodes, int node, long osm, int lat7, int lon7) {
+        if (seen.get(node)) return;
+        seen.set(node);
+        nodeXY.put(2L * node, lat7);
+        nodeXY.put(2L * node + 1, lon7);
+        int ty = (int) Math.floor(lat7 / 1e7 / RoadStore.TILE_DEG);
+        int tx = (int) Math.floor(lon7 / 1e7 / RoadStore.TILE_DEG);
+        long key = ((long) ty << 32) | (tx & 0xffffffffL);
+        Boolean in = inside.get(key);
+        if (in == null) {
+            in = border.containsTile(ty, tx);
+            inside.put(key, in);
+        }
+        if (!in) borderNodes.add(new long[]{osm, node});
+    }
+
+    /**
+     * Little-endian ints in a memory-mapped file, outside the Java heap: Android maps it into the
+     * process and writes the pages back itself. One mapping holds up to 2 GB (512 million ints).
+     */
+    static final class MappedInts {
+        private final java.nio.MappedByteBuffer buf;
+        private final java.nio.IntBuffer ints;
+
+        /** A new file of {@code count} ints, all 0. */
+        MappedInts(File f, long count) throws IOException {
+            if (count * 4 > Integer.MAX_VALUE) throw new IOException("routing table too large: " + f.getName());
+            try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "rw"); FileChannel ch = raf.getChannel()) {
+                raf.setLength(count * 4);
+                buf = ch.map(FileChannel.MapMode.READ_WRITE, 0, count * 4);
+            }
+            buf.order(ByteOrder.LITTLE_ENDIAN);
+            ints = buf.asIntBuffer();
+        }
+
+        private MappedInts(java.nio.MappedByteBuffer buf) {
+            this.buf = buf;
+            buf.order(ByteOrder.LITTLE_ENDIAN);
+            ints = buf.asIntBuffer();
+        }
+
+        /** An existing file, to read. */
+        static MappedInts read(File f) throws IOException {
+            try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r"); FileChannel ch = raf.getChannel()) {
+                return new MappedInts(ch.map(FileChannel.MapMode.READ_ONLY, 0, ch.size()));
+            }
+        }
+
+        int get(long i) {
+            return ints.get((int) i);
+        }
+
+        void put(long i, int v) {
+            ints.put((int) i, v);
+        }
+
+        /** Writes the pages to the file. */
+        void done() {
+            buf.force();
+        }
+    }
+
+    /** Open addressing map from int keys to int values (edges per index cell). */
+    static final class IntIntMap {
+        private int[] keys = new int[1 << 12], vals = new int[1 << 12];
+        private boolean[] used = new boolean[1 << 12];
+        private int size;
+
+        private int index(int k) {
+            int h = k * 0x9E3779B9;
+            return (h ^ (h >>> 16)) & (keys.length - 1);
+        }
+
+        private int slot(int k) {
+            int i = index(k);
+            while (used[i] && keys[i] != k) i = (i + 1) & (keys.length - 1);
+            return i;
+        }
+
+        void add(int k, int v) {
+            int i = slot(k);
+            if (!used[i]) {
+                if ((size + 1) * 2 > keys.length) {
+                    grow();
+                    i = slot(k);
+                }
+                used[i] = true;
+                keys[i] = k;
+                size++;
+            }
+            vals[i] += v;
+        }
+
+        int get(int k) {
+            int i = slot(k);
+            return used[i] ? vals[i] : 0;
+        }
+
+        void put(int k, int v) {
+            int i = slot(k);
+            if (!used[i]) {
+                add(k, v);
+                return;
+            }
+            vals[i] = v;
+        }
+
+        int[] keys() {
+            int[] r = new int[size];
+            int n = 0;
+            for (int i = 0; i < keys.length; i++) if (used[i]) r[n++] = keys[i];
+            return r;
+        }
+
+        private void grow() {
+            int[] ok = keys, ov = vals;
+            boolean[] ou = used;
+            keys = new int[ok.length * 2];
+            vals = new int[ok.length * 2];
+            used = new boolean[ok.length * 2];
+            for (int i = 0; i < ok.length; i++) {
+                if (!ou[i]) continue;
+                int j = slot(ok[i]);
+                used[j] = true;
+                keys[j] = ok[i];
+                vals[j] = ov[i];
+            }
         }
     }
 
@@ -530,18 +705,59 @@ public final class RouteGraphBuilder {
             if (g.out(v, out) >= 3) junctions.add(townCell(g.lat7(v), g.lon7(v)), 1);
         }
         byte[] level = new byte[n];
-        for (int e = 0; e < n; e++) {
-            if (e % 50_000 == 0) {
-                if (progress.cancelled()) throw new PbfImporter.CancelledException();
-                progress.status(String.format(java.util.Locale.ROOT, "Building routing data: curves %d%%",
-                        (long) e * 100 / Math.max(1, n)));
+        // every edge on its own, so threads share the work: they take blocks of edges in turn and only
+        // read the graph (its files are mapped, read with absolute positions) and the junction counts
+        int block = 4096;
+        java.util.concurrent.atomic.AtomicInteger next = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
+        int threads = PbfImporter.maxThreads;
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
+        try {
+            List<java.util.concurrent.Future<?>> work = new ArrayList<>();
+            for (int t = 0; t < threads; t++) {
+                work.add(pool.submit(() -> {
+                    int[] adj = new int[g.degreeBound()];
+                    while (!stop.get()) {
+                        int from = next.getAndAdd(block);
+                        if (from >= n) break;
+                        int to = Math.min(n, from + block);
+                        for (int e = from; e < to; e++) {
+                            level[e] = (byte) Curviness.level(degreesPerKm(g, e, adj));
+                            int[] p = g.points(e);
+                            int mid = (p.length / 4) * 2;
+                            if (!motorway(RouteGraph.roadClass(g.flags(e)))
+                                    && junctions.get(townCell(p[mid], p[mid + 1])) >= TOWN_CELL_JUNCTIONS) {
+                                level[e] |= 4; // built-up
+                            }
+                        }
+                    }
+                    return null;
+                }));
             }
-            level[e] = (byte) Curviness.level(degreesPerKm(g, e, out));
-            int[] p = g.points(e);
-            int mid = (p.length / 4) * 2;
-            if (!motorway(RouteGraph.roadClass(g.flags(e))) && junctions.get(townCell(p[mid], p[mid + 1])) >= TOWN_CELL_JUNCTIONS) {
-                level[e] |= 4; // built-up
+            for (java.util.concurrent.Future<?> f : work) {
+                while (true) {
+                    try {
+                        f.get(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+                        break;
+                    } catch (java.util.concurrent.TimeoutException waiting) {
+                        if (progress.cancelled()) {
+                            stop.set(true);
+                            throw new PbfImporter.CancelledException();
+                        }
+                        progress.status(Lang.t(R.string.offline_step_graph_curves,
+                                (long) Math.min(n, next.get()) * 100 / Math.max(1, n)));
+                    } catch (java.util.concurrent.ExecutionException failed) {
+                        stop.set(true);
+                        Throwable c = failed.getCause();
+                        if (c instanceof Exception) throw (Exception) c;
+                        throw new RuntimeException(c);
+                    }
+                }
             }
+        } finally {
+            stop.set(true);
+            pool.shutdown();
+            pool.awaitTermination(1, java.util.concurrent.TimeUnit.MINUTES);
         }
         // rewrite the flags in place, a block at a time
         File f = new File(dir, "edges.bin");
@@ -641,32 +857,42 @@ public final class RouteGraphBuilder {
         return l;
     }
 
-    /** Grid cells the edge touches; long segments are sampled so no cell in between is missed. */
-    private static void addCells(PbfImporter.LongList cells, int edge, int la, int lo, int[] gl, int[] go, int lb, int ob) {
+    /**
+     * Grid cells the edge touches, ascending without repeats, into {@code buf} (count at 0, the cells
+     * from 1; a bigger array is returned when it does not fit). Long segments are sampled so no cell in
+     * between is missed.
+     */
+    static int[] edgeCells(int[] buf, int la, int lo, int[] gl, int[] go, int lb, int ob) {
         int pla = la, plo = lo;
-        long last = Long.MIN_VALUE;
-        int n = gl.length + 1;
-        for (int k = 0; k < n; k++) {
+        int n = 0, last = 0;
+        boolean any = false;
+        int pts = gl.length + 1;
+        for (int k = 0; k < pts; k++) {
             int qla = k < gl.length ? gl[k] : lb, qlo = k < gl.length ? go[k] : ob;
             double dLat = Math.abs(qla - pla) / 1e7, dLon = Math.abs(qlo - plo) / 1e7;
             int steps = (int) Math.ceil(Math.max(dLat, dLon) / (RouteGraph.CELL_DEG / 2)) + 1;
             for (int s = 0; s <= steps; s++) {
                 double t = (double) s / steps;
                 int cell = RouteGraph.cell(pla + (qla - pla) * t, plo + (qlo - plo) * t);
-                long p = ((long) cell << 32) | (edge & 0xffffffffL);
-                if (p != last) {
-                    cells.add(p);
-                    last = p;
-                }
+                if (any && cell == last) continue;
+                if (n + 1 >= buf.length) buf = Arrays.copyOf(buf, buf.length * 2);
+                buf[++n] = cell;
+                last = cell;
+                any = true;
             }
             pla = qla;
             plo = qlo;
         }
+        Arrays.sort(buf, 1, n + 1);
+        int m = 0;
+        for (int i = 1; i <= n; i++) if (m == 0 || buf[i] != buf[m]) buf[++m] = buf[i];
+        buf[0] = m;
+        return buf;
     }
 
     /** A little-endian int stream (what {@link RouteGraph} maps). */
     private static DataOutputStream le(File f) throws IOException {
-        return new DataOutputStream(new BufferedOutputStream(new FileOutputStream(f), 1 << 16));
+        return new DataOutputStream(new PbfImporter.PlainBufferedOut(new FileOutputStream(f), 1 << 16));
     }
 
     private static void writeInts(DataOutputStream o, int... v) throws IOException {
@@ -703,5 +929,6 @@ public final class RouteGraphBuilder {
             // nothing to keep
         }
         tmp.delete();
+        cellsTmp.delete();
     }
 }

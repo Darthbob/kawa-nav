@@ -126,18 +126,21 @@ final class TestGraphs {
     static File build(List<Way> ways, RouteGraphBuilder.Border border, File dir) throws Exception {
         Map<Long, Integer> refs = new HashMap<>();
         for (Way w : ways) for (long id : w.ids) refs.merge(id, 1, Integer::sum);
+        // point indices as PbfImporter numbers them: the distinct ids in ascending order
+        long[] sortedIds = refs.keySet().stream().mapToLong(Long::longValue).sorted().toArray();
         File out = new File(dir, "region");
         RouteGraphBuilder b = new RouteGraphBuilder(out, new File(dir, "tmp"));
         for (Way w : ways) {
             int n = w.ids.length;
-            int[] la = new int[n], lo = new int[n];
+            int[] la = new int[n], lo = new int[n], points = new int[n];
             boolean[] junction = new boolean[n];
             for (int i = 0; i < n; i++) {
+                points[i] = java.util.Arrays.binarySearch(sortedIds, w.ids[i]);
                 la[i] = lat7(w.ys[i]);
                 lo[i] = lon7(w.xs[i]);
                 junction[i] = refs.get(w.ids[i]) > 1;
             }
-            b.addWay(w.highway, w.name, w.ref, w.oneway, w.junction, w.attributes, w.ids, la, lo, junction,
+            b.addWay(w.highway, w.name, w.ref, w.oneway, w.junction, w.attributes, w.ids, points, la, lo, junction,
                     new boolean[n], n);
         }
         b.finish(border, new PbfImporter.Progress() {

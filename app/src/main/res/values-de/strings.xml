@@ -170,6 +170,7 @@
     <string name="settings_free_mode_active">Aktiv</string>
     <string name="settings_regions_none">Noch keine Regionen heruntergeladen</string>
     <string name="settings_regions_stored">Heruntergeladen · %1$.0f MB</string>
+    <string name="settings_regions_loading">Heruntergeladene Karten werden gelesen…</string>
     <string name="settings_region_checking">Suche nach neueren Daten…</string>
     <string name="settings_region_check_failed">Konnte nicht nach neueren Daten suchen (offline?)</string>
     <string name="settings_region_newer">Neuere Daten verfügbar vom %1$s</string>
@@ -1045,6 +1046,20 @@
     <string name="offline_downloading">%1$s: lade %2$.0f / %3$.0f MB herunter</string>
     <string name="offline_no_space">nicht genug freier Speicher: %1$s braucht etwa %2$.1f GB, %3$.1f GB frei</string>
     <string name="offline_cameras">%1$s: Blitzer werden gespeichert…</string>
+    <string name="offline_round">\u0020(Runde %1$d/%2$d)</string>
+    <string name="offline_step_roads">Straßen werden gelesen… %1$d %%</string>
+    <string name="offline_step_split">Straßenpunkte werden auf Runden verteilt… %1$d %%</string>
+    <string name="offline_step_collect">Straßenpunkte werden gesammelt%1$s…</string>
+    <string name="offline_step_coords">Koordinaten werden gelesen%1$s… %2$d %%</string>
+    <string name="offline_step_save">Koordinaten werden gespeichert%1$s…</string>
+    <string name="offline_step_sort">Straßen werden auf Kacheln verteilt… %1$d %%</string>
+    <string name="offline_step_write">Kacheln werden geschrieben… %1$d %%</string>
+    <string name="offline_step_graph_junctions">Daten für die Routenplanung: Kreuzungen…</string>
+    <string name="offline_step_graph_roads">Daten für die Routenplanung: Straßen %1$d %%</string>
+    <string name="offline_step_graph_border">Daten für die Routenplanung: Regionsgrenze…</string>
+    <string name="offline_step_graph_connections">Daten für die Routenplanung: Verbindungen…</string>
+    <string name="offline_step_graph_index">Daten für die Routenplanung: Suchindex…</string>
+    <string name="offline_step_graph_curves">Daten für die Routenplanung: Kurven %1$d %%</string>
     <string name="offline_done">Fertig: %1$s, %2$d Straßen in %3$d Kacheln (+%4$d Randkacheln), %5$d Blitzer, %6$d Kreuzungen für die Navigation · %7$.1f MB · %8$d s</string>
 
     <!-- Offline maps -->

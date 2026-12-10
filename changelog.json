@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "1.5.3",
+      "changes": [
+        "Large countries such as India can be downloaded as offline maps: they no longer stop with \"region too large for this phone\"",
+        "Converting a large offline map takes much less time",
+        "The list of downloaded maps in the settings appears at once also with a large country stored, and shows a spinner while it is read",
+        "A large offline map no longer fails halfway through its conversion when the phone is low on storage",
+        "The steps of an offline map's conversion are shown in the app's language instead of in English"
+      ]
+    },
+    {
       "version": "1.5.2",
       "changes": [
         "A language picked under Settings, Appearance, Language shows at once in the version from Google Play too, instead of in English until KawaNav was restarted",

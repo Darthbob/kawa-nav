@@ -18,5 +18,9 @@ public class KawaApp extends Application {
         Logger.installCrashHandler();
         Lang.init(this);
         Ui.keepTheme(this);
+        new Thread(() -> OfflineService.clearLeftovers(this), "offline-leftovers").start();
+        // regions stored by an older version get their summary now, not when the settings first list them
+        new Thread(() -> new OfflineRegions(this, new RoadStore(this), new HazardStore(this)).summaries(),
+                "region-summaries").start();
     }
 }

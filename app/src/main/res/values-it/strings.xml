@@ -172,6 +172,7 @@
     <string name="settings_free_mode_active">Attivo</string>
     <string name="settings_regions_none">Nessuna regione scaricata</string>
     <string name="settings_regions_stored">Scaricate · %1$.0f MB</string>
+    <string name="settings_regions_loading">Lettura delle mappe scaricate…</string>
     <string name="settings_region_checking">Ricerca di dati più recenti…</string>
     <string name="settings_region_check_failed">Impossibile cercare dati più recenti (offline?)</string>
     <string name="settings_region_newer">Dati più recenti disponibili dal %1$s</string>
@@ -1058,6 +1059,20 @@
     <string name="offline_downloading">%1$s: download %2$.0f / %3$.0f MB</string>
     <string name="offline_no_space">spazio libero insufficiente: %1$s richiede circa %2$.1f GB, %3$.1f GB liberi</string>
     <string name="offline_cameras">%1$s: salvataggio degli autovelox…</string>
+    <string name="offline_round">\u0020(passaggio %1$d/%2$d)</string>
+    <string name="offline_step_roads">Lettura delle strade… %1$d%%</string>
+    <string name="offline_step_split">Suddivisione dei punti stradali in passaggi… %1$d%%</string>
+    <string name="offline_step_collect">Raccolta dei punti stradali%1$s…</string>
+    <string name="offline_step_coords">Lettura delle coordinate%1$s… %2$d%%</string>
+    <string name="offline_step_save">Salvataggio delle coordinate%1$s…</string>
+    <string name="offline_step_sort">Smistamento delle strade nei riquadri… %1$d%%</string>
+    <string name="offline_step_write">Scrittura dei riquadri… %1$d%%</string>
+    <string name="offline_step_graph_junctions">Dati per i percorsi: incroci…</string>
+    <string name="offline_step_graph_roads">Dati per i percorsi: strade %1$d%%</string>
+    <string name="offline_step_graph_border">Dati per i percorsi: confine della regione…</string>
+    <string name="offline_step_graph_connections">Dati per i percorsi: collegamenti…</string>
+    <string name="offline_step_graph_index">Dati per i percorsi: indice di ricerca…</string>
+    <string name="offline_step_graph_curves">Dati per i percorsi: curve %1$d%%</string>
     <string name="offline_done">Fatto: %1$s, %2$d strade in %3$d riquadri (+%4$d riquadri di bordo), %5$d autovelox, %6$d incroci per la navigazione · %7$.1f MB · %8$d s</string>
 
     <!-- Offline maps -->

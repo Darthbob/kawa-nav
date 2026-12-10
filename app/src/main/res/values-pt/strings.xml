@@ -172,6 +172,7 @@
     <string name="settings_free_mode_active">Ativo</string>
     <string name="settings_regions_none">Nenhuma região baixada ainda</string>
     <string name="settings_regions_stored">Baixado · %1$.0f MB</string>
+    <string name="settings_regions_loading">Lendo os mapas baixados…</string>
     <string name="settings_region_checking">Procurando dados mais novos…</string>
     <string name="settings_region_check_failed">Não foi possível procurar dados mais novos (offline?)</string>
     <string name="settings_region_newer">Dados mais novos disponíveis de %1$s</string>
@@ -1058,6 +1059,20 @@
     <string name="offline_downloading">%1$s: baixando %2$.0f / %3$.0f MB</string>
     <string name="offline_no_space">espaço livre insuficiente: %1$s precisa de cerca de %2$.1f GB, %3$.1f GB livres</string>
     <string name="offline_cameras">%1$s: guardando os radares…</string>
+    <string name="offline_round">\u0020(etapa %1$d/%2$d)</string>
+    <string name="offline_step_roads">Lendo as estradas… %1$d%%</string>
+    <string name="offline_step_split">Dividindo os pontos das estradas em etapas… %1$d%%</string>
+    <string name="offline_step_collect">Reunindo os pontos das estradas%1$s…</string>
+    <string name="offline_step_coords">Lendo as coordenadas%1$s… %2$d%%</string>
+    <string name="offline_step_save">Guardando as coordenadas%1$s…</string>
+    <string name="offline_step_sort">Distribuindo as estradas pelos blocos… %1$d%%</string>
+    <string name="offline_step_write">Gravando os blocos… %1$d%%</string>
+    <string name="offline_step_graph_junctions">Dados para planejar rotas: cruzamentos…</string>
+    <string name="offline_step_graph_roads">Dados para planejar rotas: estradas %1$d%%</string>
+    <string name="offline_step_graph_border">Dados para planejar rotas: limite da região…</string>
+    <string name="offline_step_graph_connections">Dados para planejar rotas: ligações…</string>
+    <string name="offline_step_graph_index">Dados para planejar rotas: índice de busca…</string>
+    <string name="offline_step_graph_curves">Dados para planejar rotas: curvas %1$d%%</string>
     <string name="offline_done">Pronto: %1$s, %2$d estradas em %3$d blocos (+%4$d blocos de borda), %5$d radares, %6$d cruzamentos para a navegação · %7$.1f MB · %8$d s</string>
 
     <!-- Offline maps -->
