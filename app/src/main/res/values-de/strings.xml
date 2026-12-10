@@ -170,6 +170,7 @@
     <string name="settings_free_mode_active">Aktiv</string>
     <string name="settings_regions_none">Noch keine Regionen heruntergeladen</string>
     <string name="settings_regions_stored">Heruntergeladen · %1$.0f MB</string>
+    <string name="settings_regions_loading">Heruntergeladene Karten werden gelesen…</string>
     <string name="settings_region_checking">Suche nach neueren Daten…</string>
     <string name="settings_region_check_failed">Konnte nicht nach neueren Daten suchen (offline?)</string>
     <string name="settings_region_newer">Neuere Daten verfügbar vom %1$s</string>

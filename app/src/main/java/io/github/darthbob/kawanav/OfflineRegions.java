@@ -22,6 +22,10 @@ import java.util.Set;
  * The downloaded regions: one record per region (files/regions/&lt;id&gt;.json) with its data
  * date and the keys of the tiles its import wrote. Regions overlap (a state inside its country)
  * and share border tiles, so a tile is only deleted when no remaining region uses it.
+ *
+ * <p>Next to each record a small summary (&lt;id&gt;.info.json: name, data date, size) is what the
+ * lists read: a country's record names every one of its tiles (India: 196,000, 2.2 MB), and reading
+ * it and measuring each tile kept the settings' list of regions empty for seconds.
  */
 public final class OfflineRegions {
 
@@ -47,6 +51,24 @@ public final class OfflineRegions {
             this.tiles = tiles;
             this.hazards = hazards;
             this.hazardTiles = hazardTiles;
+        }
+    }
+
+    /** What a list of the regions shows, without the tiles: {@link #summaries()}. */
+    public static final class Summary {
+        public final String id, label, pbfUrl;
+        public final long dataDate;
+        public final boolean hazards;
+        /** Bytes of the region's road tiles when it was stored (tiles shared with another region count for both). */
+        public final long bytes;
+
+        Summary(String id, String label, String pbfUrl, long dataDate, boolean hazards, long bytes) {
+            this.id = id;
+            this.label = label;
+            this.pbfUrl = pbfUrl;
+            this.dataDate = dataDate;
+            this.hazards = hazards;
+            this.bytes = bytes;
         }
     }
 
@@ -82,10 +104,10 @@ public final class OfflineRegions {
         return key;
     }
 
-    /** All downloaded regions, sorted by label. */
+    /** All downloaded regions, sorted by label. Reads every tile key: for a list, {@link #summaries()}. */
     public synchronized List<Region> list() {
         List<Region> out = new ArrayList<>();
-        File[] fs = dir.listFiles((d, n) -> n.endsWith(".json"));
+        File[] fs = dir.listFiles((d, n) -> n.endsWith(".json") && !n.endsWith(INFO));
         if (fs == null) return out;
         for (File f : fs) {
             try {
@@ -106,12 +128,88 @@ public final class OfflineRegions {
         return out;
     }
 
+    private static final String INFO = ".info.json";
+
+    /** Summaries are written by the app's start and by any screen: one at a time, whichever instance. */
+    private static final Object SUMMARY_LOCK = new Object();
+
+    /**
+     * All downloaded regions without their tiles, sorted by label: quick also with a country stored. A
+     * region stored before the summaries were kept gets one now (its record read and its tiles measured
+     * once); {@link KawaApp} has that done at the start, so the settings seldom wait for it.
+     */
+    public List<Summary> summaries() {
+        synchronized (SUMMARY_LOCK) {
+            List<Summary> out = new ArrayList<>();
+            File[] fs = dir.listFiles((d, n) -> n.endsWith(".json") && !n.endsWith(INFO));
+            if (fs == null) return out;
+            for (File f : fs) {
+                String key = f.getName().substring(0, f.getName().length() - ".json".length());
+                File info = new File(dir, key + INFO);
+                try {
+                    if (info.lastModified() >= f.lastModified()) {
+                        JSONObject o = new JSONObject(read(info));
+                        out.add(new Summary(o.getString("id"), o.getString("label"), o.getString("pbfUrl"),
+                                o.getLong("dataDate"), o.optBoolean("hazards", false), o.getLong("bytes")));
+                        continue;
+                    }
+                } catch (Exception e) {
+                    Logger.log("Region summary " + info.getName() + " unreadable, made again: " + e);
+                }
+                Summary sum;
+                try {
+                    JSONObject o = new JSONObject(read(f));
+                    JSONArray t = o.getJSONArray("tiles");
+                    long bytes = 0;
+                    for (int i = 0; i < t.length(); i++) bytes += store.bytes(t.getString(i));
+                    sum = new Summary(o.getString("id"), o.getString("label"), o.getString("pbfUrl"),
+                            o.getLong("dataDate"), o.optBoolean("hazards", false), bytes);
+                } catch (Exception e) {
+                    Logger.log("Region record " + f.getName() + " unreadable: " + e);
+                    continue;
+                }
+                out.add(sum);
+                try {
+                    writeSummary(key, sum);
+                    Logger.log("Region summary of " + sum.label + " made");
+                } catch (Exception e) {
+                    Logger.log("Region summary of " + sum.label + " not stored: " + e);
+                }
+            }
+            Collections.sort(out, (x, y) -> x.label.compareToIgnoreCase(y.label));
+            return out;
+        }
+    }
+
+    private void writeSummary(String key, Summary sum) throws Exception {
+        synchronized (SUMMARY_LOCK) {
+            writeSummaryLocked(key, sum);
+        }
+    }
+
+    private void writeSummaryLocked(String key, Summary sum) throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("id", sum.id);
+        o.put("label", sum.label);
+        o.put("pbfUrl", sum.pbfUrl);
+        o.put("dataDate", sum.dataDate);
+        o.put("hazards", sum.hazards);
+        o.put("bytes", sum.bytes);
+        File tmp = new File(dir, key + ".info.tmp");
+        try (OutputStream out = new FileOutputStream(tmp)) {
+            out.write(o.toString().getBytes(StandardCharsets.UTF_8));
+        }
+        if (!tmp.renameTo(new File(dir, key + INFO))) throw new Exception("cannot store the region summary");
+    }
+
     /**
      * Stores the record of a finished (re)download. Tiles the old download of this region wrote and
      * the new one did not are deleted, unless another region uses them.
+     *
+     * @return the bytes of the region's tiles
      */
-    public synchronized void save(String id, String label, String pbfUrl, long dataDate, Set<String> tiles,
-                                 boolean camerasScanned, Set<String> hazardTiles) throws Exception {
+    public synchronized long save(String id, String label, String pbfUrl, long dataDate, Set<String> tiles,
+                                  boolean camerasScanned, Set<String> hazardTiles) throws Exception {
         Region old = find(id);
         JSONObject o = new JSONObject();
         o.put("id", id);
@@ -127,6 +225,8 @@ public final class OfflineRegions {
             out.write(o.toString().getBytes(StandardCharsets.UTF_8));
         }
         if (!tmp.renameTo(new File(dir, file + ".json"))) throw new Exception("cannot store the region record");
+        long bytes = bytes(tiles);
+        writeSummary(file, new Summary(id, label, pbfUrl, dataDate, camerasScanned, bytes));
         if (old != null) {
             Set<String> gone = new HashSet<>(old.tiles);
             gone.removeAll(tiles);
@@ -138,6 +238,7 @@ public final class OfflineRegions {
                 if (!usedHazard(k)) hazards.delete(k);
             }
         }
+        return bytes;
     }
 
     /** Where the region's routing graph is stored ({@link RouteGraphBuilder}). */
@@ -174,7 +275,7 @@ public final class OfflineRegions {
      */
     public List<double[]> borders() {
         List<double[]> rings = new ArrayList<>();
-        for (Region r : list()) {
+        for (Summary r : summaries()) {
             File f = borderFile(r.id);
             if (!f.isFile()) continue;
             try {
@@ -193,7 +294,7 @@ public final class OfflineRegions {
      */
     public boolean fetchBorders() {
         boolean fetched = false;
-        for (Region r : list()) {
+        for (Summary r : summaries()) {
             File f = borderFile(r.id);
             if (f.isFile()) continue;
             File tmp = new File(dir, safeKey(r.id) + ".poly.tmp");
@@ -215,6 +316,7 @@ public final class OfflineRegions {
     public synchronized void delete(String id) {
         Region r = find(id);
         new File(dir, safeKey(id) + ".json").delete();
+        new File(dir, safeKey(id) + INFO).delete();
         borderFile(id).delete();
         RouteGraphBuilder.deleteTree(routingDir(id));
         RoutingData.changed();

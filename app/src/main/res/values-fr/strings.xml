@@ -172,6 +172,7 @@
     <string name="settings_free_mode_active">Actif</string>
     <string name="settings_regions_none">Aucune région téléchargée</string>
     <string name="settings_regions_stored">Téléchargé · %1$.0f Mo</string>
+    <string name="settings_regions_loading">Lecture des cartes téléchargées…</string>
     <string name="settings_region_checking">Recherche de données plus récentes…</string>
     <string name="settings_region_check_failed">Impossible de chercher des données plus récentes (hors ligne ?)</string>
     <string name="settings_region_newer">Données plus récentes disponibles du %1$s</string>

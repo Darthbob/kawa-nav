@@ -170,6 +170,7 @@
     <string name="settings_free_mode_active">Actief</string>
     <string name="settings_regions_none">Nog geen regio’s gedownload</string>
     <string name="settings_regions_stored">Gedownload · %1$.0f MB</string>
+    <string name="settings_regions_loading">Gedownloade kaarten lezen…</string>
     <string name="settings_region_checking">Zoeken naar nieuwere gegevens…</string>
     <string name="settings_region_check_failed">Kon niet zoeken naar nieuwere gegevens (offline?)</string>
     <string name="settings_region_newer">Nieuwere gegevens beschikbaar van %1$s</string>

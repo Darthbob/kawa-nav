@@ -225,9 +225,9 @@ public class OfflineService extends Service {
             cameras = hz[0];
         }
         OfflineRegions regions = new OfflineRegions(this, store, hazardStore);
-        regions.save(id, r.label(), r.pbfUrl, dataDate, tiles, !cancel, hazardTiles);
+        long bytes = regions.save(id, r.label(), r.pbfUrl, dataDate, tiles, !cancel, hazardTiles);
         String msg = Lang.t(R.string.offline_done,
-                label, res[0], res[1], res[2], cameras, importer.graphSize()[0], regions.bytes(tiles) / 1e6,
+                label, res[0], res[1], res[2], cameras, importer.graphSize()[0], bytes / 1e6,
                 (System.currentTimeMillis() - t1) / 1000);
         status(msg);
         Logger.log("Offline region " + msg);

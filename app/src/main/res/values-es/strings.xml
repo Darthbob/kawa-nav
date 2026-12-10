@@ -172,6 +172,7 @@
     <string name="settings_free_mode_active">Activo</string>
     <string name="settings_regions_none">Aún no hay regiones descargadas</string>
     <string name="settings_regions_stored">Descargado · %1$.0f MB</string>
+    <string name="settings_regions_loading">Leyendo los mapas descargados…</string>
     <string name="settings_region_checking">Buscando datos más recientes…</string>
     <string name="settings_region_check_failed">No se pudieron buscar datos más recientes (¿sin conexión?)</string>
     <string name="settings_region_newer">Datos más recientes disponibles del %1$s</string>

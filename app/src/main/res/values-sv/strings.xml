@@ -170,6 +170,7 @@
     <string name="settings_free_mode_active">Aktiv</string>
     <string name="settings_regions_none">Inga regioner nedladdade än</string>
     <string name="settings_regions_stored">Nedladdat · %1$.0f MB</string>
+    <string name="settings_regions_loading">Läser nedladdade kartor…</string>
     <string name="settings_region_checking">Letar efter nyare data…</string>
     <string name="settings_region_check_failed">Kunde inte leta efter nyare data (offline?)</string>
     <string name="settings_region_newer">Nyare data finns från %1$s</string>
