@@ -71,6 +71,12 @@ public class BikeActivity extends KawaActivity {
     private LinearLayout parkedCard;
     private TextView parkedText;
     private Button parkedNavigate;
+    /** Where the bike stands, on OpenStreetMap's map once the rider accepted it; null while it is not shown. */
+    private RouteMapView parkedMap;
+    private android.widget.FrameLayout parkedMapFrame;
+    private LinearLayout parkedConsent;
+    /** The parked place shown on the map (its time), so a refresh does not move the map under the finger. */
+    private long parkedShownAt = -1;
     /** The icon of a value group: what the rows behind it are about. Unknown groups get none. */
     private static int sectionIcon(String section) {
         switch (section) {
@@ -739,10 +745,39 @@ public class BikeActivity extends KawaActivity {
         section.addView(sectionHeader(R.drawable.ic_pin, Lang.t(R.string.bike_parked)));
         LinearLayout c = group();
         parkedText = secondary("");
+        parkedText.setPadding(0, dp(12), 0, 0); // clear of the group's top edge
         c.addView(parkedText);
+        // the map only with the rider's yes: asked in its place first (the same answer as for rides and the planner)
+        parkedMapFrame = new android.widget.FrameLayout(this);
+        GradientDrawable well = new GradientDrawable();
+        well.setColor(Ui.surfaceSunken(night));
+        well.setCornerRadius(dp(Ui.RADIUS_TILE));
+        parkedMapFrame.setBackground(well);
+        parkedMapFrame.setClipToOutline(true);
+        LinearLayout.LayoutParams mlp = matchWrap();
+        mlp.height = dp(200);
+        mlp.topMargin = dp(Ui.SPACE2);
+        LinearLayout consent = mapConsent(yes -> {
+            if (yes) {
+                showParkedMap();
+                update();
+            }
+        });
+        parkedConsent = consent;
+        if (consent != null) {
+            GradientDrawable cbg = new GradientDrawable();
+            cbg.setColor(Ui.surfaceSunken(night));
+            cbg.setCornerRadius(dp(Ui.RADIUS_TILE));
+            consent.setBackground(cbg);
+            LinearLayout.LayoutParams clp = matchWrap();
+            clp.topMargin = dp(Ui.SPACE2);
+            c.addView(consent, clp);
+        }
+        parkedMapFrame.setVisibility(View.GONE);
+        c.addView(parkedMapFrame, mlp);
         LinearLayout buttons = row();
         buttons.setPadding(0, dp(10), 0, dp(12));
-        parkedNavigate = primaryButton(Lang.t(R.string.main_walk), v -> navigateToBike());
+        parkedNavigate = secondaryButton(Lang.t(R.string.main_walk), v -> walkToBike());
         buttons.addView(parkedNavigate, weight());
         c.addView(buttons);
         section.addView(c);
@@ -821,16 +856,49 @@ public class BikeActivity extends KawaActivity {
                 + (per100 == per100 ? String.format(Locale.ROOT, " · %.1f L/100 km", per100) : ""));
     }
 
-    private void navigateToBike() {
-        BikeData.Place p = Hub.bike.parked;
-        if (p == null) return;
-        Uri uri = Uri.parse(String.format(Locale.ROOT,
-                "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f&travelmode=walking", p.lat, p.lon));
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (android.content.ActivityNotFoundException e) {
-            android.widget.Toast.makeText(this, Lang.t(R.string.main_no_maps_app), android.widget.Toast.LENGTH_SHORT).show();
+    /** Puts OpenStreetMap's map into the parked card (the rider said yes, here or in the settings). */
+    private void showParkedMap() {
+        if (parkedMap != null) return;
+        parkedMap = new RouteMapView(this);
+        parkedMap.showMap();
+        parkedMapFrame.addView(parkedMap, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+        // back to the bike at street level, as the other maps reset, in the map's top right corner
+        android.widget.ImageView reset = headerAction(R.drawable.ic_zoom_out, Lang.t(R.string.ride_fit), v -> {
+            BikeData.Place p = Hub.bike.parked;
+            if (parkedMap != null && p != null) parkedMap.center(p.lat, p.lon, 17);
+        });
+        GradientDrawable oval = new GradientDrawable();
+        oval.setShape(GradientDrawable.OVAL);
+        oval.setColor(Ui.surface(night));
+        reset.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(Ui.rippleOnPlain(night)), oval, null));
+        reset.setElevation(dp(2));
+        android.widget.FrameLayout.LayoutParams rlp = new android.widget.FrameLayout.LayoutParams(
+                dp(Ui.TOUCH_MIN), dp(Ui.TOUCH_MIN), android.view.Gravity.TOP | android.view.Gravity.END);
+        rlp.setMargins(0, dp(Ui.SPACE2), dp(Ui.SPACE2), 0);
+        parkedMapFrame.addView(reset, rlp);
+        parkedMapFrame.setVisibility(View.VISIBLE);
+        parkedShownAt = -1;
+    }
+
+    /** The map follows the setting: off in the settings takes it away again. */
+    private void updateParkedMap(BikeData.Place p) {
+        boolean on = prefs.getBoolean(Hub.KEY_RIDE_MAP, false);
+        // answered elsewhere meanwhile (rides, planner, settings): the question goes
+        if (parkedConsent != null && prefs.contains(Hub.KEY_RIDE_MAP)) parkedConsent.setVisibility(View.GONE);
+        if (on && parkedMap == null && p != null) showParkedMap();
+        if (!on && parkedMap != null) {
+            parkedMapFrame.removeAllViews();
+            parkedMap = null;
+            parkedMapFrame.setVisibility(View.GONE);
         }
+        if (parkedMap == null || p == null || p.at == parkedShownAt) return;
+        parkedShownAt = p.at;
+        List<double[]> pin = new ArrayList<>();
+        pin.add(new double[]{p.lat, p.lon});
+        parkedMap.setMarkers(pin, new int[]{RouteMapView.DEST});
+        parkedMap.center(p.lat, p.lon, 17);
     }
 
     private void update() {
@@ -918,6 +986,7 @@ public class BikeActivity extends KawaActivity {
 
         BikeData.Place p = b.parked;
         parkedCard.setVisibility(p != null ? View.VISIBLE : View.GONE);
+        updateParkedMap(p);
         if (p != null) {
             parkedText.setText(Lang.t(R.string.bike_parked_text,
                     Hub.bikeConnected ? Lang.t(R.string.bike_last_parked) : Lang.t(R.string.bike_parked),

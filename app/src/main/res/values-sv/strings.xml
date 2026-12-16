@@ -4,7 +4,7 @@
 <resources>
 
     <!-- Settings: explanations -->
-    <string name="settings_cameras_info">Från offlinekartornas data: telefonen visar den och motorcykelns display får avståndet. Ladda ner regionen igen om den laddades ner före den här versionen. Fartkameravarningar under körning är förbjudna i vissa länder (Tyskland, Frankrike, Schweiz)</string>
+    <string name="settings_cameras_info">Från offlinekartorna. Förbjudet under körning i vissa länder</string>
     <string name="settings_curves_info">Vinkeln är den totala riktningsändringen genom hela kurvan: 90° är en rätvinklig kurva, 180° en hårnålskurva. En kurva måste också vara tillräckligt snäv; långa, svepande motorvägskurvor räknas inte.\n\nBara snäva: från 45°, radie upp till ~170 m. Bara kurvor du verkligen måste bromsa för.\n\nNormal: från 30°, radie upp till ~250 m.\n\nÄven svaga: från 20°, radie upp till ~350 m. Två kurvor åt samma håll tätt efter varandra kan smälta ihop till en.\n\nAlla över 15°: från 16°, radie upp till ~570 m. Allt utom de svagaste kurvorna; kurvor tätt efter varandra hålls isär. Rekommenderas.\n\nPil på motorcykelns display:\n• Svag: under 55° och vidare än 60 m radie\n• Normal: 55° eller mer, eller snävare än 60 m\n• Skarp: 100° eller mer, eller snävare än 30 m\n• Hårnål (U-svängspil): 150° eller mer och snävare än 35 m</string>
     <string name="settings_curve_sound_info">KawaNav säger vilken sorts kurva det är och åt vilket håll, som ”Skarp kurva vänster” eller ”Hårnålskurva höger”, ungefär 6 sekunder innan kurvan börjar i din fart: från 50 m före när det går långsamt upp till 300 m när det går fort. Varje kurva en gång, och inget under 10 km/h. Din fart är motorcykelns egen så länge den är ansluten, utan GPS-fördröjning; utan motorcykeln GPS-farten.\n\nSorterna är pilens på motorcykelns display (se ”Vilka kurvor som räknas”):\n• Bara hårnålskurvor\n• Skarpa och hårnålskurvor\n• Alla kurvor: även normala och svaga\n\n”Även när för fort” lägger till kurvorna du kommer för fort mot för ditt tempo, med ”sakta ner”; det fungerar även med den här avstängd.\n\nEn kurva som börjar inom 80 m efter slutet på den sagda nämns tillsammans med den: ”Hårnålskurva vänster, sedan skarp kurva höger”. Den sägs inte igen för sig, om du inte kommer för fort mot den.\n\nDet fungerar med eller utan navigering, vad displayen än visar. Under navigering lämnas en kurva precis före Maps nästa manöver åt Maps egen röst. Kräver nedladdade vägar, precis som kurvorna på displayen. Rösten är telefonens talsyntes, på KawaNavs språk (Inställningar → Utseende → Språk).</string>
     <string name="common_off">Av</string>
@@ -26,16 +26,20 @@
     <!-- Settings -->
     <string name="settings_title">Inställningar</string>
     <string name="settings_section_autostart">Starta automatiskt</string>
-    <string name="settings_section_road">På vägen</string>
+    <string name="settings_section_road">Anvisningar och kurvor</string>
     <string name="settings_section_navigation">Navigering</string>
     <string name="settings_section_dash">Displayikoner och klocka</string>
     <string name="settings_section_recording">Turinspelning</string>
     <string name="settings_section_maps">Offlinekartor</string>
     <string name="settings_section_appearance">Utseende</string>
+    <string name="settings_section_voice">Röst i hjälmen</string>
+    <string name="settings_section_cameras">Fartkameror</string>
+    <string name="settings_section_warnings">Motorcykelvarningar</string>
+    <string name="settings_section_units">Enheter</string>
     <string name="settings_section_about">Om</string>
     <string name="settings_autostart_bike">När motorcykeln slås på</string>
     <string name="settings_autostart_helmet">När min hjälm ansluter</string>
-    <string name="settings_autostart_helmet_sub">Din intercom ansluter av sig själv när den slås på. Medan den är ansluten visar motorcykelns display headsetikonen</string>
+    <string name="settings_autostart_helmet_sub">Din intercom startar KawaNav när den ansluter</string>
     <string name="settings_helmet_saved">Sparad</string>
     <string name="settings_route_planner">Ruttplanerare</string>
     <string name="settings_route_planner_sub">Från A till B eller en rundtur, på de nedladdade regionerna</string>
@@ -53,7 +57,7 @@
     <string name="settings_maps">Vägbeskrivningar från Google Maps</string>
     <string name="settings_maps_sub">Medan Maps navigerar visar motorcykelns display dess vägbeskrivningar</string>
     <string name="settings_free_mode">Visa kommande kurvor</string>
-    <string name="settings_free_mode_sub">Utan navigering visar motorcykelns display nästa kurva på vägen du kör på</string>
+    <string name="settings_free_mode_sub">Utan navigering: nästa kurva på vägen du kör på</string>
     <string name="settings_nav_curves">Kurvvarningar under navigering</string>
     <string name="settings_nav_curves_sub">Visas upp till 300 m före en kurva, mellan Maps vägbeskrivningar</string>
     <string name="settings_nav_curves_sharp">Bara skarpa</string>
@@ -64,11 +68,11 @@
     <string name="settings_curve_sound_sharp">Skarpa och hårnålskurvor</string>
     <string name="settings_curve_sound_all">Alla kurvor</string>
     <string name="settings_pace">Även när för fort</string>
-    <string name="settings_pace_sub">Alla kurvor, med ”sakta ner”, när du kommer mot dem fortare än ditt tempo tar dem</string>
+    <string name="settings_pace_sub">Alla kurvor du kommer mot fortare än ditt tempo, med ”sakta ner”</string>
     <string name="settings_headset_only">Tala bara genom ett headset</string>
-    <string name="settings_headset_only_sub">Tyst medan inget Bluetooth- eller trådbundet headset är anslutet, så att telefonen själv inte pratar</string>
+    <string name="settings_headset_only_sub">Tyst medan inget headset är anslutet, så att telefonen själv aldrig pratar</string>
     <string name="settings_beeps">Pip i stället för ord</string>
-    <string name="settings_beeps_sub">I örat på kurvans sida: ett pip för en kurva, två för en skarp, tre för en hårnål, högre och snabbare när för fort</string>
+    <string name="settings_beeps_sub">Ett pip för en kurva, två för en skarp, tre för en hårnål</string>
     <string name="settings_hear_sample">Lyssna på en kurvvarning</string>
     <string name="settings_play">Spela upp</string>
     <string name="settings_curves">Vilka kurvor som räknas</string>
@@ -85,9 +89,9 @@
     <string name="settings_left_hand">Vänstertrafik</string>
     <string name="settings_left_hand_sub">Storbritannien, Irland…: rondeller körs medurs</string>
     <string name="settings_battery_warnings">Batterivarningar</string>
-    <string name="settings_battery_warnings_sub">När motorcykelns 12 V-batteri är svagt, eller motorn går och det inte laddas</string>
+    <string name="settings_battery_warnings_sub">När motorcykelns 12 V-batteri är svagt eller inte laddas</string>
     <string name="settings_clutch">Kopplingsvarning</string>
-    <string name="settings_clutch_sub">Efter en inspelad tur, när motorn gick före bakhjulet vid mer än en hård acceleration: kopplingen kanske slirar</string>
+    <string name="settings_clutch_sub">Efter en tur, när kopplingen kanske slirar</string>
     <string name="settings_cold_rpm">Kall motor: varvtal</string>
     <string name="settings_cold_rpm_sub">Varningen kommer över det här varvtalet</string>
     <string name="settings_cold_warm">Kall motor: varm från</string>
@@ -96,13 +100,13 @@
     <string name="settings_camera_warn">Varna för en kamera</string>
     <string name="settings_camera_warn_sub">Hur långt före den varningen kommer</string>
     <string name="settings_camera_voice">Säg fartkameror</string>
-    <string name="settings_camera_voice_sub">Med fartkameravarningar på sägs varje kamera också i hjälmen när dess varning kommer (”Fartkamera framöver, gräns 50”), eller med pip en tvåtonssiren, helt olik en kurvas pip. Precis som kurvvarningarna bara genom ett headset, om det inte är avstängt</string>
+    <string name="settings_camera_voice_sub">Sägs också i hjälmen, eller en tvåtonssiren med pip</string>
     <string name="settings_ignore_caps">Skicka pilar och ikoner ändå</string>
-    <string name="settings_ignore_caps_sub">Displayen säger om den alls har svänganvisningar och statusikoner, och KawaNav tror på den, precis som Rideology: det den säger att den inte kan visa skickas inte. Slå på detta om pilar eller ikoner fungerade förut och slutade: vissa displayer svarar fel.</string>
+    <string name="settings_ignore_caps_sub">Bara om pilar eller ikoner slutade visas på din display</string>
     <string name="settings_phone_battery">Telefonens batteri</string>
-    <string name="settings_phone_battery_sub">Motorcykelns display visar telefonens batteri (4 streck) och när den laddas</string>
+    <string name="settings_phone_battery_sub">Motorcykelns display visar telefonens batteri och när den laddas</string>
     <string name="settings_clock">Ställ displayklockan från telefonen</string>
-    <string name="settings_clock_sub">En gång per anslutning, precis som Rideology. Behåller växlingslampan som den är inställd på motorcykeln</string>
+    <string name="settings_clock_sub">En gång per anslutning; växlingslampan behålls som på motorcykeln</string>
     <string name="settings_dash_calls">Samtalsikon på displayen</string>
     <string name="settings_dash_calls_sub">En ikon medan ett samtal kommer in; kräver åtkomst till aviseringar. Inga nummer eller namn skickas</string>
     <string name="settings_dash_mail">Mejl- och meddelandeikon på displayen</string>
@@ -110,9 +114,15 @@
     <string name="settings_ride_auto">Börja spela in av sig själv</string>
     <string name="settings_ride_auto_sub">Så fort motorcykeln är ansluten och rör sig</string>
     <string name="settings_ride_end">Avsluta en tur</string>
-    <string name="settings_ride_end_sub">När motorcykeln stängs av: direkt, eller några minuter senare så att ett tankstopp stannar i samma tur</string>
+    <string name="settings_ride_end_sub">Direkt, eller senare så att ett tankstopp stannar i samma tur</string>
+    <string name="settings_ride_battery">Egen batterigräns</string>
+    <string name="settings_ride_battery_sub">Annars slutar inspelningen vid %1$d %% batteri i telefonen (inte vid laddning)</string>
+    <string name="settings_ride_battery_min">Spela in ned till</string>
+    <string name="settings_ride_battery_min_sub">Under den startar ingen tur och en pågående avslutas</string>
+    <string name="settings_ride_battery_empty">Tills batteriet är tomt</string>
+    <string name="unit_percent">%1$d %%</string>
     <string name="settings_ride_map">Karta under spåret</string>
-    <string name="settings_ride_map_sub">OpenStreetMaps karta bakom en turs spår. Kartan hämtas från openstreetmap.org för området du tittar på och sparas en tid på telefonen</string>
+    <string name="settings_ride_map_sub">OpenStreetMaps karta bakom en turs spår, hämtad online</string>
     <string name="settings_rides">Inspelade turer</string>
     <string name="settings_rides_sub">Allt du har spelat in, med spår och diagram</string>
     <string name="settings_maps_intro">Kurvor, ruttplaneraren och navigeringen fungerar bara där vägarna är nedladdade. Ladda ner regionerna du kör i, via wifi. Regioner läggs ihop: t.ex. Bayern nu, Tyrolen senare.</string>
@@ -137,9 +147,9 @@
     <string name="settings_nav_voice">Talad navigering</string>
     <string name="settings_nav_voice_sub">Svänganvisningar i hjälmen, på KawaNavs språk</string>
     <string name="unit_m">%1$d m</string>
-    <string name="settings_hear_sample_sub">Spelar nu varningen för en skarp vänsterkurva (”%1$s”, eller dess pip), för att ställa in volymen i hjälmen</string>
+    <string name="settings_hear_sample_sub">”%1$s” nu, för att ställa in volymen i hjälmen</string>
     <string name="settings_cold_engine">Varning för kall motor</string>
-    <string name="settings_cold_engine_sub">”%1$s” i hjälmen när du varvar motorn över varvtalet nedan innan kylvätskan når temperaturen nedan</string>
+    <string name="settings_cold_engine_sub">I hjälmen, när du varvar motorn innan den är varm</string>
     <string name="settings_dash_no_icons">Din motorcykels display sa att den inte visar några statusikoner</string>
     <string name="settings_dash_no_clock">Din motorcykels display sa att telefonen inte får ställa dess klocka</string>
     <string name="main_riding_notice">KawaNav är ett körstöd, inte ett säkerhetssystem. Vägbeskrivningar och kurvor kan komma sent, saknas eller vara fel. Kör alltid efter det du ser på vägen och håll blicken på den.</string>
@@ -154,7 +164,7 @@
     <string name="settings_privacy_sub">Vad KawaNav gör med dina uppgifter</string>
     <string name="settings_google_play">KawaNav på Google Play</string>
     <string name="settings_google_play_sub">Öppnar appens sida i Play Butik</string>
-    <string name="settings_privacy_text">KawaNav samlar inte in några personuppgifter: inget konto, ingen reklam, ingen analys, ingen egen server. Det som spelas in (turer med GPS-spår, motorcykelns data, tankningar, underhåll, inställningar) stannar på din telefon.\n\nPlats: används bara på telefonen, för kurvvarningar, navigering och turinspelning, efter autostart även i bakgrunden. Den skickas ingenstans.\n\nBluetooth: bara till din motorcykels display.\n\nAviseringar: KawaNav läser vägbeskrivningarna från Google Maps och, för symbolerna på displayen, vilken sorts avisering som kom (samtal, meddelande, e-post). Inget av det sparas eller skickas.\n\nUppgifter lämnar telefonen bara när du startar det:\n• Karta: först efter att du godkänt kommer dess bilder från openstreetmap.org, som ser det visade området och din IP-adress.\n• Platssökning i ruttplaneraren: söktexten, eller punkten du trycker på, går till telefonens platstjänst (på de flesta telefoner Googles).\n• Öppna i Google Maps: Google Maps får platsen.\n• Offlinekartor laddas ner från download.geofabrik.de; inget om dig skickas.\n• Exportera och dela: filer går bara dit du skickar dem.\n• Androids säkerhetskopiering kan spara dina uppgifter end-to-end-krypterade i ditt eget Google-konto; du slår på eller av den i telefonens inställningar.</string>
+    <string name="settings_privacy_text">KawaNav samlar inte in några personuppgifter: inget konto, ingen reklam, ingen analys, ingen egen server. Det som spelas in (turer med GPS-spår, motorcykelns data, tankningar, underhåll, inställningar) stannar på din telefon.\n\nPlats: används bara på telefonen, för kurvvarningar, navigering och turinspelning, efter autostart även i bakgrunden. Den skickas ingenstans.\n\nBluetooth: bara till din motorcykels display.\n\nAviseringar: KawaNav läser vägbeskrivningarna från Google Maps och, för symbolerna på displayen, vilken sorts avisering som kom (samtal, meddelande, e-post). Inget av det sparas eller skickas.\n\nUppgifter lämnar telefonen bara när du startar det:\n• Karta: först efter att du godkänt kommer dess bilder från openstreetmap.org, som ser det visade området och din IP-adress.\n• Platssökning i ruttplaneraren: söktexten, eller punkten du trycker på, går till telefonens platstjänst (på de flesta telefoner Googles).\n• Öppna i kartappen: appen du väljer får platsen.\n• Delat från Google Maps: dess korta länk öppnas en gång hos maps.app.goo.gl för att läsa var platsen ligger.\n• Offlinekartor laddas ner från download.geofabrik.de; inget om dig skickas.\n• Exportera och dela: filer går bara dit du skickar dem.\n• Androids säkerhetskopiering kan spara dina uppgifter end-to-end-krypterade i ditt eget Google-konto; du slår på eller av den i telefonens inställningar.</string>
     <string name="settings_privacy_updates">Versionen från GitHub frågar dessutom github.com efter en ny version, högst var 6:e timme.</string>
     <string name="settings_privacy_contact">Frågor om integritet: github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Version %1$s</string>
@@ -164,7 +174,7 @@
         <item quantity="other">%1$d filer i Download/KawaNav</item>
     </plurals>
     <string name="settings_autostart_on_for">På för %1$s</string>
-    <string name="settings_autostart_set_up_sub">Ställs in en gång bredvid motorcykeln, tändningen på, Rideology stängd</string>
+    <string name="settings_autostart_set_up_sub">Ställs in en gång bredvid motorcykeln, med tändningen på</string>
     <string name="settings_autostart_turn_off">Stäng av</string>
     <string name="settings_autostart_set_up">Ställ in</string>
     <string name="settings_free_mode_active">Aktiv</string>
@@ -184,10 +194,10 @@
     <string name="settings_mobile_data_message">Du är inte på wifi. Filen för %1$s kan vara flera hundra MB. Ladda ner ändå?</string>
     <string name="settings_delete_region_title">Radera %1$s?</string>
     <string name="settings_language">Språk</string>
-    <string name="settings_language_sub">Appens texter och dess röst. Systemstandard: telefonens språk om KawaNav har det, annars engelska</string>
+    <string name="settings_language_sub">Appens texter och dess röst</string>
     <string name="settings_language_system">Systemstandard</string>
     <string name="settings_theme">Tema</string>
-    <string name="settings_theme_sub">Vitt eller svart, med limegrönt. Som telefonen: följer telefonens mörka läge</string>
+    <string name="settings_theme_sub">Vitt eller svart, med limegrönt</string>
 
     <!-- Settings -->
     <string name="settings_pace_looking">Tittar på dina turer…</string>
@@ -225,7 +235,7 @@
     <string name="main_range">Räckvidd</string>
     <string name="main_fuel">Bränsle</string>
     <string name="main_odometer">Mätarställning</string>
-    <string name="main_walk">Gå till motorcykeln</string>
+    <string name="main_walk">Öppna i kartappen</string>
     <string name="main_dash_icons">Displayikoner</string>
     <string name="main_no_parked">Ingen parkeringsplats än: den sparas när förbindelsen med motorcykeln bryts</string>
     <string name="main_no_maps_app">Ingen kartapp hittades</string>
@@ -282,7 +292,7 @@
         <item quantity="one">%1$d inställning behöver din uppmärksamhet</item>
         <item quantity="other">%1$d inställningar behöver din uppmärksamhet</item>
     </plurals>
-    <string name="main_pair_hint">Tändningen på och Rideology stängd, välj sedan din motorcykel</string>
+    <string name="main_pair_hint">Tändningen på och ingen annan app ansluten till motorcykeln, välj sedan din motorcykel</string>
     <string name="main_pair">Parkoppla din motorcykel</string>
     <string name="main_pair_button">Parkoppla</string>
     <string name="turn_straight">Rakt fram</string>
@@ -432,6 +442,12 @@
     <string name="bike_parked_text">%1$s, %2$s · position inom ungefär %3$.0f m</string>
     <string name="bike_last_parked">Senast parkerad</string>
     <string name="bike_parked">Parkerad</string>
+    <string name="bike_parked_pin">Min motorcykel</string>
+    <string name="bike_parked_open_with">Öppna med</string>
+    <string name="maps_app_always">Använd alltid den här appen</string>
+    <string name="settings_maps_app">Kartapp</string>
+    <string name="settings_maps_app_sub">Där öppnas platsen för den parkerade motorcykeln</string>
+    <string name="settings_maps_app_ask">Fråga varje gång</string>
     <string name="bike_maintenance_due">Dags: %1$s</string>
     <string name="bike_last_fill">Senaste tankning %1$s</string>
     <string name="bike_vin">VIN %1$s</string>
@@ -442,7 +458,7 @@
     <string name="bike_profile_no_mode">Den här motorcykeln har inget %1$s: körläget blev som det var</string>
     <string name="bike_profile_replace_title">Ersätta profilen ”%1$s”?</string>
     <string name="bike_profile_delete_title">Radera profilen ”%1$s”?</string>
-    <string name="bike_name_note">Upp till %1$d byte, skickas med inställningarna som Rideology skickar en inställnings titel, och namnet en profil sparas under. Om displayen visar det någonstans är inte känt än.</string>
+    <string name="bike_name_note">Upp till %1$d byte, skickas med inställningarna som en inställnings titel, och namnet en profil sparas under. Om displayen visar det någonstans är inte känt än.</string>
     <string name="bike_send_message">Allt detta går till motorcykeln i en enda skrivning:\n\n%1$s\n\nMotorcykeln måste stå still, vara i friläge och gasen måste vara stängd. KawaNav kontrollerar detta igen innan det skickas och läser tillbaka inställningarna efteråt.</string>
     <string name="bike_not_sent">Inte skickat: %1$s</string>
     <string name="bike_lamp_message_off">Displayen tänder växlingslampan vid %1$,d v/min, eller inte alls.</string>
@@ -455,7 +471,7 @@
     <string name="bike_not_connected">Motorcykeln är inte ansluten</string>
     <string name="bike_values_note">Värden som motorcykeln rapporterade dem vid senaste anslutningen. Tryck på VIN för att visa hela.</string>
     <string name="bike_ride_settings">Körinställningar</string>
-    <string name="bike_ride_settings_note">Skriver körläge, effekt, KTRC och KQS till motorcykeln, som Rideologys inställningsskärm, och ett namn för dem om du anger ett. De går alltid tillsammans i en skrivning: de du lämnar som de är går som motorcykeln har dem. Sport, Road och Rain sätter effekt och KTRC till sina egna värden, som i Rideology; ändra någon av dem så blir läget Rider, som behåller dina. Sparade som profil finns de på telefonen att välja och skicka igen. Motorcykeln måste stå still, vara i friläge och gasen måste vara stängd.</string>
+    <string name="bike_ride_settings_note">Skriver körläge, effekt, KTRC och KQS till motorcykeln, och ett namn för dem om du anger ett. De går alltid tillsammans i en skrivning: de du lämnar som de är går som motorcykeln har dem. Sport, Road och Rain sätter effekt och KTRC till sina egna värden; ändra någon av dem så blir läget Rider, som behåller dina. Sparade som profil finns de på telefonen att välja och skicka igen. Motorcykeln måste stå still, vara i friläge och gasen måste vara stängd.</string>
     <string name="bike_profile">Profil</string>
     <string name="bike_power">Effekt</string>
     <string name="bike_not_in_mode">Inte del av körläget</string>
@@ -496,7 +512,7 @@
     <string name="bike_modes_four">Den här motorcykeln rapporterar 4 körlägen, så listan slutar vid Rider.</string>
     <string name="bike_no_values">Inga värden än</string>
     <string name="bike_no_values_sub">Starta KawaNav och slå på tändningen: motorcykeln skickar sina värden när den är ansluten.</string>
-    <string name="bike_modes_note">Namnen kommer från Rideology; numret motorcykeln skickade står inom parentes. Visas bara där motorcykeln säger att den har inställningen.</string>
+    <string name="bike_modes_note">Numret motorcykeln skickade står inom parentes. Visas bara där motorcykeln säger att den har inställningen.</string>
 
     <!-- Route planner: with values -->
     <string name="planner_shape_any">Valfri form</string>
@@ -596,10 +612,18 @@
     <string name="planner_planning">Planerar rutten…</string>
     <string name="planner_finding_or_long_press">Letar efter din position… eller håll ner på kartan för starten.</string>
     <string name="planner_planning_round_trip">Planerar en rundtur…</string>
-    <string name="planner_no_saved">Inga sparade rutter än: planera en och tryck på stjärnan för att behålla den.</string>
+    <string name="planner_no_saved">Inga sparade rutter än: planera en och tryck på stjärnan för att behålla den, eller importera en GPX-fil.</string>
     <string name="common_ok">OK</string>
-    <string name="planner_saved_routes_edit">Sparade rutter (håll ner för att redigera)</string>
-    <string name="planner_saving_failed">Det gick inte att spara</string>
+    <string name="planner_saved_routes_edit">Sparade rutter (håll inne för att byta namn, exportera eller ta bort)</string>
+    <string name="planner_import">Importera GPX</string>
+    <string name="planner_export">Exportera som GPX</string>
+    <string name="planner_importing">Läser filen…</string>
+    <string name="planner_imported">”%1$s” importerad</string>
+    <string name="planner_imported_name">Importerad rutt</string>
+    <string name="planner_import_none">Ingen rutt i den här filen. KawaNav läser GPX-filer med en rutt, ett spår eller vägpunkter.</string>
+    <string name="planner_following">Följer ett spår</string>
+    <string name="planner_saved_track">spår</string>
+    <string name="planner_follow_stop">Planera om mellan start och mål</string>
 
     <!-- Ride: with values -->
     <string name="ride_distance_caption">Sträcka · %1$s</string>
@@ -609,7 +633,7 @@
     <string name="ride_colours_none">Den här turen har ingen %1$s där den har en position: spåret är grått.</string>
     <string name="ride_track_note">Den gröna punkten är där den började; att zooma i diagrammet tonar ner resten av turen. Nyp eller dubbeltryck på kartan för att zooma, dra för att flytta runt.</string>
     <string name="ride_chart_missing">den här turen har ingen %1$s</string>
-    <string name="ride_chart_hint">Rör vid linjen för att se sekunden, nyp eller dubbeltryck för att zooma in</string>
+    <string name="ride_chart_hint">Rör vid linjen för att se sekunden; dra i fältets ändar nedanför för att zooma in, i mitten för att flytta</string>
     <string name="ride_chart_marks">markeringar nedtill: antispinn (orange), ABS (rött)</string>
     <string name="ride_bends_none">inga</string>
     <plurals name="ride_bends">
@@ -625,8 +649,6 @@
     <string name="ride_bend_snap">gasen öppnad tvärt</string>
     <string name="ride_bend_shifted">växlade ner</string>
     <string name="ride_grip_note">Varje punkt är en sekunds körning: i sidled från lutningen, framåt och bakåt från fartändringen. Hårdaste inbromsning %1$.2f g, hårdaste acceleration %2$.2f g, mest i sidled %3$.2f g.</string>
-    <string name="ride_economy">%1$.1f L/100 km över %2$,.1f km</string>
-    <string name="ride_economy_estimated">uppskattat från den momentana förbrukningen: den här motorcykeln skickar ingen bränsleräknare</string>
     <string name="ride_legend">Lägsta, genomsnittliga och högsta värdet av de sekunder motorcykeln skickade det.</string>
     <string name="ride_legend_extremes">Lägsta, genomsnittliga och högsta värdet av de sekunder motorcykeln skickade det; där ett medelvärde inte säger något (rotationshastigheter, slir), från lägsta till högsta.</string>
     <string name="ride_legend_economy">Förbrukningens medelvärde är sträckan delat med de förbrända litrarna.</string>
@@ -690,11 +712,18 @@
     <string name="ride_export_gpx">Exportera GPX</string>
     <string name="ride_export_full">CSV (alla värden)</string>
     <string name="ride_export_raw">Råfil</string>
-    <string name="ride_export_note">CSV har Rideologys kolumner, så att befintliga verktyg kan läsa turen. ”CSV (alla värden)” har varje värde KawaNav spelar in, en kolumn var — samma tabell som appen för, och som ”Råfil” också ger, i appens eget format. GPX är ett spår för kartprogram. Alla hamnar i Download/KawaNav.</string>
+    <string name="ride_export_note">CSV har en körloggs vanliga kolumner, så att andra verktyg kan läsa turen. ”CSV (alla värden)” har varje värde KawaNav spelar in, en kolumn var — samma tabell som appen för, och som ”Råfil” också ger, i appens eget format. GPX är ett spår för kartprogram. Du väljer vart var och en går: en mapp du väljer eller en annan app. Alla utom den första kan importeras igen i körjournalen.</string>
+    <string name="ride_save_route">Spara som rutt</string>
+    <string name="ride_route_saved_title">Sparad som rutt</string>
+    <string name="ride_route_saved">”%1$s” finns bland ruttplanerarens sparade rutter. Navigeringen följer vägarna från den här turen.</string>
+    <string name="ride_open_planner">Öppna i planeraren</string>
     <string name="ride_recording_title">Den här turen spelas in just nu</string>
     <string name="ride_recording_message">Avsluta turen först (inspelningsknappen på Hem), radera den sedan.</string>
     <string name="ride_delete_title">Radera den här turen?</string>
     <string name="ride_delete_message">Den inspelade turen och dess spår tas bort från telefonen.</string>
+    <string name="ride_delete_day">Radera dagen</string>
+    <string name="ride_delete_day_title">Radera hela dagen?</string>
+    <string name="ride_delete_day_message">Alla turer från den här dagen och deras spår tas bort från telefonen.</string>
     <string name="ride_export_failed">Exporten misslyckades</string>
 
     <!-- Ride: names -->
@@ -774,6 +803,7 @@
         <item quantity="other">%1$d: %2$,.0f km · %3$d turer</item>
     </plurals>
     <string name="rides_recording_now">spelas in nu</string>
+    <string name="rides_paused_now">pausad</string>
     <string name="rides_recovered">återställd efter en omstart</string>
     <string name="rides_track_lost">spåret förlorat</string>
     <string name="rides_max_speed">max %1$.0f km/h</string>
@@ -782,6 +812,12 @@
     <!-- Rides -->
     <string name="rides_title">Körjournal</string>
     <string name="rides_note">Turer sparas bara på telefonen. Ingenting laddas upp någonstans.</string>
+    <string name="rides_import">Importera en tur</string>
+    <string name="rides_imported">”%1$s” finns nu i körjournalen.</string>
+    <string name="rides_import_twice">Den här turen finns redan i körjournalen.</string>
+    <string name="rides_import_none">Ingen tur i den här filen. KawaNav läser sina egna turfiler (CSV med alla värden, råfil) och GPX-spår med tider.</string>
+    <string name="rides_import_no_times">Det här spåret har inga tider, så det är en rutt och inte en tur. Importera det i ruttplaneraren i stället.</string>
+    <string name="common_file_unreadable">Filen kunde inte läsas: %1$s</string>
     <string name="rides_this_week">Den här veckan</string>
     <string name="rides_this_month">Den här månaden</string>
     <string name="rides_this_year">Det här året</string>
@@ -958,7 +994,6 @@
     <string name="main_ride_recording_plain">Turen spelas in</string>
     <string name="record_starting">Startar KawaNav och spelar in turen</string>
     <string name="record_paused_title">Turen pausad</string>
-    <string name="common_what_options">Vad betyder alternativen?</string>
     <string name="bg_location_title">Plats: ”Tillåt alltid”</string>
     <string name="bg_location_message">KawaNav samlar in din plats för att visa kurvvarningar på motorcykelns display och spela in din åktur, även när appen är stängd eller inte används: autostart startar KawaNav medan telefonen ligger låst i fickan. Platsen behandlas bara på telefonen och delas inte.\n\nVälj ”Tillåt alltid” på nästa skärm.\n\nUtan det fungerar Google Maps pilar ändå, men kurvvarningarna börjar först när du öppnar KawaNav.</string>
 
@@ -1001,7 +1036,7 @@
     <string name="bridge_bluetooth_not_allowed">Bluetooth inte tillåtet</string>
     <string name="bridge_pair_hint">Parkoppla motorcykeln en gång: ”Parkoppla din motorcykel” i den orange banderollen (tändningen på).</string>
     <string name="bridge_several">Flera Kawasaki är parkopplade med den här telefonen. Ställ in ”Starta automatiskt” med din, bredvid den med tändningen på, så att KawaNav vet vilken; eller ta bort den andra i Bluetooth-inställningarna.</string>
-    <string name="bridge_ignition">Slå på tändningen. Rideology måste vara stängt: motorcykeln pratar med en app i taget.</string>
+    <string name="bridge_ignition">Slå på tändningen. Ingen annan app får vara ansluten till motorcykeln: den pratar med en app i taget.</string>
     <string name="bridge_no_turn_by_turn">Den här motorcykelns display rapporterar inga svänganvisningar, så pilar och kurvor skickas inte till den. Om de fungerade förut, slå på ”Skicka pilar och ikoner ändå” i Inställningar.</string>
     <string name="bridge_no_status_icons">Den här motorcykelns display rapporterar inga statusikoner, så ikonerna för samtal, mejl och telefon skickas inte till den. ”Skicka pilar och ikoner ändå” i Inställningar åsidosätter detta.</string>
     <string name="bridge_reconnecting">Anslutningen bröts, ansluter igen…</string>
@@ -1034,11 +1069,11 @@
     <string name="curves_gps_off">GPS är av</string>
 
     <!-- Pairing -->
-    <string name="pair_looking">Letar efter motorcykeln: tändningen på, Rideology stängd…</string>
-    <string name="pair_failed">Parkopplingen misslyckades: tändningen på, Rideology stängd, försök sedan igen</string>
+    <string name="pair_looking">Letar efter motorcykeln: tändningen på, ingen annan app ansluten till den…</string>
+    <string name="pair_failed">Parkopplingen misslyckades: tändningen på, ingen annan app ansluten till motorcykeln, försök sedan igen</string>
     <string name="pair_pairing">Parkopplar… bekräfta på telefonen (och displayen) om du blir tillfrågad</string>
     <string name="pair_could_not_start">Parkopplingen kunde inte starta: slå på tändningen och försök igen</string>
-    <string name="pair_no_bike">Ingen motorcykel vald: tändningen på, Rideology stängd, försök sedan igen</string>
+    <string name="pair_no_bike">Ingen motorcykel vald: tändningen på, ingen annan app ansluten till motorcykeln, försök sedan igen</string>
 
     <!-- Offline maps: with values -->
     <string name="offline_failed">Misslyckades: %1$s</string>
@@ -1186,4 +1221,67 @@
         <item quantity="one">%1$s, %2$d mätpunkt</item>
         <item quantity="other">%1$s, %2$d mätpunkter</item>
     </plurals>
+    <!-- Settings: the help sheet of a row's "?" (HelpSheet) -->
+    <string name="help_explain">Förklaring: %1$s</string>
+    <string name="help_autostart_bike">Ställ in det en gång bredvid motorcykeln, med tändningen på och ingen annan app ansluten till den (motorcykeln pratar med en app i taget): då känner Android igen din motorcykel. Från och med då startar KawaNav av sig själv när du slår på motorcykeln, även med telefonen låst i fickan, och ansluter till displayen.\n\nNär den har startat av sig själv stängs den också av av sig själv, när motorcykeln har varit borta i 5 minuter. Om du stänger av KawaNav för hand väntar den tills motorcykeln har stängts av, eller högst en timme, innan den startar av sig själv igen.</string>
+    <string name="help_autostart_helmet">Din intercom ansluter till telefonen av sig själv när du slår på den. Om den är vald här startar det även KawaNav, också med telefonen låst: ett andra sätt att starta ifall motorcykelns autostart missar.\n\nMedan intercomen är ansluten visar motorcykelns display headsetikonen. Med Av förblir ikonen släckt.</string>
+    <string name="help_maps">Navigera med Google Maps som vanligt: KawaNav läser Maps vägbeskrivningar och skickar varje sväng med avståndet till motorcykelns display, så att telefonen kan stanna i fickan. Kräver åtkomst till aviseringar.\n\nAvstängt ignorerar KawaNav Maps helt, och ”Visa kommande kurvor” fortsätter under navigeringen.</string>
+    <string name="help_free_mode">Utan navigering följer KawaNav vägen du kör på, som en förare utan karta, och displayen visar vad som kommer härnäst: nästa kurva med avståndet till där den börjar, en rondell med den avfart som fortsätter din väg, eller på en raksträcka rakt fram-pilen med avståndet till nästa kurva.\n\nI en korsning håller den sig till vägen med samma namn eller nummer. Kräver att områdets vägar är nedladdade (Offlinekartor).</string>
+    <string name="help_nav_curves">Medan Google Maps navigerar kan en kurva på väg till nästa sväng ta över displayen en stund: från 300 m före den, sedan kommer Maps pil tillbaka. En kurva precis vid Maps nästa sväng lämnas åt Maps.\n\nBara skarpa: skarpa kurvor och hårnålskurvor. Alla: varje kurva som räknas enligt ”Vilka kurvor som räknas”. Kräver nedladdade vägar.</string>
+    <string name="help_beeps">I stället för ord piper en kurva i örat på dess sida; det andra örat hör det svagt, så att en mono-intercom ändå spelar upp det. Ett pip för en lätt eller vanlig kurva, två för en skarp, tre för en hårnålskurva, högre och snabbare när du kör för fort för den.\n\nEn fartkamera låter i stället som en siren, och varningen för kall motor som två långa, låga toner.</string>
+    <string name="help_lookahead">Hur långt fram en kurva eller rondell får en egen pil på displayen. Längre bort visar displayen rakt fram-pilen med avståndet till den.\n\nEn längre framförhållning visar kurvor tidigare; en kortare behåller rakt fram-pilen längre på vägar med få kurvor. 1000 m är ungefär 36 sekunder i 100 km/h.</string>
+    <string name="help_left_hand">För länder med vänstertrafik. Det spelar bara roll när KawaNav måste läsa en vägbeskrivning från Google Maps ur dess text i stället för dess pil, vilket är ovanligt: en rondell visas då medurs, och en avfart utan nummer räknas från andra hållet.\n\nUtan navigering läser KawaNav en rondells riktning från själva vägen.</string>
+    <string name="help_battery_warnings">KawaNav varnar när motorcykelns 12 V-batteri är svagt med motorn avstängd, eller inte laddas med motorn igång.\n\nBåda motorcykelns mätvärden måste visa det, och igen 20 sekunder senare, så att spänningsfallet vid start av motorn inte ger någon varning.</string>
+    <string name="help_clutch">Så länge kopplingen håller varvar motorn ett fast antal gånger per meter av bakhjulet på varje växel. Efter varje inspelad tur jämför KawaNav de hårda accelerationerna med samma växel på lätt gas: en koppling som slirar låter motorn varva högre.\n\nOm det hände vid två hårda accelerationer eller fler säger en avisering det och öppnar turen. Avstängt visar turen ändå kontrollen.</string>
+    <string name="help_cold_engine">”%1$s” i hjälmen när motorn går över varvtalet nedan medan kylvätskan fortfarande är kallare än temperaturen nedan; med pip två långa, låga toner. Högst en gång i minuten.\n\nNär motorn väl har varit varm förblir varningen tyst tills motorcykeln har varit borta i 10 minuter eller mer, så att en lång utförsbacke som kyler motorn inte utlöser den.</string>
+    <string name="help_cameras">Från fartkamerorna i de nedladdade kartdata: medan en kamera är inom det inställda avståndet visar telefonen ett kort och en avisering, och motorcykelns display visar sin målflagga med metrarna till kameran (den har ingen kameraikon). En kamera bredvid eller bakom dig varnas inte igen.\n\nKameradata i OpenStreetMap är ofullständiga, så lita inte på dem: hastighetsgränserna gäller alltid. Kontrollera reglerna där du kör.</string>
+    <string name="help_camera_voice">Varje kamera sägs också i hjälmen när dess varning kommer, med hastighetsgränsen när kartdata har den.\n\nMed ”Pip i stället för ord” är det en tvåtonssiren, hög-låg i båda öronen, så att den inte kan förväxlas med en kurvas pip. Den väntar tills en kurva som sägs är klar.</string>
+    <string name="help_ignore_caps">När den ansluter berättar displayen för telefonen vad den kan visa: svängpilar, statusikoner. KawaNav tror på den och skickar inte det som displayen säger att den inte kan visa.\n\nVissa displayer svarar fel. Om pilar eller ikoner fungerade förut och sedan slutade, slå på detta: KawaNav skickar dem då ändå.</string>
+    <string name="help_ride_end">När motorcykeln stängs av avslutas turen när den har varit borta i 20 sekunder. Med 5 eller 15 minuter fortsätter en motorcykel som slås på igen före dess samma tur, så att ett tankstopp inte delar den.\n\nEn anslutning som bryts under körning räknas som ett avbrott, inte som tändningen: KawaNav väntar då minst 5 minuter, oavsett vad som är inställt här.</string>
+    <string name="help_ride_map">OpenStreetMaps karta bakom en turs spår, i ruttplaneraren och där motorcykeln står parkerad. Dess bilder för området du tittar på hämtas från openstreetmap.org, som då ser området och din IP-adress, och sparas en tid på telefonen.\n\nAvstängt ritas spåret på en enkel bakgrund och ingenting lämnar telefonen.</string>
+    <string name="help_offline_maps">Kurvor, fartkameror, ruttplaneraren och navigeringen fungerar bara där vägarna är nedladdade; ingenting hämtas under körning.\n\nSök efter en region du kör i och ladda ner den, helst via wifi: telefonen gör om den till mycket mindre vägrutor. Regioner läggs ihop, och Uppdatera visas när nyare data finns.</string>
+    <string name="help_roads">Den sorts rutt som ruttplaneraren börjar med; du kan ändra den för varje rutt i planeraren.\n\nSnabbast tar de snabbaste vägarna. Kurvig offrar lite tid för slingrande vägar. Extra kurvig tar långa omvägar för dem.</string>
+    <string name="planner_shared_finding">Söker den delade platsen…</string>
+    <string name="planner_shared_title">Delad plats</string>
+    <string name="planner_shared_none">KawaNav hittade ingen plats i det som delades.</string>
+    <string name="planner_shared_failed">Länken kunde inte öppnas (%1$s). Är telefonen uppkopplad?</string>
+    <string name="planner_outside_title">Inte nedladdat</string>
+    <string name="planner_outside_dest">Målet finns inte i dina offlinekartor.</string>
+    <string name="planner_outside_start">Starten finns inte i dina offlinekartor.</string>
+    <string name="planner_outside_both">Varken start eller mål finns i dina offlinekartor.</string>
+    <string name="planner_outside_via">En delpunkt finns inte i dina offlinekartor.</string>
+    <string name="planner_outside_way">Vägen mellan dina punkter lämnar dina offlinekartor.</string>
+    <string name="planner_outside_track">Den körda linjen lämnar dina offlinekartor.</string>
+    <string name="planner_outside_round_trip">Starten på turen finns inte i dina offlinekartor.</string>
+    <string name="planner_outside_finding">Söker regionen att ladda ner…</string>
+    <string name="planner_outside_download">För att planera och köra här offline, ladda ner:</string>
+    <string name="planner_outside_pick">För att planera och köra här offline, ladda ner dess region under Offlinekartor.</string>
+    <string name="planner_region_size">%1$s · %2$d MB</string>
+    <string name="planner_download_region">Ladda ner %1$s</string>
+    <string name="planner_download_title">Ladda ner %1$s?</string>
+    <string name="planner_download_text">%1$d MB att ladda ner. Sedan förbereder KawaNav regionen på telefonen, vilket kan ta en stund; Offlinekartor visar hur långt det har kommit. Helst via wifi.</string>
+    <string name="planner_download_text_unknown">KawaNav laddar ner regionen och förbereder den på telefonen, vilket kan ta en stund; Offlinekartor visar hur långt det har kommit. Helst via wifi.</string>
+    <string name="export_save_to">Spara i en mapp…</string>
+    <string name="export_share">Dela…</string>
+    <string name="export_saved">Sparad: %1$s</string>
+    <string name="rides_filter">Visa turer</string>
+    <string name="rides_by_day">Per dag</string>
+    <string name="rides_every_ride">Varje tur för sig</string>
+    <string name="rides_today">I dag</string>
+    <string name="rides_yesterday">I går</string>
+    <string name="rides_view_day">Visa hela dagen</string>
+    <string name="ride_day_name">Turer den %1$s</string>
+    <string name="ride_day_rides">Turer den här dagen</string>
+    <plurals name="rides_day_summary">
+        <item quantity="one">%1$d tur · %2$s · %3$s</item>
+        <item quantity="other">%1$d turer · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="ride_day_when">
+        <item quantity="one">%1$d tur · %2$s – %3$s</item>
+        <item quantity="other">%1$d turer · %2$s – %3$s</item>
+    </plurals>
+    <string name="ride_chart_range">Del av turen som diagrammet visar</string>
+    <string name="settings_regions_map">Karta</string>
+    <string name="settings_regions_map_title">Nedladdade områden</string>
+    <string name="settings_regions_map_legend">Röda linjer: gränserna för de nedladdade områdena. Inom dem kan rutter planeras.</string>
 </resources>

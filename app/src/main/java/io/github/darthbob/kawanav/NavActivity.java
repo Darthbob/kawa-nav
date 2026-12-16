@@ -336,7 +336,8 @@ public class NavActivity extends KawaActivity {
         if (r != shown) {
             shown = r;
             map.setRoute(r, graph);
-            if (r != null) map.setPoints(r.roundTrip ? java.util.Arrays.asList(r.asked.get(0), r.asked.get(0)) : r.asked);
+            if (r != null) map.setPoints(r.roundTrip ? java.util.Arrays.asList(r.asked.get(0), r.asked.get(0))
+                    : r.followsTrack ? java.util.Arrays.asList(r.asked.get(0), r.asked.get(r.asked.size() - 1)) : r.asked);
         }
         Location fix = Hub.lastFix;
         if (fix != null) {

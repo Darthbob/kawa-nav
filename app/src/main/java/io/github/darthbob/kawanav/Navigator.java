@@ -166,7 +166,7 @@ public final class Navigator {
         }
         while (viasPassed < route.vias.length - 1 && progress >= route.vias[viasPassed]) {
             viasPassed++;
-            if (!route.roundTrip) say = text.action(new Instructions.Maneuver(Instructions.Kind.VIA, 0, viasPassed,
+            if (!route.hidesVias()) say = text.action(new Instructions.Maneuver(Instructions.Kind.VIA, 0, viasPassed,
                     route.vias[viasPassed - 1], 44, ""));
         }
         if (say == null) say = announcement(speed);

@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -21,6 +22,8 @@ import java.util.Locale;
 public class RideActivity extends KawaActivity {
 
     public static final String EXTRA_ID = "ride";
+    /** The ids of a day's rides, to look at them as one ({@link RideDay#merge}) instead of one ride. */
+    public static final String EXTRA_DAY = "day";
 
     /** Every value a ride can have; the list offers the ones this ride recorded. */
     private static final ChartView.Series[] ALL_SERIES = ChartView.Series.values();
@@ -32,6 +35,12 @@ public class RideActivity extends KawaActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private RideStore store;
     private String id;
+    /** A day's rides looked at as one, or null for one ride. */
+    private String[] dayIds;
+    /** One of the day's rides was opened on its own: it may come back renamed or deleted. */
+    private boolean openedDayRide;
+    /** The day's rides, listed under the summary to open each. */
+    private LinearLayout dayCard;
     private Ride ride;
     private List<RideTsv.Sample> samples;
     private TextView title;
@@ -65,11 +74,16 @@ public class RideActivity extends KawaActivity {
         store = new RideStore(this);
         night = isNight();
         id = getIntent().getStringExtra(EXTRA_ID);
+        dayIds = getIntent().getStringArrayExtra(EXTRA_DAY);
 
         LinearLayout root = column();
         root.setPadding(dp(Ui.SPACE4), 0, dp(Ui.SPACE4), dp(Ui.SPACE6));
-        LinearLayout header = headerBar("", v -> finish(),
-                headerAction(R.drawable.ic_edit, Lang.t(R.string.ride_rename), v -> rename()));
+        // delete at the top right (a day's rides all together); a day has no name of its own to change
+        android.widget.ImageView delete = headerAction(R.drawable.ic_trash,
+                dayIds != null ? Lang.t(R.string.ride_delete_day) : Lang.t(R.string.common_delete), v -> confirmDelete());
+        delete.setColorFilter(Ui.danger(night));
+        LinearLayout header = dayIds != null ? headerBar("", v -> finish(), delete)
+                : headerBar("", v -> finish(), delete, headerAction(R.drawable.ic_edit, Lang.t(R.string.ride_rename), v -> rename()));
         title = header.findViewWithTag("title");
         root.addView(header);
         LinearLayout top = card();
@@ -83,6 +97,9 @@ public class RideActivity extends KawaActivity {
         root.addView(top);
         summary = column();
         root.addView(summary);
+        dayCard = card();
+        dayCard.setVisibility(View.GONE);
+        root.addView(dayCard);
         trackCard = trackCard();
         root.addView(trackCard);
         root.addView(chartCard());
@@ -93,8 +110,99 @@ public class RideActivity extends KawaActivity {
         load(when);
     }
 
+    /**
+     * A ride being recorded: whether it runs or is paused is shown at once, its data is read again every
+     * 10 s, and once more when it ends.
+     */
+    private final Runnable live = new Runnable() {
+        @Override
+        public void run() {
+            if (dayIds != null || id == null) return;
+            boolean recording = id.equals(Hub.rideId);
+            showLiveState();
+            long now = System.currentTimeMillis();
+            if ((recording && now - liveReadAt >= 10_000) || (!recording && wasRecording)) {
+                liveReadAt = now;
+                reloadLive();
+            }
+            wasRecording = recording;
+            handler.postDelayed(this, 1000);
+        }
+    };
+    private boolean wasRecording;
+    private long liveReadAt;
+    /** The line under the title: when the ride started (and why it ended), then whether it runs or is paused. */
+    private TextView whenView;
+    private String whenText = "";
+
+    private void showLiveState() {
+        if (whenView == null || whenText.isEmpty()) return;
+        String state = id == null || !id.equals(Hub.rideId) ? ""
+                : Hub.rideState == RideRecorder.PAUSED ? Lang.t(R.string.rides_paused_now) : Lang.t(R.string.rides_recording_now);
+        String text = state.isEmpty() ? whenText : whenText + " · " + state;
+        if (!text.contentEquals(whenView.getText())) whenView.setText(text);
+        whenView.setTextColor(state.isEmpty() ? Ui.inkSecondary(night)
+                : Hub.rideState == RideRecorder.PAUSED ? Ui.recordPaused() : Ui.recording());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        wasRecording = false;
+        liveReadAt = System.currentTimeMillis();
+        handler.post(live);
+    }
+
+    @Override
+    protected void onPause() {
+        handler.removeCallbacks(live);
+        super.onPause();
+    }
+
+    /** The ride as far as it is recorded now: figures, summary, track and chart, without resetting the view. */
+    private void reloadLive() {
+        new Thread(() -> {
+            Ride r = store.get(id);
+            if (r == null) return;
+            List<RideTsv.Sample> s = store.samples(id);
+            if (!s.isEmpty() && r.summaryVersion < Ride.SUMMARY_VERSION) r.summarize(s);
+            RideAnalysis bends = s.isEmpty() ? null : RideAnalysis.of(s);
+            runOnUiThread(() -> {
+                if (isFinishing() || ride == null) return;
+                boolean chartWasShown = chartCard.getVisibility() == View.VISIBLE;
+                int series = seriesSpinner == null ? 0 : seriesSpinner.getSelectedItemPosition();
+                ride = r;
+                samples = s;
+                if (whenView != null) {
+                    whenText = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.FULL,
+                            java.text.DateFormat.SHORT).format(new java.util.Date(r.start))
+                            + (r.endReason.isEmpty() ? "" : " · " + Lang.t(R.string.ride_ended, Ride.shown(r.endReason)));
+                    showLiveState();
+                }
+                distance.figure.set(r.distance());
+                distance.caption.setText(Lang.t(R.string.ride_distance_caption, r.duration()));
+                showSummary(r);
+                long gpsPoints = s.stream().filter(RideTsv.Sample::hasGps).count();
+                boolean gps = r.hasGps && gpsPoints >= 2;
+                if (gps) track.grow(s);
+                trackCard.setVisibility(gps ? View.VISIBLE : View.GONE);
+                saveRouteRow.setVisibility(gps ? View.VISIBLE : View.GONE);
+                if (!chartWasShown) {
+                    chartCard.setVisibility(refreshSeries() ? View.VISIBLE : View.GONE);
+                    series = 0;
+                }
+                showChart(series);
+                showBends(bends);
+            });
+        }, "ride-live").start();
+    }
+
     private void load(TextView when) {
         new Thread(() -> {
+            if (dayIds != null) {
+                loadDay(when);
+                return;
+            }
             Ride r = store.get(id);
             List<RideTsv.Sample> s = r == null ? List.of() : store.samples(id);
             // a ride saved before the summary kept the channels gets them computed here, once, in the
@@ -107,32 +215,110 @@ public class RideActivity extends KawaActivity {
             RideAnalysis bends = s.isEmpty() ? null : RideAnalysis.of(s);
             runOnUiThread(() -> {
                 if (isFinishing()) return;
-                ride = r;
-                samples = s;
                 if (r == null) {
                     title.setText(Lang.t(R.string.ride_not_found));
                     distance.view.setVisibility(View.GONE);
                     return;
                 }
-                distance.figure.set(r.distance());
-                distance.caption.setText(Lang.t(R.string.ride_distance_caption, r.duration()));
                 title.setText(r.name.isEmpty() ? Ride.defaultName(r.start) : r.name);
-                when.setText(java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.FULL,
+                whenView = when;
+                whenText = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.FULL,
                         java.text.DateFormat.SHORT).format(new java.util.Date(r.start))
-                        + (r.endReason.isEmpty() ? "" : " · " + Lang.t(R.string.ride_ended, Ride.shown(r.endReason))));
-                showSummary(r);
-                // a track needs at least two positions, else there is nothing to draw
-                long gpsPoints = samples.stream().filter(RideTsv.Sample::hasGps).count();
-                boolean gps = r.hasGps && gpsPoints >= 2;
-                track.set(gps ? samples : null, -1);
-                trackCard.setVisibility(gps ? View.VISIBLE : View.GONE);
-                // the chart is shown when the ride has any value at all, not only speed and engine speed
-                boolean anySeries = refreshSeries();
-                chartCard.setVisibility(anySeries ? View.VISIBLE : View.GONE);
-                showChart(0);
-                showBends(bends);
+                        + (r.endReason.isEmpty() ? "" : " · " + Lang.t(R.string.ride_ended, Ride.shown(r.endReason)));
+                when.setText(whenText);
+                showLiveState();
+                loaded(r, s, bends);
             });
         }, "ride-load").start();
+    }
+
+    /**
+     * Back from one of the day's rides: it may have been renamed or deleted, so the day is shown again from
+     * the rides that are left; with none left there is no day to show.
+     */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (dayIds == null || !openedDayRide) return;
+        openedDayRide = false;
+        List<String> left = new ArrayList<>();
+        for (String one : dayIds) if (store.get(one) != null) left.add(one);
+        if (left.isEmpty()) {
+            finish();
+            return;
+        }
+        getIntent().putExtra(EXTRA_DAY, left.toArray(new String[0]));
+        recreate();
+    }
+
+    /** A day's rides read and joined into one (in the background), then shown as one ride is. */
+    private void loadDay(TextView when) {
+        List<Ride> rides = new ArrayList<>();
+        List<List<RideTsv.Sample>> all = new ArrayList<>();
+        for (String one : dayIds) {
+            Ride r = store.get(one);
+            if (r == null) continue;
+            rides.add(r);
+            all.add(store.samples(one));
+        }
+        List<RideTsv.Sample> s = new ArrayList<>();
+        Ride day = RideDay.merge(rides, all, s);
+        String date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(new java.util.Date(day.start));
+        day.name = Lang.t(R.string.ride_day_name, date);
+        RideAnalysis bends = s.isEmpty() ? null : RideAnalysis.of(s);
+        rides.sort((a, b) -> Long.compare(a.start, b.start));
+        runOnUiThread(() -> {
+            if (isFinishing()) return;
+            if (rides.isEmpty()) {
+                title.setText(Lang.t(R.string.ride_not_found));
+                distance.view.setVisibility(View.GONE);
+                return;
+            }
+            java.text.DateFormat time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT);
+            title.setText(java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL).format(new java.util.Date(day.start)));
+            when.setText(Lang.plural(R.plurals.ride_day_when, rides.size(), rides.size(),
+                    time.format(new java.util.Date(day.start)), time.format(new java.util.Date(day.end))));
+            showDayRides(rides);
+            loaded(day, s, bends);
+        });
+    }
+
+    /** The day's rides under its summary, oldest first: each opens on its own. */
+    private void showDayRides(List<Ride> rides) {
+        dayCard.removeAllViews();
+        dayCard.addView(iconTitle(R.drawable.ic_list, cardTitle(Lang.t(R.string.ride_day_rides))));
+        java.text.DateFormat time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT);
+        for (Ride r : rides) {
+            String name = r.name.isEmpty() ? Ride.defaultName(r.start) : r.name;
+            dayCard.addView(listRow(name, time.format(new java.util.Date(r.start)) + " · " + r.distance() + " · " + r.duration(),
+                    null, true, v -> {
+                        Intent i = new Intent(this, RideActivity.class);
+                        i.putExtra(EXTRA_ID, r.id);
+                        openedDayRide = true;
+                        startActivity(i);
+                    }));
+        }
+        dayCard.setVisibility(View.VISIBLE);
+    }
+
+    /** Shows a ride (or a day's rides as one) once read: its numbers, track, values and bends. */
+    private void loaded(Ride r, List<RideTsv.Sample> s, RideAnalysis bends) {
+        ride = r;
+        samples = s;
+        distance.figure.set(r.distance());
+        distance.caption.setText(Lang.t(R.string.ride_distance_caption, r.duration()));
+        showSummary(r);
+        // a track needs at least two positions, else there is nothing to draw
+        long gpsPoints = samples.stream().filter(RideTsv.Sample::hasGps).count();
+        boolean gps = r.hasGps && gpsPoints >= 2;
+        track.set(gps ? samples : null, -1);
+        trackCard.setVisibility(gps ? View.VISIBLE : View.GONE);
+        saveRouteRow.setVisibility(gps ? View.VISIBLE : View.GONE);
+        // the chart is shown when the ride has any value at all, not only speed and engine speed
+        boolean anySeries = refreshSeries();
+        chartCard.setVisibility(anySeries ? View.VISIBLE : View.GONE);
+        showChart(0);
+        showBends(bends);
     }
 
     private LinearLayout trackCard() {
@@ -140,7 +326,7 @@ public class RideActivity extends KawaActivity {
         track = new TrackView(this);
         LinearLayout head = row();
         head.addView(iconTitle(R.drawable.ic_route, cardTitle(Lang.t(R.string.ride_track))), weight());
-        head.addView(headerAction(R.drawable.ic_fit, Lang.t(R.string.ride_fit), v -> track.fit()),
+        head.addView(headerAction(R.drawable.ic_zoom_out, Lang.t(R.string.ride_fit), v -> track.fit()),
                 new LinearLayout.LayoutParams(dp(Ui.TOUCH_MIN), dp(Ui.TOUCH_MIN)));
         c.addView(head);
         GradientDrawable well = new GradientDrawable();
@@ -228,14 +414,26 @@ public class RideActivity extends KawaActivity {
         seriesSpinner.setOnItemSelectedListener(onSelect(this::showChart));
         head.addView(seriesSpinner, controlWidth());
         chart = new ChartView(this);
-        head.addView(headerAction(R.drawable.ic_fit, Lang.t(R.string.ride_fit_chart), v -> chart.showAll()),
+        head.addView(headerAction(R.drawable.ic_zoom_out, Lang.t(R.string.ride_fit_chart), v -> chart.showAll()),
                 new LinearLayout.LayoutParams(dp(Ui.TOUCH_MIN), dp(Ui.TOUCH_MIN)));
         c.addView(head);
-        // the map fades what the chart is not showing, so a zoomed stretch can be found on the track
-        chart.setOnWindow((from, to) -> track.setWindow(from, to));
+        // the map fades what the chart is not showing, so a zoomed stretch can be found on the track; the
+        // slider follows a pinch, and the chart follows the slider
+        range = new RangeSlider(this);
+        range.setColours(night);
+        range.setContentDescription(Lang.t(R.string.ride_chart_range));
+        chart.setOnWindow((from, to) -> {
+            track.setWindow(from, to);
+            range.setRange(from, to);
+        });
+        range.setOnRange((from, to) -> chart.setWindow(from, to));
         LinearLayout.LayoutParams lp = matchWrap();
         lp.height = dp(180);   // taller than before the chart could zoom: room to read a short stretch
         c.addView(chart, lp);
+        LinearLayout.LayoutParams rl = matchWrap();
+        rl.height = dp(48);
+        rl.topMargin = dp(Ui.SPACE2);
+        c.addView(range, rl);
         cursor = secondary("");
         c.addView(cursor);
         chartCard = c;
@@ -253,6 +451,7 @@ public class RideActivity extends KawaActivity {
         double[] values = new double[samples.size()];
         for (int i = 0; i < values.length; i++) values[i] = ChartView.mapValue(samples.get(i), series);
         track.colourBy(values);
+        range.setLine(samples, values);
         describeColours(series);
         onPoint = index -> {
             track.set(samples, index);
@@ -263,11 +462,17 @@ public class RideActivity extends KawaActivity {
                     seconds(s.tMs), num(s.kmh), Math.round(num(s.rpm)), gear(s.gear), num(s.thrPct), num(s.lean))
                     + picked);
         };
+        // the slider knows the ride's length before the chart tells it the stretch shown
+        range.setTotal(samples.isEmpty() ? 1 : samples.get(samples.size() - 1).tMs, ChartView.MIN_WINDOW_MS);
         chart.set(samples, series, onPoint);
+        long[] w = chart.window();   // a change of value keeps the stretch zoomed to
+        range.setRange(w[0], w[1]);
     }
 
     /** What touching the chart does: the second on the track and under the chart. */
     private ChartView.OnPoint onPoint;
+    /** Under the chart: the stretch of the ride it shows, its two ends dragged to zoom and move. */
+    private RangeSlider range;
 
     /** How the ride's bends were ridden and the grip it used; hidden for a ride without a bend. */
     private LinearLayout bendsCard() {
@@ -430,7 +635,7 @@ public class RideActivity extends KawaActivity {
         summary.addView(quality.view);
     }
 
-    /** The numbers a rider looks at first: six tiles, the fuel economy, and what is missing from the ride. */
+    /** The numbers a rider looks at first: the tiles (the fuel economy among them), and what is missing from the ride. */
     private LinearLayout headline(Ride r) {
         LinearLayout section = column();
         section.addView(sectionHeader(R.drawable.ic_speed, Lang.t(R.string.ride_summary)));
@@ -443,7 +648,11 @@ public class RideActivity extends KawaActivity {
                         : null,
                 r.maxRpm > 0 ? statTile(Lang.t(R.string.ride_max_rpm), String.format(Locale.ROOT, "%,d rpm", r.maxRpm)) : null,
                 r.fuelL() > 0 ? statTile(Lang.t(R.string.ride_fuel_used), String.format(Locale.ROOT,
-                        r.fuelEstimated() ? "≈ %.1f L" : "%.1f L", r.fuelL())) : null);
+                        r.fuelEstimated() ? "≈ %.1f L" : "%.1f L", r.fuelL())) : null,
+                // in the rider's unit (settings), "≈" when the litres are worked out from the dash's economy
+                r.fuelL() > 0 && r.km() > 0 ? statTile(Lang.t(R.string.bike_row_fuel_consumption),
+                        (r.fuelEstimated() ? "≈ " : "") + FuelEconomy.format(r.km() / r.fuelL(),
+                                prefs.getInt(Hub.KEY_FUEL_UNIT, FuelEconomy.DEFAULT))) : null);
         LinearLayout tileSurface = group();
         tileSurface.setPadding(dp(Ui.SPACE2), dp(Ui.SPACE2), dp(Ui.SPACE2), dp(Ui.SPACE2));
         tileSurface.addView(tiles);
@@ -451,13 +660,6 @@ public class RideActivity extends KawaActivity {
         lp.setMargins(0, dp(Ui.SPACE2), 0, dp(Ui.SPACE2));
         section.addView(tileSurface, lp);
 
-        double km = r.km();
-        if (r.fuelL() > 0 && km > 0) {
-            TextView economy = secondary(Lang.t(R.string.ride_economy, r.fuelL() / km * 100, km) + (r.fuelEstimated()
-                    ? ", " + Lang.t(R.string.ride_economy_estimated) : ""));
-            economy.setPadding(dp(Ui.SPACE1), 0, dp(Ui.SPACE1), dp(Ui.SPACE2));
-            section.addView(economy);
-        }
         if (!r.hasBike || !r.hasGps) {
             TextView what = note(!r.hasBike
                     ? Lang.t(R.string.ride_phone_only)
@@ -635,6 +837,8 @@ public class RideActivity extends KawaActivity {
         addRow(group, line);
     }
 
+    private LinearLayout saveRouteRow;
+
     private LinearLayout actionsCard() {
         LinearLayout c = card();
         c.addView(iconTitle(R.drawable.ic_share, cardTitle(Lang.t(R.string.ride_keep_share))));
@@ -651,10 +855,12 @@ public class RideActivity extends KawaActivity {
         a.addView(gap());
         a.addView(iconButton(secondaryButton(Lang.t(R.string.ride_export_raw), v -> export("tsv")), R.drawable.ic_download), weight());
         c.addView(a);
-        LinearLayout r = row();
-        r.setPadding(0, dp(Ui.SPACE2), 0, 0);
-        r.addView(iconButton(destructiveButton(Lang.t(R.string.common_delete), v -> confirmDelete()), R.drawable.ic_trash), weight());
-        c.addView(r);
+        // the roads of this ride, to ride again: a route the planner follows (shown once the track is there)
+        saveRouteRow = row();
+        saveRouteRow.setPadding(0, dp(Ui.SPACE2), 0, 0);
+        saveRouteRow.addView(iconButton(secondaryButton(Lang.t(R.string.ride_save_route), v -> saveAsRoute()), R.drawable.ic_route), weight());
+        saveRouteRow.setVisibility(View.GONE);
+        c.addView(saveRouteRow);
         TextView caption = note(Lang.t(R.string.ride_export_note));
         caption.setPadding(0, dp(Ui.SPACE2), 0, 0);
         c.addView(caption);
@@ -684,9 +890,12 @@ public class RideActivity extends KawaActivity {
     }
 
     private void confirmDelete() {
+        String[] ids = dayIds != null ? dayIds : new String[]{id};
+        boolean writing = false;
+        for (String one : ids) writing |= RideStore.isOpen(one);
         // Still being written: deleting it would unlink the file the recorder keeps appending to, and
         // the ride would come back finished, with no track at all, at the next stop. Say so instead.
-        if (RideStore.isOpen(id)) {
+        if (writing) {
             new android.app.AlertDialog.Builder(this)
                     .setTitle(Lang.t(R.string.ride_recording_title))
                     .setMessage(Lang.t(R.string.ride_recording_message))
@@ -695,17 +904,17 @@ public class RideActivity extends KawaActivity {
             return;
         }
         new android.app.AlertDialog.Builder(this)
-                .setTitle(Lang.t(R.string.ride_delete_title))
-                .setMessage(Lang.t(R.string.ride_delete_message))
+                .setTitle(dayIds != null ? Lang.t(R.string.ride_delete_day_title) : Lang.t(R.string.ride_delete_title))
+                .setMessage(dayIds != null ? Lang.t(R.string.ride_delete_day_message) : Lang.t(R.string.ride_delete_message))
                 .setPositiveButton(Lang.t(R.string.common_delete), (d, w) -> {
-                    store.delete(id);
+                    for (String one : ids) store.delete(one);
                     finish();
                 })
                 .setNegativeButton(Lang.t(R.string.common_cancel), null)
                 .show();
     }
 
-    /** Writes the ride to Download/KawaNav and offers to share it. */
+    /** Exports the ride: into a folder the rider picks, or to another app. */
     private void export(String kind) {
         if (ride == null || samples == null) return;
         // the ride as Rideology's CSV, as a CSV with every recorded value, as a GPX track, or as the raw
@@ -737,35 +946,44 @@ public class RideActivity extends KawaActivity {
         }
         byte[] bytes = kind.equals("csv") ? RideExport.csvBytes(text)
                 : text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        Uri uri = writeToDownloads(name, mime, bytes);
-        if (uri == null) {
-            android.widget.Toast.makeText(this, Lang.t(R.string.ride_export_failed), android.widget.Toast.LENGTH_LONG).show();
-            return;
-        }
-        Logger.log("Ride: exported " + name + " (" + bytes.length + " bytes)");
-        Intent share = new Intent(Intent.ACTION_SEND).setType(mime)
-                .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            startActivity(Intent.createChooser(share, Lang.t(R.string.planner_share, name)));
-        } catch (android.content.ActivityNotFoundException e) {
-            android.widget.Toast.makeText(this, Lang.t(R.string.planner_gpx_saved, name),
-                    android.widget.Toast.LENGTH_LONG).show();
-        }
+        export(name, mime, bytes);
     }
 
-    private Uri writeToDownloads(String name, String mime, byte[] bytes) {
-        android.content.ContentValues v = new android.content.ContentValues();
-        v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name);
-        v.put(android.provider.MediaStore.Downloads.MIME_TYPE, mime);
-        v.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/KawaNav");
-        Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-        if (uri == null) return null;
-        try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
-            out.write(bytes);
-            return uri;
-        } catch (java.io.IOException e) {
-            Logger.log("Ride: export failed: " + e);
-            return null;
-        }
+    /** Keeps the ride's track as a route in the planner, named as the rider likes. */
+    private void saveAsRoute() {
+        if (ride == null || samples == null) return;
+        List<double[]> line = new ArrayList<>();
+        for (RideTsv.Sample s : samples) if (s.hasGps()) line.add(new double[]{s.lat, s.lon});
+        if (line.size() < 2) return;
+        android.widget.EditText input = new android.widget.EditText(this);
+        input.setText(ride.name.isEmpty() ? Ride.defaultName(ride.start) : ride.name);
+        input.setSingleLine(true);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(Lang.t(R.string.ride_save_route))
+                .setView(input)
+                .setPositiveButton(Lang.t(R.string.planner_save), (d, w) -> {
+                    SavedRoutes.Saved s = RouteGpx.trackRoute(new SavedRoutes.Saved(), line);
+                    s.name = input.getText().toString().trim();
+                    if (s.name.isEmpty()) s.name = Ride.defaultName(ride.start);
+                    s.created = System.currentTimeMillis();
+                    try {
+                        SavedRoutes.save(PlannerActivity.routesDir(this), s);
+                    } catch (java.io.IOException e) {
+                        android.widget.Toast.makeText(this, Lang.t(R.string.planner_saving_failed_why, e.getMessage()),
+                                android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    Logger.log("Ride: saved as the route " + s.name + " (" + s.track.size() + " points)");
+                    String file = s.file.getName();
+                    new android.app.AlertDialog.Builder(this)
+                            .setTitle(Lang.t(R.string.ride_route_saved_title))
+                            .setMessage(Lang.t(R.string.ride_route_saved, s.name))
+                            .setPositiveButton(Lang.t(R.string.ride_open_planner), (x, y) -> startActivity(
+                                    new Intent(this, PlannerActivity.class).putExtra(PlannerActivity.EXTRA_ROUTE_FILE, file)))
+                            .setNegativeButton(Lang.t(R.string.common_ok), null)
+                            .show();
+                })
+                .setNegativeButton(Lang.t(R.string.common_cancel), null)
+                .show();
     }
 }

@@ -5,7 +5,9 @@ import android.app.AlertDialog;
 import android.bluetooth.BluetoothDevice;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,8 +18,6 @@ import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -68,6 +68,9 @@ public class SettingsActivity extends KawaActivity {
     /** Section key to the view to scroll to. */
     private final Map<String, View> sections = new HashMap<>();
     private String pendingSection;
+    /** Beside the size of the downloaded regions: shows them on a map. */
+    private Button regionsMapButton;
+    private View mapsAppRow;
 
     // autostart
     private TextView autoBikeSub;
@@ -137,8 +140,42 @@ public class SettingsActivity extends KawaActivity {
             String s = pendingSection;
             pendingSection = null;
             View target = sections.get(s);
-            if (target != null) pageScroll.post(() -> pageScroll.smoothScrollTo(0, Math.max(0, target.getTop() - dp(Ui.SPACE2))));
+            if (target != null) {
+                pageScroll.post(() -> pageScroll.smoothScrollTo(0, Math.max(0, target.getTop() - dp(Ui.SPACE2))));
+                // once it has scrolled there: the section's settings light up twice, as under a finger
+                View group = target instanceof ViewGroup && ((ViewGroup) target).getChildCount() > 1
+                        ? ((ViewGroup) target).getChildAt(1) : target;
+                flash(group);
+            }
         }
+    }
+
+    /**
+     * Shows which settings the rider was sent to: the ripple of a touch, twice, from the middle of the view.
+     * It lies over the view (its foreground), so it works on any row or group and changes nothing in it.
+     */
+    private void flash(View v) {
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(0xFFFFFFFF);
+        mask.setCornerRadius(dp(Ui.RADIUS_GROUP));
+        int tint = (Ui.accent(night) & 0x00FFFFFF) | 0x4D000000;
+        android.graphics.drawable.RippleDrawable ripple = new android.graphics.drawable.RippleDrawable(
+                ColorStateList.valueOf(tint), null, mask);
+        v.setForeground(ripple);
+        int[] pressed = {android.R.attr.state_pressed, android.R.attr.state_enabled};
+        int[] released = {android.R.attr.state_enabled};
+        Runnable press = () -> {
+            ripple.setHotspot(v.getWidth() / 2f, v.getHeight() / 2f);
+            ripple.setState(pressed);
+        };
+        Runnable release = () -> ripple.setState(released);
+        // after the scroll (about 300 ms), twice; then the view is as it was
+        long at = 450;
+        handler.postDelayed(press, at);
+        handler.postDelayed(release, at + 350);
+        handler.postDelayed(press, at + 650);
+        handler.postDelayed(release, at + 1000);
+        handler.postDelayed(() -> v.setForeground(null), at + 1700);
     }
 
     @Override
@@ -229,17 +266,22 @@ public class SettingsActivity extends KawaActivity {
         sections.clear();
         LinearLayout root = column();
         root.setPadding(dp(Ui.SPACE4), 0, dp(Ui.SPACE4), dp(Ui.SPACE6));
+        root.setLayoutTransition(folding()); // the sections under a folding group move along with it
         LinearLayout header = headerBar(Lang.t(R.string.settings_title), null, null);
         View title = header.findViewWithTag("title");
         if (Hub.DEBUG_TOOLS && title != null) title.setOnClickListener(v -> titleTapped());
         root.addView(header);
 
         root.addView(section("autostart", R.drawable.ic_power, Lang.t(R.string.settings_section_autostart), autostartGroup()));
-        root.addView(section("road", R.drawable.ic_road, Lang.t(R.string.settings_section_road), roadGroup()));
-        root.addView(section("navigation", R.drawable.ic_route, Lang.t(R.string.settings_section_navigation), navigationGroup()));
+        root.addView(section("road", R.drawable.ic_road, Lang.t(R.string.settings_section_road), displayGroup()));
+        root.addView(section("voice", R.drawable.ic_headset, Lang.t(R.string.settings_section_voice), voiceGroup()));
+        root.addView(section("cameras", R.drawable.ic_camera, Lang.t(R.string.settings_section_cameras), camerasGroup()));
+        root.addView(section("warnings", R.drawable.ic_alert, Lang.t(R.string.settings_section_warnings), warningsGroup()));
         root.addView(section("dash", R.drawable.ic_bell, Lang.t(R.string.settings_section_dash), dashGroup()));
-        root.addView(section("recording", R.drawable.ic_route, Lang.t(R.string.settings_section_recording), recordingGroup()));
+        root.addView(section("navigation", R.drawable.ic_route, Lang.t(R.string.settings_section_navigation), navigationGroup()));
+        root.addView(section("recording", R.drawable.ic_record, Lang.t(R.string.settings_section_recording), recordingGroup()));
         root.addView(section("maps", R.drawable.ic_map, Lang.t(R.string.settings_section_maps), offlineGroup()));
+        root.addView(section("units", R.drawable.ic_sliders, Lang.t(R.string.settings_section_units), unitsGroup()));
         root.addView(section("appearance", R.drawable.ic_theme, Lang.t(R.string.settings_section_appearance), appearanceGroup()));
         if (Hub.DEBUG_TOOLS) root.addView(debugCard());
         if (Hub.DEBUG_TOOLS) root.addView(bikeDebugCard());
@@ -248,9 +290,18 @@ public class SettingsActivity extends KawaActivity {
         return tabPage(TAB_SETTINGS, root);
     }
 
+    /** Moves what is below a folding group smoothly when it folds (see {@link Dependents}). */
+    private static android.animation.LayoutTransition folding() {
+        android.animation.LayoutTransition t = new android.animation.LayoutTransition();
+        t.enableTransitionType(android.animation.LayoutTransition.CHANGING);
+        t.setDuration(220);
+        return t;
+    }
+
     /** A section: its header and its group, remembered under {@code key} for scrolling to it. */
     private LinearLayout section(String key, int drawable, String title, View group) {
         LinearLayout s = column();
+        s.setLayoutTransition(folding());
         s.addView(sectionHeader(drawable, title));
         s.addView(group);
         sections.put(key, s);
@@ -261,19 +312,17 @@ public class SettingsActivity extends KawaActivity {
         LinearLayout c = group();
         LinearLayout bikeRow = settingRow();
         LinearLayout bt = column();
-        bt.addView(itemTitle(Lang.t(R.string.settings_autostart_bike)));
+        bt.addView(rowTitle(bikeRow, Lang.t(R.string.settings_autostart_bike), help(R.drawable.help_autostart_bike, R.string.help_autostart_bike)));
         autoBikeSub = secondary("");
+        autoBikeSub.setPadding(0, dp(2), 0, 0);
         bt.addView(autoBikeSub);
         bikeRow.addView(bt, weight());
         autoBikeButton = secondaryButton("", v -> toggleAutostart());
-        bikeRow.addView(autoBikeButton);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bl.leftMargin = dp(Ui.SPACE3);
+        bikeRow.addView(autoBikeButton, bl);
         c.addView(bikeRow);
 
-        LinearLayout helmetRow = settingRow();
-        LinearLayout ht = column();
-        ht.addView(itemTitle(Lang.t(R.string.settings_autostart_helmet)));
-        ht.addView(secondary(Lang.t(R.string.settings_autostart_helmet_sub)));
-        helmetRow.addView(ht, weight());
         helmetsHidden = checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED;
         List<BluetoothDevice> helmets = helmetsHidden ? new ArrayList<>() : HelmetTrigger.candidates(this);
         String savedHelmet = prefs.getString(Hub.KEY_HELMET, null);
@@ -285,23 +334,139 @@ public class SettingsActivity extends KawaActivity {
             helmetAddrs.add(d.getAddress());
             helmetLabels.add(d.getName());
         }
-        // a saved helmet Android does not list right now (Bluetooth permission missing, unpaired)
-        // stays selected: the list's initial selection must not turn the trigger off
+        // a saved helmet Android does not list right now (Bluetooth permission missing, unpaired) stays chosen
         if (savedHelmet != null && !helmetAddrs.contains(savedHelmet)) {
             helmetAddrs.add(savedHelmet);
             helmetLabels.add(Lang.t(R.string.settings_helmet_saved));
         }
         String[] helmetNames = helmetLabels.toArray(new String[0]);
-        Spinner helmetSpinner = spinner(helmetNames, Math.max(0, helmetAddrs.indexOf(savedHelmet)));
-        helmetSpinner.setOnItemSelectedListener(onSelect(pos -> {
-            String addr = helmetAddrs.get(pos);
-            if (java.util.Objects.equals(addr, prefs.getString(Hub.KEY_HELMET, null))) return;
-            prefs.edit().putString(Hub.KEY_HELMET, addr).apply();
-            Logger.log(addr == null ? "Helmet trigger off" : "Helmet trigger: " + helmetNames[pos]);
-            if (addr != null) askBackgroundLocation();
-        }));
-        helmetRow.addView(helmetSpinner, controlWidth());
-        addRow(c, helmetRow);
+        addRow(c, choiceRow(Lang.t(R.string.settings_autostart_helmet), Lang.t(R.string.settings_autostart_helmet_sub),
+                help(R.drawable.help_autostart_helmet, R.string.help_autostart_helmet), helmetNames,
+                Math.max(0, helmetAddrs.indexOf(savedHelmet)), pos -> {
+                    String addr = helmetAddrs.get(pos);
+                    if (java.util.Objects.equals(addr, prefs.getString(Hub.KEY_HELMET, null))) return;
+                    prefs.edit().putString(Hub.KEY_HELMET, addr).apply();
+                    Logger.log(addr == null ? "Helmet trigger off" : "Helmet trigger: " + helmetNames[pos]);
+                    if (addr != null) askBackgroundLocation();
+                }));
+        return c;
+    }
+
+    /** What the dash shows: Google Maps' directions, the curves, and the settings that go with each. */
+    private LinearLayout displayGroup() {
+        LinearLayout c = foldingGroup();
+        // curves between the directions only matter while the directions are shown
+        Dependents navCurves = new Dependents(prefs.getBoolean(Hub.KEY_MAPS, true));
+        addRow(c, switchRow(Lang.t(R.string.settings_maps), Lang.t(R.string.settings_maps_sub), Hub.KEY_MAPS, true,
+                navCurves::show, help(R.drawable.help_maps, R.string.help_maps)));
+        c.addView(navCurves.box);
+        addRow(navCurves.rows, choiceRow(Lang.t(R.string.settings_nav_curves), Lang.t(R.string.settings_nav_curves_sub),
+                help(R.drawable.help_nav_curves, R.string.help_nav_curves),
+                new String[]{Lang.t(R.string.common_off), Lang.t(R.string.settings_nav_curves_sharp), Lang.t(R.string.settings_nav_curves_all)},
+                prefs.getInt(Hub.KEY_NAV_CURVES, 0), pos -> {
+                    prefs.edit().putInt(Hub.KEY_NAV_CURVES, pos).apply();
+                    BridgeService.settingsChanged();
+                }));
+
+        // the look-ahead is how far the free ride shows a curve as its own arrow
+        Dependents free = new Dependents(Hub.freeMode(this));
+        freeModeStatus = secondary("");
+        freeModeStatus.setTextColor(Ui.accentText(night));
+        addRow(c, switchRow(Lang.t(R.string.settings_free_mode), Lang.t(R.string.settings_free_mode_sub), freeModeStatus,
+                Hub.KEY_FREE_MODE, true, free::show, help(R.drawable.help_free_mode, R.string.help_free_mode)));
+        c.addView(free.box);
+        String[] la = new String[LOOKAHEADS.length];
+        int laSel = 1;
+        for (int i = 0; i < LOOKAHEADS.length; i++) {
+            la[i] = Lang.t(R.string.unit_m, LOOKAHEADS[i]);
+            if (LOOKAHEADS[i] == prefs.getInt(Hub.KEY_LOOKAHEAD, 1000)) laSel = i;
+        }
+        addRow(free.rows, choiceRow(Lang.t(R.string.settings_lookahead), Lang.t(R.string.settings_lookahead_sub),
+                help(R.drawable.help_lookahead, R.string.help_lookahead), la, laSel,
+                pos -> prefs.edit().putInt(Hub.KEY_LOOKAHEAD, LOOKAHEADS[pos]).apply()));
+
+        addRow(c, choiceRow(Lang.t(R.string.settings_curves), Lang.t(R.string.settings_curves_sub), help(R.drawable.help_curves, R.string.settings_curves_info),
+                new String[]{Lang.t(R.string.settings_curves_tight), Lang.t(R.string.settings_pace_normal), Lang.t(R.string.settings_curves_gentle), Lang.t(R.string.settings_curves_all)},
+                prefs.getInt(Hub.KEY_SENSITIVITY, 1), pos -> prefs.edit().putInt(Hub.KEY_SENSITIVITY, pos).apply()));
+        addRow(c, switchRow(Lang.t(R.string.settings_left_hand), Lang.t(R.string.settings_left_hand_sub), Hub.KEY_LEFT_HAND, false,
+                null, help(R.drawable.help_left_hand, R.string.help_left_hand)));
+        return c;
+    }
+
+    /** What KawaNav says in the helmet about the bends, and how it sounds (for every warning it speaks). */
+    private LinearLayout voiceGroup() {
+        LinearLayout c = group();
+        addRow(c, choiceRow(Lang.t(R.string.settings_curve_sound), Lang.t(R.string.settings_curve_sound_sub),
+                help(R.drawable.help_curve_sound, R.string.settings_curve_sound_info),
+                new String[]{Lang.t(R.string.common_off), Lang.t(R.string.settings_curve_sound_hairpins), Lang.t(R.string.settings_curve_sound_sharp), Lang.t(R.string.settings_curve_sound_all)},
+                prefs.getInt(Hub.KEY_CURVE_SOUND, CurveAlerts.OFF), pos -> {
+                    prefs.edit().putInt(Hub.KEY_CURVE_SOUND, pos).apply();
+                    BridgeService.settingsChanged();
+                }));
+        paceStatus = secondary("");
+        paceStatus.setTextColor(Ui.accentText(night));
+        int pace = prefs.getInt(Hub.KEY_CURVE_PACE, CurveAlerts.PACE_OFF);
+        addRow(c, choiceRow(Lang.t(R.string.settings_pace), Lang.t(R.string.settings_pace_sub), new Help(R.drawable.help_pace, curvePaceInfo()),
+                paceStatus, paceNames(), pace, pos -> {
+                    prefs.edit().putInt(Hub.KEY_CURVE_PACE, pos).apply();
+                    BridgeService.settingsChanged();
+                    showPaceStatus(pos);
+                }));
+        showPaceStatus(pace);
+        addRow(c, switchRow(Lang.t(R.string.settings_beeps), Lang.t(R.string.settings_beeps_sub), Hub.KEY_CURVE_BEEPS, false,
+                null, help(R.drawable.help_beeps, R.string.help_beeps)));
+        addRow(c, switchRow(Lang.t(R.string.settings_headset_only), Lang.t(R.string.settings_headset_only_sub), Hub.KEY_CURVE_SOUND_HEADSET, true));
+        LinearLayout sr = settingRow();
+        LinearLayout st = column();
+        st.addView(itemTitle(Lang.t(R.string.settings_hear_sample)));
+        TextView ss = secondary(Lang.t(R.string.settings_hear_sample_sub, NavText.current().curve(3)));
+        ss.setPadding(0, dp(2), 0, 0);
+        st.addView(ss);
+        sr.addView(st, weight());
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pl.leftMargin = dp(Ui.SPACE3);
+        sr.addView(secondaryButton(Lang.t(R.string.settings_play), v -> playCurveSample()), pl);
+        addRow(c, sr);
+        return c;
+    }
+
+    /** Speed cameras: off unless the rider switches them on; the distance and the voice only matter then. */
+    private LinearLayout camerasGroup() {
+        LinearLayout c = foldingGroup();
+        Dependents more = new Dependents(prefs.getBoolean(Hub.KEY_CAMERAS, false));
+        addRow(c, switchRow(Lang.t(R.string.settings_cameras), Lang.t(R.string.settings_cameras_info), Hub.KEY_CAMERAS, false,
+                more::show, help(R.drawable.help_cameras, R.string.help_cameras)));
+        c.addView(more.box);
+        String[] warn = new String[CAMERA_WARNS.length];
+        int warnSel = 1;
+        for (int i = 0; i < CAMERA_WARNS.length; i++) {
+            warn[i] = Lang.t(R.string.unit_m, CAMERA_WARNS[i]);
+            if (CAMERA_WARNS[i] == prefs.getInt(Hub.KEY_CAMERA_WARN, Hub.CAMERA_WARN_DEFAULT)) warnSel = i;
+        }
+        addRow(more.rows, choiceRow(Lang.t(R.string.settings_camera_warn), Lang.t(R.string.settings_camera_warn_sub),
+                warn, warnSel, pos -> prefs.edit().putInt(Hub.KEY_CAMERA_WARN, CAMERA_WARNS[pos]).apply()));
+        addRow(more.rows, switchRow(Lang.t(R.string.settings_camera_voice), Lang.t(R.string.settings_camera_voice_sub), Hub.KEY_CAMERA_VOICE, false,
+                null, help(R.drawable.help_camera_voice, R.string.help_camera_voice)));
+        return c;
+    }
+
+    /** What the bike's own readings can warn about. */
+    private LinearLayout warningsGroup() {
+        LinearLayout c = foldingGroup();
+        addRow(c, switchRow(Lang.t(R.string.settings_battery_warnings), Lang.t(R.string.settings_battery_warnings_sub), Hub.KEY_BATTERY_WARNINGS, true,
+                null, help(R.drawable.help_battery_warnings, R.string.help_battery_warnings)));
+        addRow(c, switchRow(Lang.t(R.string.settings_clutch), Lang.t(R.string.settings_clutch_sub), Hub.KEY_CLUTCH_WARNINGS, true,
+                null, help(R.drawable.help_clutch, R.string.help_clutch)));
+        Dependents cold = new Dependents(prefs.getBoolean(Hub.KEY_COLD_ENGINE, false));
+        addRow(c, switchRow(Lang.t(R.string.settings_cold_engine), Lang.t(R.string.settings_cold_engine_sub), Hub.KEY_COLD_ENGINE, false,
+                cold::show, new Help(R.drawable.help_cold_engine, Lang.t(R.string.help_cold_engine, NavText.current().coldEngine()))));
+        c.addView(cold.box);
+        addRow(cold.rows, choiceRow(Lang.t(R.string.settings_cold_rpm), Lang.t(R.string.settings_cold_rpm_sub), ColdEngine.rpmLabels(),
+                ColdEngine.indexOf(ColdEngine.RPM_CHOICES, prefs.getInt(Hub.KEY_COLD_ENGINE_RPM, ColdEngine.DEFAULT_RPM), ColdEngine.DEFAULT_RPM),
+                pos -> prefs.edit().putInt(Hub.KEY_COLD_ENGINE_RPM, ColdEngine.RPM_CHOICES[pos]).apply()));
+        addRow(cold.rows, choiceRow(Lang.t(R.string.settings_cold_warm), Lang.t(R.string.settings_cold_warm_sub), ColdEngine.warmLabels(),
+                ColdEngine.indexOf(ColdEngine.WARM_C_CHOICES, prefs.getInt(Hub.KEY_COLD_ENGINE_C, ColdEngine.DEFAULT_WARM_C), ColdEngine.DEFAULT_WARM_C),
+                pos -> prefs.edit().putInt(Hub.KEY_COLD_ENGINE_C, ColdEngine.WARM_C_CHOICES[pos]).apply()));
         return c;
     }
 
@@ -310,136 +475,59 @@ public class SettingsActivity extends KawaActivity {
         LinearLayout c = group();
         addRow(c, listRow(R.drawable.ic_route, Lang.t(R.string.settings_route_planner), Lang.t(R.string.settings_route_planner_sub),
                 null, true, v -> startActivity(new Intent(this, PlannerActivity.class))));
-        addRow(c, choiceRow(Lang.t(R.string.settings_roads), Lang.t(R.string.settings_roads_sub),
+        addRow(c, choiceRow(Lang.t(R.string.settings_roads), Lang.t(R.string.settings_roads_sub), help(R.drawable.help_roads, R.string.help_roads),
                 new String[]{Lang.t(R.string.settings_roads_fastest), Lang.t(R.string.settings_roads_curvy), Lang.t(R.string.settings_roads_extra_curvy)},
                 prefs.getInt(Hub.KEY_NAV_PROFILE, RouteProfile.Kind.CURVY.ordinal()),
                 pos -> prefs.edit().putInt(Hub.KEY_NAV_PROFILE, pos).apply()));
-        addRow(c, switchRow(Lang.t(R.string.settings_nav_voice), Lang.t(R.string.settings_nav_voice_sub),
-                Hub.KEY_NAV_VOICE, true));
+        addRow(c, switchRow(Lang.t(R.string.settings_nav_voice), Lang.t(R.string.settings_nav_voice_sub), Hub.KEY_NAV_VOICE, true));
         addRow(c, switchRow(Lang.t(R.string.settings_avoid_motorways), Lang.t(R.string.settings_avoid_motorways_sub), Hub.KEY_NAV_AVOID_MOTORWAYS, false));
         addRow(c, switchRow(Lang.t(R.string.settings_avoid_tolls), Lang.t(R.string.settings_avoid_tolls_sub), Hub.KEY_NAV_AVOID_TOLLS, false));
         addRow(c, switchRow(Lang.t(R.string.settings_avoid_gravel), Lang.t(R.string.settings_avoid_gravel_sub), Hub.KEY_NAV_AVOID_UNPAVED, true));
         return c;
     }
 
-    private LinearLayout roadGroup() {
-        LinearLayout c = group();
-        addRow(c, switchRow(Lang.t(R.string.settings_maps),
-                Lang.t(R.string.settings_maps_sub), Hub.KEY_MAPS, true));
-
-        Switch free = accentSwitch(Hub.freeMode(this));
-        free.setOnCheckedChangeListener((b, on) -> {
-            prefs.edit().putBoolean(Hub.KEY_FREE_MODE, on).apply();
-            BridgeService.settingsChanged();
-        });
-        LinearLayout fr = settingRow();
-        LinearLayout ft = column();
-        ft.addView(itemTitle(Lang.t(R.string.settings_free_mode)));
-        ft.addView(secondary(Lang.t(R.string.settings_free_mode_sub)));
-        freeModeStatus = secondary("");
-        freeModeStatus.setTextColor(Ui.accentText(night));
-        ft.addView(freeModeStatus);
-        fr.addView(ft, weight());
-        fr.addView(free);
-        addRow(c, fr);
-
-        addRow(c, choiceRow(Lang.t(R.string.settings_nav_curves), Lang.t(R.string.settings_nav_curves_sub),
-                new String[]{Lang.t(R.string.common_off), Lang.t(R.string.settings_nav_curves_sharp), Lang.t(R.string.settings_nav_curves_all)}, prefs.getInt(Hub.KEY_NAV_CURVES, 0), pos -> {
-                    prefs.edit().putInt(Hub.KEY_NAV_CURVES, pos).apply();
-                    BridgeService.settingsChanged();
-                }));
-        addRow(c, choiceRow(Lang.t(R.string.settings_curve_sound), Lang.t(R.string.settings_curve_sound_sub),
-                Lang.t(R.string.settings_curve_sound_info), new String[]{Lang.t(R.string.common_off), Lang.t(R.string.settings_curve_sound_hairpins), Lang.t(R.string.settings_curve_sound_sharp), Lang.t(R.string.settings_curve_sound_all)},
-                prefs.getInt(Hub.KEY_CURVE_SOUND, CurveAlerts.OFF), pos -> {
-                    prefs.edit().putInt(Hub.KEY_CURVE_SOUND, pos).apply();
-                    BridgeService.settingsChanged();
-                }));
-        paceStatus = secondary("");
-        paceStatus.setTextColor(Ui.accentText(night));
-        int pace = prefs.getInt(Hub.KEY_CURVE_PACE, CurveAlerts.PACE_OFF);
-        addRow(c, choiceRow(Lang.t(R.string.settings_pace), Lang.t(R.string.settings_pace_sub), curvePaceInfo(), paceStatus, paceNames(), pace, pos -> {
-                    prefs.edit().putInt(Hub.KEY_CURVE_PACE, pos).apply();
-                    BridgeService.settingsChanged();
-                    showPaceStatus(pos);
-                }));
-        showPaceStatus(pace);
-        addRow(c, switchRow(Lang.t(R.string.settings_headset_only), Lang.t(R.string.settings_headset_only_sub), Hub.KEY_CURVE_SOUND_HEADSET, true));
-        addRow(c, switchRow(Lang.t(R.string.settings_beeps), Lang.t(R.string.settings_beeps_sub), Hub.KEY_CURVE_BEEPS, false));
-        LinearLayout sr = settingRow();
-        LinearLayout st = column();
-        st.addView(itemTitle(Lang.t(R.string.settings_hear_sample)));
-        st.addView(secondary(Lang.t(R.string.settings_hear_sample_sub, NavText.current().curve(3))));
-        sr.addView(st, weight());
-        sr.addView(secondaryButton(Lang.t(R.string.settings_play), v -> playCurveSample()));
-        addRow(c, sr);
-        addRow(c, choiceRow(Lang.t(R.string.settings_curves), Lang.t(R.string.settings_curves_sub), Lang.t(R.string.settings_curves_info),
-                new String[]{Lang.t(R.string.settings_curves_tight), Lang.t(R.string.settings_pace_normal), Lang.t(R.string.settings_curves_gentle), Lang.t(R.string.settings_curves_all)}, prefs.getInt(Hub.KEY_SENSITIVITY, 1),
-                pos -> prefs.edit().putInt(Hub.KEY_SENSITIVITY, pos).apply()));
-        String[] la = new String[LOOKAHEADS.length];
-        int laSel = 1;
-        for (int i = 0; i < LOOKAHEADS.length; i++) {
-            la[i] = Lang.t(R.string.unit_m, LOOKAHEADS[i]);
-            if (LOOKAHEADS[i] == prefs.getInt(Hub.KEY_LOOKAHEAD, 1000)) laSel = i;
-        }
-        addRow(c, choiceRow(Lang.t(R.string.settings_lookahead), Lang.t(R.string.settings_lookahead_sub), la, laSel,
-                pos -> prefs.edit().putInt(Hub.KEY_LOOKAHEAD, LOOKAHEADS[pos]).apply()));
-        addRow(c, switchRow(Lang.t(R.string.settings_imperial), Lang.t(R.string.settings_imperial_sub), Hub.KEY_IMPERIAL, false));
-        addRow(c, choiceRow(Lang.t(R.string.settings_fuel_unit), Lang.t(R.string.settings_fuel_unit_sub),
-                FuelEconomy.LABELS, prefs.getInt(Hub.KEY_FUEL_UNIT, FuelEconomy.DEFAULT),
-                pos -> prefs.edit().putInt(Hub.KEY_FUEL_UNIT, pos).apply()));
-        addRow(c, switchRow(Lang.t(R.string.settings_left_hand), Lang.t(R.string.settings_left_hand_sub), Hub.KEY_LEFT_HAND, false));
-        addRow(c, switchRow(Lang.t(R.string.settings_battery_warnings), Lang.t(R.string.settings_battery_warnings_sub), Hub.KEY_BATTERY_WARNINGS, true));
-        addRow(c, switchRow(Lang.t(R.string.settings_clutch), Lang.t(R.string.settings_clutch_sub), Hub.KEY_CLUTCH_WARNINGS, true));
-        addRow(c, switchRow(Lang.t(R.string.settings_cold_engine), Lang.t(R.string.settings_cold_engine_sub, NavText.current().coldEngine()),
-                Hub.KEY_COLD_ENGINE, false));
-        addRow(c, choiceRow(Lang.t(R.string.settings_cold_rpm), Lang.t(R.string.settings_cold_rpm_sub), ColdEngine.rpmLabels(),
-                ColdEngine.indexOf(ColdEngine.RPM_CHOICES, prefs.getInt(Hub.KEY_COLD_ENGINE_RPM, ColdEngine.DEFAULT_RPM),
-                        ColdEngine.DEFAULT_RPM),
-                pos -> prefs.edit().putInt(Hub.KEY_COLD_ENGINE_RPM, ColdEngine.RPM_CHOICES[pos]).apply()));
-        addRow(c, choiceRow(Lang.t(R.string.settings_cold_warm), Lang.t(R.string.settings_cold_warm_sub),
-                ColdEngine.warmLabels(), ColdEngine.indexOf(ColdEngine.WARM_C_CHOICES,
-                        prefs.getInt(Hub.KEY_COLD_ENGINE_C, ColdEngine.DEFAULT_WARM_C), ColdEngine.DEFAULT_WARM_C),
-                pos -> prefs.edit().putInt(Hub.KEY_COLD_ENGINE_C, ColdEngine.WARM_C_CHOICES[pos]).apply()));
-        addRow(c, switchRow(Lang.t(R.string.settings_cameras), Lang.t(R.string.settings_cameras_info), Hub.KEY_CAMERAS, false,
-                on -> BridgeService.settingsChanged()));
-        String[] warn = new String[CAMERA_WARNS.length];
-        int warnSel = 1;
-        for (int i = 0; i < CAMERA_WARNS.length; i++) {
-            warn[i] = Lang.t(R.string.unit_m, CAMERA_WARNS[i]);
-            if (CAMERA_WARNS[i] == prefs.getInt(Hub.KEY_CAMERA_WARN, Hub.CAMERA_WARN_DEFAULT)) warnSel = i;
-        }
-        addRow(c, choiceRow(Lang.t(R.string.settings_camera_warn), Lang.t(R.string.settings_camera_warn_sub),
-                warn, warnSel, pos -> prefs.edit().putInt(Hub.KEY_CAMERA_WARN, CAMERA_WARNS[pos]).apply()));
-        addRow(c, switchRow(Lang.t(R.string.settings_camera_voice), Lang.t(R.string.settings_camera_voice_sub), Hub.KEY_CAMERA_VOICE, false));
-        return c;
-    }
-
+    /** The dash's status icons and clock. */
     private LinearLayout dashGroup() {
         LinearLayout c = group();
         // what the dash said it can do on the last connection: say so instead of doing nothing quietly
         BikeFrames.GeneralCaps caps = Hub.bike.caps;
         String noIcons = caps != null && !caps.statusIcons ? ". " + Lang.t(R.string.settings_dash_no_icons) : "";
         String noClock = caps != null && !caps.clockSettable() ? ". " + Lang.t(R.string.settings_dash_no_clock) : "";
-        addRow(c, switchRow(Lang.t(R.string.settings_ignore_caps), Lang.t(R.string.settings_ignore_caps_sub), Hub.KEY_IGNORE_CAPS, false, on -> BridgeService.settingsChanged()));
-        addRow(c, switchRow(Lang.t(R.string.settings_phone_battery), Lang.t(R.string.settings_phone_battery_sub)
-                + noIcons, Hub.KEY_PHONE_BATTERY, true));
-        addRow(c, switchRow(Lang.t(R.string.settings_clock), Lang.t(R.string.settings_clock_sub) + noClock, Hub.KEY_CLOCK_SYNC, false));
+        addRow(c, switchRow(Lang.t(R.string.settings_phone_battery), Lang.t(R.string.settings_phone_battery_sub) + noIcons,
+                Hub.KEY_PHONE_BATTERY, true));
         addRow(c, switchRow(Lang.t(R.string.settings_dash_calls), Lang.t(R.string.settings_dash_calls_sub),
                 Hub.KEY_DASH_CALLS, false, v -> MapsListener.alertsChanged(this)));
         addRow(c, switchRow(Lang.t(R.string.settings_dash_mail), Lang.t(R.string.settings_dash_mail_sub),
                 Hub.KEY_DASH_MAIL, false, v -> MapsListener.alertsChanged(this)));
+        addRow(c, switchRow(Lang.t(R.string.settings_clock), Lang.t(R.string.settings_clock_sub) + noClock, Hub.KEY_CLOCK_SYNC, false));
+        addRow(c, switchRow(Lang.t(R.string.settings_ignore_caps), Lang.t(R.string.settings_ignore_caps_sub), Hub.KEY_IGNORE_CAPS, false,
+                on -> BridgeService.settingsChanged(), help(R.drawable.help_ignore_caps, R.string.help_ignore_caps)));
         return c;
     }
 
     private LinearLayout recordingGroup() {
-        LinearLayout c = group();
-        addRow(c, switchRow(Lang.t(R.string.settings_ride_auto), Lang.t(R.string.settings_ride_auto_sub),
-                Hub.KEY_RIDE_AUTO, false));
-        addRow(c, choiceRow(Lang.t(R.string.settings_ride_end), Lang.t(R.string.settings_ride_end_sub),
+        LinearLayout c = foldingGroup();
+        addRow(c, switchRow(Lang.t(R.string.settings_ride_auto), Lang.t(R.string.settings_ride_auto_sub), Hub.KEY_RIDE_AUTO, false));
+        addRow(c, choiceRow(Lang.t(R.string.settings_ride_end), Lang.t(R.string.settings_ride_end_sub), help(R.drawable.help_ride_end, R.string.help_ride_end),
                 RideEnd.labels(), prefs.getInt(Hub.KEY_RIDE_END, RideEnd.DEFAULT),
                 pos -> prefs.edit().putInt(Hub.KEY_RIDE_END, pos).apply()));
+        // a battery limit of the rider's own: lower to record on (down to empty), higher to keep more for the way home
+        Dependents battery = new Dependents(prefs.getBoolean(Hub.KEY_RIDE_BATTERY_CUSTOM, false));
+        addRow(c, switchRow(Lang.t(R.string.settings_ride_battery), Lang.t(R.string.settings_ride_battery_sub, RideRecorder.MIN_BATTERY_PERCENT),
+                Hub.KEY_RIDE_BATTERY_CUSTOM, false, battery::show));
+        c.addView(battery.box);
+        int[] limits = RideRecorder.BATTERY_LIMITS;
+        String[] limitNames = new String[limits.length];
+        int limitSel = 0;
+        int limit = prefs.getInt(Hub.KEY_RIDE_BATTERY_MIN, RideRecorder.BATTERY_LIMIT_DEFAULT);
+        for (int i = 0; i < limits.length; i++) {
+            limitNames[i] = limits[i] == 0 ? Lang.t(R.string.settings_ride_battery_empty) : Lang.t(R.string.unit_percent, limits[i]);
+            if (limits[i] == limit) limitSel = i;
+        }
+        addRow(battery.rows, choiceRow(Lang.t(R.string.settings_ride_battery_min), Lang.t(R.string.settings_ride_battery_min_sub),
+                limitNames, limitSel, pos -> prefs.edit().putInt(Hub.KEY_RIDE_BATTERY_MIN, limits[pos]).apply()));
         addRow(c, switchRow(Lang.t(R.string.settings_ride_map), Lang.t(R.string.settings_ride_map_sub),
-                Hub.KEY_RIDE_MAP, false));
+                Hub.KEY_RIDE_MAP, false, null, help(R.drawable.help_ride_map, R.string.help_ride_map)));
         addRow(c, listRow(R.drawable.ic_list, Lang.t(R.string.settings_rides), Lang.t(R.string.settings_rides_sub),
                 null, true, v -> openTab(TAB_RIDES, null)));
         return c;
@@ -453,8 +541,17 @@ public class SettingsActivity extends KawaActivity {
         intro.addView(note(Lang.t(R.string.settings_maps_credit)));
         c.addView(intro);
         storedView = itemTitle("");
-        storedView.setPadding(0, dp(10), 0, dp(4));
-        c.addView(storedView);
+        LinearLayout storedRow = row();
+        storedRow.setPadding(0, dp(10), 0, dp(4));
+        storedRow.addView(storedView, weight());
+        // where the downloaded regions are, as the route planner shows them
+        regionsMapButton = iconButton(secondaryButton(Lang.t(R.string.settings_regions_map), v -> showRegionsMap()), R.drawable.ic_map);
+        regionsMapButton.setVisibility(View.GONE);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        mlp.leftMargin = dp(Ui.SPACE2);
+        storedRow.addView(regionsMapButton, mlp);
+        c.addView(storedRow);
         // while the downloaded regions are read (a country's are many files): a spinner, not an empty list
         regionsLoading = new LinearLayout(this);
         regionsLoading.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -469,9 +566,10 @@ public class SettingsActivity extends KawaActivity {
         regionsList = column();
         c.addView(regionsList);
 
-        TextView add = itemTitle(Lang.t(R.string.settings_download_region));
-        add.setPadding(0, dp(14), 0, dp(4));
-        c.addView(add);
+        LinearLayout addRow = row();
+        addRow.setPadding(0, dp(14), 0, dp(4));
+        addRow.addView(rowTitle(addRow, Lang.t(R.string.settings_download_region), help(R.drawable.help_offline_maps, R.string.help_offline_maps)), weight());
+        c.addView(addRow);
         regionInput = new AutoCompleteTextView(this);
         regionInput.setHint(Lang.t(R.string.settings_region_hint));
         regionInput.setThreshold(1);
@@ -500,8 +598,32 @@ public class SettingsActivity extends KawaActivity {
         regionButton = primaryButton(Lang.t(R.string.settings_download), v -> downloadRegion());
         buttons.addView(regionButton, weight());
         c.addView(buttons);
+        // the app the parked bike's place opens in: asked each time, or always the same one
+        List<android.content.pm.ResolveInfo> apps = mapsApps();
+        String[] names = new String[apps.size() + 1];
+        names[0] = Lang.t(R.string.settings_maps_app_ask);
+        int chosen = 0;
+        String always = prefs.getString(Hub.KEY_MAPS_APP, null);
+        for (int i = 0; i < apps.size(); i++) {
+            names[i + 1] = String.valueOf(apps.get(i).loadLabel(getPackageManager()));
+            if (component(apps.get(i)).equals(always)) chosen = i + 1;
+        }
+        mapsAppRow = choiceRow(Lang.t(R.string.settings_maps_app), Lang.t(R.string.settings_maps_app_sub), names, chosen, pos -> {
+            if (pos == 0) prefs.edit().remove(Hub.KEY_MAPS_APP).apply();
+            else prefs.edit().putString(Hub.KEY_MAPS_APP, component(apps.get(pos - 1))).apply();
+        });
+        c.addView(mapsAppRow);
         loadRegions();
         refreshRegions();
+        return c;
+    }
+
+    private LinearLayout unitsGroup() {
+        LinearLayout c = group();
+        addRow(c, switchRow(Lang.t(R.string.settings_imperial), Lang.t(R.string.settings_imperial_sub), Hub.KEY_IMPERIAL, false));
+        addRow(c, choiceRow(Lang.t(R.string.settings_fuel_unit), Lang.t(R.string.settings_fuel_unit_sub),
+                FuelEconomy.LABELS, prefs.getInt(Hub.KEY_FUEL_UNIT, FuelEconomy.DEFAULT),
+                pos -> prefs.edit().putInt(Hub.KEY_FUEL_UNIT, pos).apply()));
         return c;
     }
 
@@ -511,13 +633,9 @@ public class SettingsActivity extends KawaActivity {
         langs[0] = Lang.t(R.string.settings_language_system);
         System.arraycopy(Lang.NAMES, 0, langs, 1, Lang.NAMES.length);
         addRow(c, choiceRow(Lang.t(R.string.settings_language), Lang.t(R.string.settings_language_sub), langs,
-                Lang.chosen(this), pos -> {
-                    if (pos == Lang.chosen(this)) return; // the spinner's first call
-                    Lang.choose(this, pos); // the open screens are recreated in the new language
-                }));
+                Lang.chosen(this), pos -> Lang.choose(this, pos))); // the open screens are recreated in the new language
         addRow(c, choiceRow(Lang.t(R.string.settings_theme), Lang.t(R.string.settings_theme_sub), Ui.themeLabels(),
                 prefs.getInt(Hub.KEY_THEME, Ui.THEME_SYSTEM), pos -> {
-                    if (pos == prefs.getInt(Hub.KEY_THEME, Ui.THEME_SYSTEM)) return; // the spinner's first call
                     prefs.edit().putInt(Hub.KEY_THEME, pos).apply();
                     Ui.applyTheme(this, pos); // the open screens are recreated in the new colours
                 }));
@@ -661,12 +779,12 @@ public class SettingsActivity extends KawaActivity {
         c.addView(listRow(R.drawable.ic_list, "Field tests", "What is still to be tried at the bike, with the "
                 + "tyre numbers of the latest rides", null, true,
                 v -> startActivity(new Intent(this, FieldTestsActivity.class))));
-        c.addView(choiceRow("Requests after connecting", "Applies on the next connect. Full is Rideology's sequence: "
+        c.addView(choiceRow("Requests after connecting", "Applies on the next connect. Full is the official app's sequence: "
                         + "it adds the phone name and the 0x08 init",
-                new String[]{"Capabilities only (v0.3)", "Read-only", "Full (like Rideology)"}, Hub.initLevel(this),
+                new String[]{"Capabilities only (v0.3)", "Read-only", "Full"}, Hub.initLevel(this),
                 pos -> prefs.edit().putInt(Hub.KEY_DEBUG_INIT_LEVEL, pos).apply()));
         c.addView(switchRow("Skip the riding log request", "Read-only connect and ride start leave out 45 00 00 "
-                + "(as KawaNav 0.6 and before did; Rideology always sends it)", Hub.KEY_DEBUG_NO_EXT, false));
+                + "(as KawaNav 0.6 and before did; the official app always sends it)", Hub.KEY_DEBUG_NO_EXT, false));
         c.addView(switchRow("Capture frames", "Every frame to and from the bike, one file per connect, from "
                 + "now on if the bike is connected: adb pull /sdcard/Android/data/" + getPackageName()
                 + "/files/captures/", Hub.KEY_DEBUG_CAPTURE, false, BridgeService::captureChanged));
@@ -733,7 +851,7 @@ public class SettingsActivity extends KawaActivity {
         LinearLayout box = column();
         String[] names = new String[DashAlerts.ANCS.length];
         for (int i = 0; i < names.length; i++) names[i] = DashAlerts.ancsName(i);
-        box.addView(choiceRow("Dash notification test", "Rideology only sends 1 (call) and 6 (mail). Show one, "
+        box.addView(choiceRow("Dash notification test", "The official app only sends 1 (call) and 6 (mail). Show one, "
                 + "look at the dash, then clear it", names, ancsTest, pos -> ancsTest = pos));
         LinearLayout r = row();
         for (int event : new int[]{DashAlerts.ADDED, DashAlerts.REMOVED}) {
@@ -884,6 +1002,55 @@ public class SettingsActivity extends KawaActivity {
         }, "regions-list").start();
     }
 
+    /**
+     * The downloaded regions on a map, in a window over the settings: their borders in red over the offline
+     * roads, as the route planner draws them, and OpenStreetMap's map under them when the rider accepted it.
+     */
+    private void showRegionsMap() {
+        android.app.Dialog d = new android.app.Dialog(this);
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout box = column();
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Ui.surface(night));
+        bg.setCornerRadius(dp(Ui.RADIUS_GROUP));
+        box.setBackground(bg);
+        box.setClipToOutline(true);
+        LinearLayout head = row();
+        head.setPadding(dp(Ui.SPACE4), dp(Ui.SPACE2), dp(Ui.SPACE1), dp(Ui.SPACE2));
+        TextView title = cardTitle(Lang.t(R.string.settings_regions_map_title));
+        head.addView(title, weight());
+        head.addView(headerAction(R.drawable.ic_close, Lang.t(R.string.common_close), v -> d.dismiss()),
+                new LinearLayout.LayoutParams(dp(Ui.TOUCH_MIN), dp(Ui.TOUCH_MIN)));
+        box.addView(head);
+        TextView legend = note(Lang.t(R.string.settings_regions_map_legend));
+        legend.setPadding(dp(Ui.SPACE4), 0, dp(Ui.SPACE4), dp(Ui.SPACE2));
+        box.addView(legend);
+        RouteMapView map = new RouteMapView(this);
+        if (prefs.getBoolean(Hub.KEY_RIDE_MAP, false)) map.showMap();
+        box.addView(map, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        d.setContentView(box);
+        android.view.Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+            w.setLayout(Math.round(m.widthPixels * 0.94f), Math.round(m.heightPixels * 0.78f));
+        }
+        d.show();
+        new Thread(() -> {
+            showBorders(d, map, offlineRegions.borders());
+            // regions downloaded before their border was kept: fetched (a few KB each), as the planner does
+            if (offlineRegions.fetchBorders()) showBorders(d, map, offlineRegions.borders());
+        }, "regions-map").start();
+    }
+
+    private void showBorders(android.app.Dialog d, RouteMapView map, List<double[]> rings) {
+        runOnUiThread(() -> {
+            if (!d.isShowing()) return;
+            map.setBorders(rings);
+            map.post(map::fitBorders);
+        });
+    }
+
     private void showRegions(List<OfflineRegions.Summary> list, long otherBytes) {
         regionsLoading.setVisibility(View.GONE);
         regionsList.removeAllViews();
@@ -891,6 +1058,7 @@ public class SettingsActivity extends KawaActivity {
         for (OfflineRegions.Summary r : list) total += r.bytes;
         storedView.setText(list.isEmpty() && otherBytes == 0 ? Lang.t(R.string.settings_regions_none)
                 : Lang.t(R.string.settings_regions_stored, Math.max(1, total / 1e6)));
+        regionsMapButton.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
         java.text.DateFormat df = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
         for (OfflineRegions.Summary r : list) {
             Long server = serverDates.get(r.id);

@@ -41,6 +41,43 @@ public final class Waypoints {
     public boolean cornersEdited;
     /** The round trip's draw: "another one" changes it, the other settings keep it. */
     public long seed;
+    /**
+     * A ridden line the route follows ({@link TrackRoute}), from {@link #start} to {@link #dest}; null when
+     * the route is planned. Moving, adding or removing a point plans anew instead ({@link #following}).
+     */
+    public List<double[]> track;
+    /** The name of the route the line comes from. */
+    public String trackName = "";
+    /** The start and destination the line was opened with: another point means the rider plans anew. */
+    private Point trackFrom, trackTo;
+
+    /** Follows the line from its start to its end. */
+    public void follow(List<double[]> line, String name, Point from, Point to) {
+        clear();
+        roundTrip = false;
+        track = new ArrayList<>(line);
+        trackName = name == null ? "" : name;
+        start = trackFrom = from;
+        dest = trackTo = to;
+    }
+
+    /**
+     * True while the route follows the line: it is an A to B with the line's own start and destination and
+     * no via point. Anything else forgets the line (the points stay, and the route is planned).
+     */
+    public boolean following() {
+        if (track == null) return false;
+        if (!roundTrip && start == trackFrom && dest == trackTo && vias.isEmpty()) return true;
+        stopFollowing();
+        return false;
+    }
+
+    /** Forgets the line: the route is planned between the same points. */
+    public void stopFollowing() {
+        track = null;
+        trackName = "";
+        trackFrom = trackTo = null;
+    }
 
     /** Start, via points and destination for the router; null while the start or the destination is missing. */
     public List<double[]> forRouter(double[] here) {
@@ -118,6 +155,12 @@ public final class Waypoints {
         start = dest;
         dest = s;
         Collections.reverse(vias);
+        if (track != null && start == trackTo && dest == trackFrom) {
+            // the same line the other way
+            Collections.reverse(track);
+            trackFrom = start;
+            trackTo = dest;
+        }
         return true;
     }
 
@@ -137,6 +180,7 @@ public final class Waypoints {
     }
 
     public void clear() {
+        stopFollowing();
         start = null;
         vias.clear();
         dest = null;

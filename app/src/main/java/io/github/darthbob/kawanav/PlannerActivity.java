@@ -86,6 +86,14 @@ public class PlannerActivity extends KawaActivity {
     private final String[] errors = new String[3];
     private RouteMapView map;
     private RouteGraph graph;
+    /** Whether a point lies in a downloaded region ({@link RegionFinder}); set with {@link #graph}. */
+    private volatile RegionFinder.Coverage maps;
+    /** Where the straight way between the points leaves the downloaded regions: named when no route is found. */
+    private List<double[]> outsideWay;
+    /** The planning the bar about places outside the offline maps is for (a late answer for others is dropped). */
+    private int outsideGen = -1;
+    private LinearLayout outsideBar, outsideActions;
+    private TextView outsideText;
     private Route route;
     /** The next route found is fitted into the view (not after a tap or a drag: the rider is looking there). */
     private boolean fitNext = true;
@@ -98,7 +106,14 @@ public class PlannerActivity extends KawaActivity {
     /** What each point on the map is: {kind, index in its list}. */
     private final List<int[]> slots = new ArrayList<>();
 
-    private LinearLayout topBox, bar, sheet, pointList, abBox, rtBox;
+    private LinearLayout topBox, bar, sheet, pointList, abBox, rtBox, trackBar, kindsRow, optionsRow;
+    private TextView trackText;
+    /** The file picker's answer: a route to import. */
+    private static final int PICK_ROUTE = 41;
+    /** Opens the planner on a saved route's file (a ride just saved as a route). */
+    static final String EXTRA_ROUTE_FILE = "route_file";
+    /** Opens the planner on a shared place (what Google Maps' Share sends, a geo: link), see ShareActivity. */
+    static final String EXTRA_SHARED = "shared";
     private Button modeAb, modeRt, startButton, shapeButton;
     private final TextView[] tiles = new TextView[3];
     private TextView status, optionsText, kmText, dirText;
@@ -213,15 +228,19 @@ public class PlannerActivity extends KawaActivity {
 
         showOptions();
         setMode(prefs.getInt(KEY_MODE, 0) == 1);
+        openAsked(getIntent());
+        openShared(getIntent());
         Location here = lastLocation();
         if (here != null) map.center(here.getLatitude(), here.getLongitude(), 11);
         askPosition(here == null);
         worker.execute(() -> {
             try {
                 RouteGraph g = RoutingData.graph(this);
+                RegionFinder.Coverage reach = coverage(g);
                 double[] middle = middle(g);
                 showBorders(false);
                 main.post(() -> {
+                    maps = reach;
                     graph = g;
                     // no position and nothing planned yet: show the downloaded roads
                     if (middle != null && here() == null && w.start == null && w.dest == null) map.center(middle[0], middle[1], 10);
@@ -321,6 +340,40 @@ public class PlannerActivity extends KawaActivity {
         pointList.setPadding(0, dp(Ui.SPACE2), 0, 0);
         content.addView(pointList);
 
+        // a ridden line the route follows: its name, and a ✕ to plan between the same points instead
+        trackBar = row();
+        trackBar.setMinimumHeight(dp(Ui.TOUCH_MIN));
+        trackBar.addView(icon(R.drawable.ic_route, true), iconGap());
+        LinearLayout tt = column();
+        tt.addView(itemTitle(Lang.t(R.string.planner_following)));
+        trackText = secondary("");
+        tt.addView(trackText);
+        trackBar.addView(tt, weight());
+        trackBar.addView(cross(Lang.t(R.string.planner_follow_stop), v -> {
+            w.stopFollowing();
+            fitNext = false;
+            changed();
+        }));
+        content.addView(trackBar);
+
+        // a point outside the downloaded regions: which region to download for it
+        outsideBar = column();
+        outsideBar.setPadding(0, dp(Ui.SPACE2), 0, dp(Ui.SPACE2));
+        LinearLayout oh = row();
+        oh.addView(icon(R.drawable.ic_alert, true), iconGap());
+        LinearLayout oc = column();
+        oc.addView(itemTitle(Lang.t(R.string.planner_outside_title)));
+        outsideText = secondary("");
+        oc.addView(outsideText);
+        oh.addView(oc, weight());
+        outsideBar.addView(oh);
+        outsideActions = new LinearLayout(this);
+        outsideActions.setOrientation(LinearLayout.VERTICAL);
+        outsideActions.setPadding(0, dp(Ui.SPACE2), 0, 0);
+        outsideBar.addView(outsideActions);
+        outsideBar.setVisibility(View.GONE);
+        content.addView(outsideBar);
+
         abBox = row();
         abBox.addView(chip(Lang.t(R.string.planner_via), R.drawable.ic_pin, v -> {
             if (w.dest == null) pickFor(RouteMapView.DEST, 0);
@@ -387,6 +440,7 @@ public class PlannerActivity extends KawaActivity {
 
         // the three route kinds side by side: tap one to ride it
         LinearLayout kinds = row();
+        kindsRow = kinds;
         kinds.setPadding(0, dp(Ui.SPACE3), 0, 0);
         for (int k = 0; k < 3; k++) {
             int kind = k;
@@ -414,6 +468,7 @@ public class PlannerActivity extends KawaActivity {
         options.addView(chevron());
         options.setBackground(new RippleDrawable(ColorStateList.valueOf(Ui.rippleOnPlain(night)), null, null));
         options.setOnClickListener(v -> options());
+        optionsRow = options;
         content.addView(options);
 
         status = secondary("");
@@ -537,8 +592,18 @@ public class PlannerActivity extends KawaActivity {
 
     /** The points changed: show them, and plan again. */
     private void changed() {
+        showFollowing();
         showPoints();
         schedule();
+    }
+
+    /** While a ridden line is followed, the route kinds and what to avoid do not apply: the line decides. */
+    private void showFollowing() {
+        boolean on = w.following();
+        trackBar.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) trackText.setText(w.trackName.isEmpty() ? Lang.t(R.string.planner_saved_track) : w.trackName);
+        kindsRow.setVisibility(on ? View.GONE : View.VISIBLE);
+        optionsRow.setVisibility(on ? View.GONE : View.VISIBLE);
     }
 
     /** The points in the panel and on the map. */
@@ -782,7 +847,9 @@ public class PlannerActivity extends KawaActivity {
         return p;
     }
 
-    private static Waypoints.Point point(Places.Place place) {
+    private Waypoints.Point point(Places.Place place) {
+        // a point of an imported route or a ride has no name: named after its road and address
+        if (place.name == null || place.name.isEmpty()) return point(place.lat, place.lon);
         Waypoints.Point p = new Waypoints.Point(place.lat, place.lon, place.name);
         p.named = true;
         return p;
@@ -1184,6 +1251,8 @@ public class PlannerActivity extends KawaActivity {
     /** Something changed: plan again once the changes stop (a route still being planned is stopped). */
     private void schedule() {
         generation.incrementAndGet();
+        outsideWay = null;
+        hideOutside();
         Arrays.fill(routes, null);
         Arrays.fill(errors, null);
         startButton.setEnabled(false);
@@ -1216,6 +1285,37 @@ public class PlannerActivity extends KawaActivity {
                         : Lang.t(R.string.planner_tap_or_search));
                 return;
             }
+            // a ridden line: followed as it is, a loop back to its start too
+            if (w.following()) {
+                planning = gen;
+                status.setText(Lang.t(R.string.planner_planning));
+                List<double[]> line = w.track;
+                int k = kind();
+                worker.execute(() -> {
+                    List<double[]> off = RegionFinder.outsideLine(line, maps);
+                    if (!off.isEmpty()) {
+                        main.post(() -> showOutside(gen, off, Lang.t(R.string.planner_outside_track)));
+                        return;
+                    }
+                    long t0 = System.currentTimeMillis();
+                    Route r = null;
+                    String err = null;
+                    try {
+                        r = TrackRoute.route(g, line, leftHand, cancel);
+                    } catch (Router.CancelledException e) {
+                        return;
+                    } catch (Router.NoRouteException e) {
+                        err = e.getMessage();
+                    } catch (Exception | OutOfMemoryError e) {
+                        err = "failed: " + e;
+                    }
+                    long ms = System.currentTimeMillis() - t0;
+                    Route found = r;
+                    String why = err;
+                    main.post(() -> planned(gen, k, found, why, ms));
+                });
+                return;
+            }
             double[] a = pts.get(0), b = pts.get(1);
             if (pts.size() == 2 && Ride.distanceM(a[0], a[1], b[0], b[1]) < 50) {
                 show(null);
@@ -1226,6 +1326,16 @@ public class PlannerActivity extends KawaActivity {
             status.setText(Lang.t(R.string.planner_planning));
             int first = chosen.kind.ordinal();
             worker.execute(() -> {
+                // a point outside the downloaded regions has no road to start from: say which region it needs
+                List<Integer> off = RegionFinder.outsidePoints(pts, maps);
+                List<double[]> way = RegionFinder.outsideLegs(pts, maps);
+                if (!off.isEmpty()) {
+                    main.post(() -> showOutside(gen, way, outsideText(off, pts.size())));
+                    return;
+                }
+                main.post(() -> {
+                    if (gen == generation.get()) outsideWay = way.isEmpty() ? null : way;
+                });
                 // the chosen kind first, then the other two to compare
                 for (int n = 0; n < 3; n++) {
                     int k = (first + n) % 3;
@@ -1268,6 +1378,12 @@ public class PlannerActivity extends KawaActivity {
             planning = gen;
             status.setText(Lang.t(R.string.planner_planning_round_trip));
             worker.execute(() -> {
+                List<double[]> off = loop != null ? RegionFinder.outsideLegs(loop, maps)
+                        : RegionFinder.outsideLegs(List.of(s), maps);
+                if (loop != null ? !RegionFinder.outsidePoints(loop, maps).isEmpty() : !off.isEmpty()) {
+                    main.post(() -> showOutside(gen, off, Lang.t(R.string.planner_outside_round_trip)));
+                    return;
+                }
                 long t0 = System.currentTimeMillis();
                 Route r = null;
                 String err = null;
@@ -1302,6 +1418,132 @@ public class PlannerActivity extends KawaActivity {
                 main.post(() -> planned(gen, k, found, why, ms));
             });
         }
+    }
+
+    // ------------------------------------------------------------------ outside the offline maps
+
+    /**
+     * Whether a point lies in a downloaded region: inside one's border. A region downloaded before its border
+     * was kept counts where the graph has a road close by. On the worker thread.
+     */
+    private RegionFinder.Coverage coverage(RouteGraph g) {
+        OfflineRegions regions = new OfflineRegions(this, new RoadStore(this), new HazardStore(this));
+        List<PbfImporter.Polygon> borders = new ArrayList<>();
+        boolean unknown = false;
+        for (OfflineRegions.Summary r : regions.summaries()) {
+            if (!regions.hasRouting(r.id)) continue;
+            try {
+                borders.add(PbfImporter.Polygon.read(regions.borderFile(r.id)));
+            } catch (Exception e) {
+                unknown = true;
+            }
+        }
+        boolean guess = unknown;
+        return (lat, lon) -> {
+            for (PbfImporter.Polygon b : borders) if (b.contains(lat, lon)) return true;
+            return guess && g.nearest(lat, lon, 1500, null) != null;
+        };
+    }
+
+    /** Which of the route's points (indices of {@code n}) lie outside the offline maps, in words. */
+    private static String outsideText(List<Integer> off, int n) {
+        boolean start = off.contains(0), dest = off.contains(n - 1);
+        if (start && dest) return Lang.t(R.string.planner_outside_both);
+        if (dest) return Lang.t(R.string.planner_outside_dest);
+        if (start) return Lang.t(R.string.planner_outside_start);
+        return Lang.t(R.string.planner_outside_via);
+    }
+
+    /**
+     * The route cannot be planned: part of it lies outside the downloaded regions. Says so, and looks up
+     * which region to download for the {@code spots} outside (Geofabrik's outlines, on the phone).
+     */
+    private void showOutside(int gen, List<double[]> spots, String what) {
+        if (gen != generation.get() || isFinishing()) return;
+        show(null);
+        status.setText("");
+        outsideGen = gen;
+        Logger.log("Planner: " + spots.size() + " spots outside the offline maps");
+        outsideBar(what + "\n" + Lang.t(R.string.planner_outside_finding), null, null);
+        // a long way: some hundred spots are plenty to find its regions
+        List<double[]> some = new ArrayList<>();
+        int step = Math.max(1, spots.size() / 300);
+        for (int i = 0; i < spots.size(); i += step) some.add(spots.get(i));
+        if (!spots.isEmpty() && some.get(some.size() - 1) != spots.get(spots.size() - 1)) some.add(spots.get(spots.size() - 1));
+        new Thread(() -> {
+            List<RegionFinder.Shape> found = null;
+            long[] sizes = null;
+            try {
+                found = RegionFinder.suggest(some, Geofabrik.shapes(this));
+                sizes = new long[found.size()];
+                for (int i = 0; i < sizes.length; i++) sizes[i] = Geofabrik.size(found.get(i).pbfUrl);
+                StringBuilder sb = new StringBuilder();
+                for (RegionFinder.Shape r : found) sb.append(' ').append(r.id);
+                Logger.log("Planner: regions to download:" + sb);
+            } catch (Exception | OutOfMemoryError e) {
+                Logger.log("Planner: region outlines unavailable: " + e);
+            }
+            List<RegionFinder.Shape> regions = found;
+            long[] bytes = sizes;
+            main.post(() -> {
+                if (outsideGen != gen || gen != generation.get() || isFinishing()) return;
+                if (regions == null || regions.isEmpty()) {
+                    outsideBar(what + "\n" + Lang.t(R.string.planner_outside_pick), null, null);
+                    return;
+                }
+                StringBuilder sb = new StringBuilder(what).append('\n').append(Lang.t(R.string.planner_outside_download));
+                for (int i = 0; i < regions.size(); i++) {
+                    sb.append("\n• ").append(bytes[i] > 0
+                            ? Lang.t(R.string.planner_region_size, regions.get(i).label(), Math.max(1, Math.round(bytes[i] / 1e6)))
+                            : regions.get(i).label());
+                }
+                outsideBar(sb.toString(), regions, bytes);
+            });
+        }, "find-region").start();
+    }
+
+    /** The bar about places outside the offline maps: its text, a button per region to download, and Offline maps. */
+    private void outsideBar(String text, List<RegionFinder.Shape> regions, long[] sizes) {
+        outsideText.setText(text);
+        outsideActions.removeAllViews();
+        if (regions != null) {
+            for (int i = 0; i < regions.size(); i++) {
+                RegionFinder.Shape r = regions.get(i);
+                long size = sizes[i];
+                LinearLayout one = row();
+                one.addView(chip(Lang.t(R.string.planner_download_region, r.name), R.drawable.ic_download,
+                        v -> confirmDownload(r, size)), chipGap());
+                outsideActions.addView(one);
+            }
+        }
+        LinearLayout last = row();
+        last.addView(chip(Lang.t(R.string.settings_section_maps), R.drawable.ic_map, v -> openTab(TAB_SETTINGS, "maps")), chipGap());
+        outsideActions.addView(last);
+        outsideBar.setVisibility(View.VISIBLE);
+    }
+
+    private void hideOutside() {
+        outsideGen = -1;
+        outsideBar.setVisibility(View.GONE);
+    }
+
+    /** Downloads the region (Offline maps then shows how far it is), after the rider confirms. */
+    private void confirmDownload(RegionFinder.Shape r, long size) {
+        if (Hub.offlineRunning) {
+            openTab(TAB_SETTINGS, "maps"); // one at a time: the one running is shown there
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(Lang.t(R.string.planner_download_title, r.label()))
+                .setMessage(size > 0 ? Lang.t(R.string.planner_download_text, Math.max(1, Math.round(size / 1e6)))
+                        : Lang.t(R.string.planner_download_text_unknown))
+                .setPositiveButton(Lang.t(R.string.settings_download), (d, which) -> {
+                    Logger.log("Planner: downloading the region " + r.id);
+                    OfflineService.startRegion(this, r.id);
+                    openTab(TAB_SETTINGS, "maps");
+                })
+                .setNegativeButton(Lang.t(R.string.common_cancel), null)
+                .show();
     }
 
     /** A route of kind {@code k} (or why there is none) for generation {@code gen}. */
@@ -1345,6 +1587,11 @@ public class PlannerActivity extends KawaActivity {
         } else if (errors[k] != null) {
             show(null);
             status.setText(Lang.t(R.string.planner_no_route_why, errors[k]));
+            // no way between the points: the straight way leaves the offline maps, so a region may be missing
+            if (outsideWay != null && outsideGen != generation.get()) {
+                showOutside(generation.get(), outsideWay, Lang.t(R.string.planner_outside_way));
+                status.setText(Lang.t(R.string.planner_no_route_why, errors[k]));
+            }
         }
     }
 
@@ -1426,6 +1673,137 @@ public class PlannerActivity extends KawaActivity {
         }, NavService.running() ? 400 : 0);
     }
 
+    /** The saved route the planner was opened on (a ride just saved as a route), if any. */
+    private void openAsked(Intent intent) {
+        String file = intent == null ? null : intent.getStringExtra(EXTRA_ROUTE_FILE);
+        if (file == null) return;
+        intent.removeExtra(EXTRA_ROUTE_FILE); // not again when the screen is made anew
+        for (SavedRoutes.Saved s : SavedRoutes.list(routesDir())) {
+            if (s.file != null && s.file.getName().equals(file)) {
+                load(s);
+                return;
+            }
+        }
+    }
+
+    /** A place shared with KawaNav becomes the destination, from the rider's position. */
+    private void openShared(Intent intent) {
+        String text = intent == null ? null : intent.getStringExtra(EXTRA_SHARED);
+        if (text == null) return;
+        intent.removeExtra(EXTRA_SHARED); // not again when the screen is made anew
+        String name = SharedPlace.name(text);
+        double[] at = SharedPlace.coords(text);
+        if (at != null) {
+            sharedPlace(at[0], at[1], name);
+            return;
+        }
+        String link = SharedPlace.link(text);
+        status.setText(Lang.t(R.string.planner_shared_finding));
+        new Thread(() -> {
+            String found = link, err = null;
+            double[] c = null;
+            if (SharedPlace.mayOpen(link)) {
+                // a short link names no place: its forward (a long Google Maps link) does
+                try {
+                    found = resolve(link);
+                    c = SharedPlace.linkCoords(found);
+                } catch (IOException | RuntimeException e) {
+                    err = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                }
+            }
+            String q = SharedPlace.query(found);
+            String query = q != null ? q : name;
+            Logger.log("Planner: shared place " + (c != null ? "found in the link" : query != null ? "to be looked up" : "not found" + (err != null ? " (" + err + ")" : "")));
+            double[] place = c;
+            String why = err;
+            main.post(() -> {
+                if (isFinishing()) return;
+                if (place != null) sharedPlace(place[0], place[1], name);
+                else if (query != null && why == null) lookUp(query, name);
+                else sharedFailed(why);
+            });
+        }, "share").start();
+    }
+
+    /**
+     * Where a short link of Google Maps forwards to: only its forward is read (no cookies, nothing about the
+     * rider), and only short links are opened.
+     */
+    private static String resolve(String link) throws IOException {
+        String u = link;
+        for (int i = 0; i < 5 && SharedPlace.mayOpen(u); i++) {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+            c.setInstanceFollowRedirects(false);
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(10000);
+            c.setUseCaches(false);
+            try {
+                int code = c.getResponseCode();
+                String loc = c.getHeaderField("Location");
+                if (code / 100 != 3 || loc == null) throw new IOException("HTTP " + code);
+                u = new java.net.URL(new java.net.URL(u), loc).toString();
+            } finally {
+                c.disconnect();
+            }
+        }
+        return u;
+    }
+
+    /** Looks up a shared place's name or address with the phone's location service, the nearest first. */
+    private void lookUp(String query, String name) {
+        if (!Geocoder.isPresent()) {
+            sharedFailed(null);
+            return;
+        }
+        new Geocoder(this, Locale.getDefault()).getFromLocationName(query, 5, new Geocoder.GeocodeListener() {
+            @Override
+            public void onGeocode(List<Address> found) {
+                main.post(() -> {
+                    if (isFinishing()) return;
+                    List<Places.Place> l = places(found);
+                    if (l.isEmpty()) sharedFailed(null);
+                    else sharedPlace(l.get(0).lat, l.get(0).lon, name != null ? name : l.get(0).name);
+                });
+            }
+
+            @Override
+            public void onError(String message) {
+                main.post(() -> {
+                    if (!isFinishing()) sharedFailed(message);
+                });
+            }
+        });
+    }
+
+    private void sharedPlace(double lat, double lon, String name) {
+        Waypoints.Point p;
+        if (name != null) {
+            p = new Waypoints.Point(lat, lon, name);
+            p.named = true;
+        } else {
+            p = point(lat, lon);
+        }
+        w.clear();
+        w.dest = p;
+        status.setText("");
+        Logger.log("Planner: a shared place is the destination");
+        fitNext = true;
+        setMode(false);
+    }
+
+    private void sharedFailed(String why) {
+        status.setText("");
+        new AlertDialog.Builder(this)
+                .setTitle(Lang.t(R.string.planner_shared_title))
+                .setMessage(why != null ? Lang.t(R.string.planner_shared_failed, why) : Lang.t(R.string.planner_shared_none))
+                .setPositiveButton(Lang.t(R.string.common_ok), null)
+                .show();
+    }
+
+    static File routesDir(android.content.Context c) {
+        return new File(c.getFilesDir(), "routes");
+    }
+
     private File routesDir() {
         return new File(getFilesDir(), "routes");
     }
@@ -1447,10 +1825,21 @@ public class PlannerActivity extends KawaActivity {
         String start = askedName(r, 0);
         String name = r.roundTrip ? Lang.t(R.string.planner_round_trip_name, distance(r), start)
                 : start + " → " + askedName(r, r.asked.size() - 1);
+        List<double[]> line = r.followsTrack && w.following() ? w.track : null;
+        if (line != null && !w.trackName.isEmpty()) name = w.trackName;
         askName(Lang.t(R.string.planner_save_route), name, chosen -> {
             SavedRoutes.Saved s = new SavedRoutes.Saved();
             s.name = chosen;
             s.created = System.currentTimeMillis();
+            if (line != null) {
+                s.track.addAll(line);
+                s.km = r.length / 1000;
+                s.points.add(new Places.Place(askedName(r, 0), line.get(0)[0], line.get(0)[1]));
+                double[] end = line.get(line.size() - 1);
+                s.points.add(new Places.Place(askedName(r, r.asked.size() - 1), end[0], end[1]));
+                keep(s, chosen);
+                return;
+            }
             s.roundTrip = r.roundTrip;
             s.kind = r.profile.kind;
             s.avoidMotorways = r.profile.avoidMotorways;
@@ -1461,14 +1850,18 @@ public class PlannerActivity extends KawaActivity {
                 double[] p = r.asked.get(i);
                 s.points.add(new Places.Place(askedName(r, i), p[0], p[1]));
             }
-            try {
-                SavedRoutes.save(routesDir(), s);
-                Logger.log("Planner: saved the route " + chosen);
-                status.setText(Lang.t(R.string.planner_route_saved, chosen));
-            } catch (IOException e) {
-                status.setText(Lang.t(R.string.planner_saving_failed_why, e.getMessage()));
-            }
+            keep(s, chosen);
         });
+    }
+
+    private void keep(SavedRoutes.Saved s, String name) {
+        try {
+            SavedRoutes.save(routesDir(), s);
+            Logger.log("Planner: saved the route " + name);
+            status.setText(Lang.t(R.string.planner_route_saved, name));
+        } catch (IOException e) {
+            status.setText(Lang.t(R.string.planner_saving_failed_why, e.getMessage()));
+        }
     }
 
     private void savedRoutes() {
@@ -1478,6 +1871,7 @@ public class PlannerActivity extends KawaActivity {
                     .setTitle(Lang.t(R.string.planner_saved_routes))
                     .setMessage(Lang.t(R.string.planner_no_saved))
                     .setPositiveButton(Lang.t(R.string.common_ok), null)
+                    .setNeutralButton(Lang.t(R.string.planner_import), (d, which) -> pickFile(PICK_ROUTE))
                     .show();
             return;
         }
@@ -1487,14 +1881,16 @@ public class PlannerActivity extends KawaActivity {
         for (int i = 0; i < items.length; i++) {
             SavedRoutes.Saved s = l.get(i);
             String len = imperial ? String.format(Locale.ROOT, "%.0f mi", s.km / 1.609344) : String.format(Locale.ROOT, "%.0f km", s.km);
-            items[i] = s.name + "\n" + len + " · " + profiles()[s.kind.ordinal()]
-                    + (s.roundTrip ? " " + Lang.t(R.string.planner_saved_round_trip) : "")
-                    + " · " + date.format(new java.util.Date(s.created));
+            String what = s.isTrack() ? Lang.t(R.string.planner_saved_track) : profiles()[s.kind.ordinal()]
+                    + (s.roundTrip ? " " + Lang.t(R.string.planner_saved_round_trip) : "");
+            items[i] = s.name + "\n" + (s.km > 0 ? len + " · " : "") + what
+                    + (s.created > 0 ? " · " + date.format(new java.util.Date(s.created)) : "");
         }
         AlertDialog d = new AlertDialog.Builder(this)
                 .setTitle(Lang.t(R.string.planner_saved_routes_edit))
                 .setItems(items, (x, which) -> load(l.get(which)))
                 .setNegativeButton(Lang.t(R.string.common_close), null)
+                .setNeutralButton(Lang.t(R.string.planner_import), (x, which) -> pickFile(PICK_ROUTE))
                 .create();
         d.show();
         d.getListView().setOnItemLongClickListener((parent, v, pos, id) -> {
@@ -1507,8 +1903,12 @@ public class PlannerActivity extends KawaActivity {
     private void savedMenu(SavedRoutes.Saved s) {
         new AlertDialog.Builder(this)
                 .setTitle(s.name)
-                .setItems(new String[]{Lang.t(R.string.planner_rename), Lang.t(R.string.common_delete)}, (d, which) -> {
-                    if (which == 0) {
+                .setItems(new String[]{Lang.t(R.string.planner_rename), Lang.t(R.string.planner_export),
+                        Lang.t(R.string.common_delete)}, (d, which) -> {
+                    if (which == 1) {
+                        export(RouteGpx.fileName(s.name), "application/gpx+xml",
+                                RouteGpx.of(s).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    } else if (which == 0) {
                         askName(Lang.t(R.string.planner_rename), s.name, name -> {
                             s.name = name;
                             try {
@@ -1534,6 +1934,14 @@ public class PlannerActivity extends KawaActivity {
 
     /** Opens a saved route: its points, kind and options, planned again. */
     private void load(SavedRoutes.Saved s) {
+        if (s.isTrack()) {
+            // the line as it was ridden, from its start to its end
+            w.follow(s.track, s.name, point(s.points.get(0)), point(s.points.get(s.points.size() - 1)));
+            Logger.log("Planner: opened the ridden route " + s.name + " (" + s.track.size() + " points)");
+            fitNext = true;
+            setMode(false);
+            return;
+        }
         prefs.edit()
                 .putInt(Hub.KEY_NAV_PROFILE, s.kind.ordinal())
                 .putBoolean(Hub.KEY_NAV_AVOID_MOTORWAYS, s.avoidMotorways)
@@ -1560,28 +1968,46 @@ public class PlannerActivity extends KawaActivity {
         String stamp = new java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.ROOT).format(new java.util.Date());
         String name = "KawaNav_route_" + stamp + ".gpx";
         byte[] bytes = RouteGpx.of(route, "KawaNav route " + stamp).getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        android.content.ContentValues v = new android.content.ContentValues();
-        v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name);
-        v.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/gpx+xml");
-        v.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/KawaNav");
-        Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-        if (uri == null) {
-            status.setText(Lang.t(R.string.planner_saving_failed));
-            return;
-        }
-        try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
-            out.write(bytes);
-        } catch (java.io.IOException e) {
-            status.setText(Lang.t(R.string.planner_saving_failed_why, e.getMessage()));
-            return;
-        }
-        Logger.log("Planner: saved " + name);
-        Intent share = new Intent(Intent.ACTION_SEND).setType("application/gpx+xml")
-                .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            startActivity(Intent.createChooser(share, Lang.t(R.string.planner_share, name)));
-        } catch (android.content.ActivityNotFoundException e) {
-            status.setText(Lang.t(R.string.planner_gpx_saved, name));
-        }
+        export(name, "application/gpx+xml", bytes);
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK_ROUTE || result != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        status.setText(Lang.t(R.string.planner_importing));
+        worker.execute(() -> {
+            String fileName = pickedName(uri);
+            SavedRoutes.Saved s = null;
+            String err = null;
+            try {
+                s = RouteGpx.parse(readPicked(uri), RideImport.nameOf(fileName));
+                if (s != null) {
+                    s.created = System.currentTimeMillis();
+                    if (s.name.isEmpty()) s.name = Lang.t(R.string.planner_imported_name);
+                    SavedRoutes.save(routesDir(), s);
+                }
+            } catch (IOException | RuntimeException e) {
+                err = e.getMessage();
+            }
+            Logger.log("Planner: import of " + fileName + ": " + (s != null ? (s.isTrack() ? s.track.size() + " line points" : s.points.size() + " points") : "nothing (" + err + ")"));
+            SavedRoutes.Saved got = s;
+            String why = err;
+            main.post(() -> {
+                if (isFinishing()) return;
+                if (got == null) {
+                    new AlertDialog.Builder(this)
+                            .setTitle(Lang.t(R.string.planner_import))
+                            .setMessage(why != null ? Lang.t(R.string.common_file_unreadable, why) : Lang.t(R.string.planner_import_none))
+                            .setPositiveButton(Lang.t(R.string.common_ok), null)
+                            .show();
+                    status.setText("");
+                    return;
+                }
+                load(got);
+                android.widget.Toast.makeText(this, Lang.t(R.string.planner_imported, got.name), android.widget.Toast.LENGTH_LONG).show();
+            });
+        });
     }
 }

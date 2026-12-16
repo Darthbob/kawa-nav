@@ -84,4 +84,16 @@ public class SavedRoutesTest {
         assertEquals(2, SavedRoutes.list(dir).size());
         assertEquals(0, SavedRoutes.list(new File(tmp.getRoot(), "none")).size());
     }
+
+    @Test
+    public void aTrackIsKept() {
+        SavedRoutes.Saved s = route("From a ride", 1730000000000L, false);
+        s.points.remove(1);
+        for (int i = 0; i < 300; i++) s.track.add(new double[]{42.5 + i * 0.0001, 1.52 + i * 0.00007});
+        SavedRoutes.Saved back = SavedRoutes.decode(SavedRoutes.encode(s));
+        assertTrue(back.isTrack());
+        assertEquals(300, back.track.size());
+        assertEquals(1.52 + 299 * 0.00007, back.track.get(299)[1], 1e-6);
+        assertFalse(route("Planned", 1, false).isTrack());
+    }
 }

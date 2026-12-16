@@ -286,12 +286,22 @@ public final class Hub {
     public static final String KEY_RIDE_AUTO = "ride_auto";
     /** When a ride ends after the bike is switched off: an index into {@link RideEnd#labels}. */
     public static final String KEY_RIDE_END = "ride_end";
+    /** A battery limit of the rider's own for recording (off: {@link RideRecorder#MIN_BATTERY_PERCENT}). */
+    public static final String KEY_RIDE_BATTERY_CUSTOM = "ride_battery_custom";
+    /** That limit in percent, 0: until the phone is empty. */
+    public static final String KEY_RIDE_BATTERY_MIN = "ride_battery_min";
     /**
      * OpenStreetMap's map under a recorded ride's track and in the planner: off until the rider accepts it
      * where the map would be (KawaActivity.mapConsent) or switches it on. The map pictures come from
      * openstreetmap.org, which then sees the area looked at: the one thing about a ride that leaves the phone.
      */
     public static final String KEY_RIDE_MAP = "ride_map";
+    /** The file an export was last saved as (a content URI): the "save as" screen opens in its folder. */
+    public static final String KEY_EXPORT_FOLDER = "export_folder";
+    /** The app the bike's parked place opens in (a component name); none: the rider picks one each time. */
+    public static final String KEY_MAPS_APP = "maps_app";
+    /** The riding log grouped by day (default) or one card per ride. */
+    public static final String KEY_RIDES_BY_DAY = "rides_by_day";
     /** Light or dark: {@link Ui#THEME_SYSTEM} (default, like the phone), THEME_LIGHT or THEME_DARK. */
     public static final String KEY_THEME = "theme";
     /** Set while the bridge is being started only because a ride was asked for. */

@@ -141,7 +141,7 @@ public final class BikeData {
             sb.append(String.format(Locale.ROOT,
                     "Live more: torque %d asked, %d requested, %d given; brakes %d/%d master, %d caliper; "
                             + "ABS target %d indicator %d switching %d; damping %d (cal %d, status %d, ECU %d); "
-                            + "cruise %d mode %d (byte 88 = %d, Rideology's wheel-speed setting); wheelie angle %s" + "\n",
+                            + "cruise %d mode %d (byte 88 = %d, the wheel-speed setting); wheelie angle %s" + "\n",
                     t.riderTorque, t.engineTorqueRequest, t.engineTorque,
                     t.brakeFrontMaster, t.brakeRearMaster, t.brakeRearCaliper,
                     t.absTarget, t.absIndicator, t.absSwitching,

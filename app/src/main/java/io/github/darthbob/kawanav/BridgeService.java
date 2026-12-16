@@ -329,6 +329,8 @@ public class BridgeService extends Service implements KawaBle.Listener {
 
     /** Starts recording a ride; starts the bridge first when it is not running. */
     public static String startRide(Context c) {
+        // checked before the bridge is started for it: the recording would end at once
+        if (instance == null && RideRecorder.lowBattery(c)) return Lang.t(R.string.ride_end_battery);
         if (instance == null) {
             Hub.prefs(c).edit().putBoolean(Hub.KEY_RIDE_WANTED, true).apply();
             start(c); // onStartCommand picks the wish up once the service runs

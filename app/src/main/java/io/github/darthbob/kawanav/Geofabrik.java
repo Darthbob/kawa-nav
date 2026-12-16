@@ -102,6 +102,142 @@ public final class Geofabrik {
         return out;
     }
 
+    // ------------------------------------------------------------------ the regions' outlines
+
+    /** The index with each region's outline (some 3.5 MB), to find the region a place lies in. */
+    private static final String SHAPES_URL = "https://download.geofabrik.de/index-v1.json";
+    private static List<RegionFinder.Shape> shapes;
+    private static long shapesOf;
+
+    /**
+     * All regions with their outlines ({@link RegionFinder}); downloads the index when missing or older than
+     * a week (an old one is used when that fails). Read once and kept. Network: not on the main thread.
+     */
+    static synchronized List<RegionFinder.Shape> shapes(Context c) throws Exception {
+        File f = new File(c.getFilesDir(), "geofabrik-shapes.json");
+        if (!f.exists() || System.currentTimeMillis() - f.lastModified() > INDEX_MAX_AGE_MS) {
+            try {
+                File tmp = new File(c.getFilesDir(), "geofabrik-shapes.tmp");
+                download(SHAPES_URL, tmp, null);
+                f.delete();
+                if (!tmp.renameTo(f)) throw new IOException("cannot store the region outlines");
+            } catch (Exception e) {
+                if (!f.exists()) throw e;
+                Logger.log("Region outlines not updated: " + e);
+            }
+        }
+        if (shapes == null || shapesOf != f.lastModified()) {
+            long t0 = System.currentTimeMillis();
+            shapes = readShapes(f);
+            shapesOf = f.lastModified();
+            Logger.log("Region outlines: " + shapes.size() + " regions read in " + (System.currentTimeMillis() - t0) + " ms");
+        }
+        return shapes;
+    }
+
+    /** The regions of the index (GeoJSON features), read as a stream: the whole file is not held at once. */
+    private static List<RegionFinder.Shape> readShapes(File f) throws IOException {
+        List<RegionFinder.Shape> out = new ArrayList<>();
+        Map<String, String> names = new HashMap<>();
+        try (android.util.JsonReader r = new android.util.JsonReader(new java.io.InputStreamReader(
+                new java.io.BufferedInputStream(new FileInputStream(f), 1 << 16), StandardCharsets.UTF_8))) {
+            r.beginObject();
+            while (r.hasNext()) {
+                if (!r.nextName().equals("features")) {
+                    r.skipValue();
+                    continue;
+                }
+                r.beginArray();
+                while (r.hasNext()) {
+                    String id = null, name = null, parent = null, pbf = null;
+                    List<double[]> rings = new ArrayList<>();
+                    r.beginObject();
+                    while (r.hasNext()) {
+                        String key = r.nextName();
+                        if (key.equals("properties")) {
+                            r.beginObject();
+                            while (r.hasNext()) {
+                                String p = r.nextName();
+                                if (r.peek() == android.util.JsonToken.NULL) {
+                                    r.skipValue();
+                                    continue;
+                                }
+                                switch (p) {
+                                    case "id": id = r.nextString(); break;
+                                    case "name": name = r.nextString(); break;
+                                    case "parent": parent = r.nextString(); break;
+                                    case "urls":
+                                        r.beginObject();
+                                        while (r.hasNext()) {
+                                            if (r.nextName().equals("pbf") && r.peek() == android.util.JsonToken.STRING) pbf = r.nextString();
+                                            else r.skipValue();
+                                        }
+                                        r.endObject();
+                                        break;
+                                    default: r.skipValue();
+                                }
+                            }
+                            r.endObject();
+                        } else if (key.equals("geometry") && r.peek() == android.util.JsonToken.BEGIN_OBJECT) {
+                            r.beginObject();
+                            while (r.hasNext()) {
+                                if (r.nextName().equals("coordinates")) rings(r, rings);
+                                else r.skipValue();
+                            }
+                            r.endObject();
+                        } else {
+                            r.skipValue();
+                        }
+                    }
+                    r.endObject();
+                    if (id == null || name == null || pbf == null || rings.isEmpty()) continue;
+                    names.put(id, name);
+                    out.add(new RegionFinder.Shape(id, name, parent, pbf, rings));
+                }
+                r.endArray();
+            }
+            r.endObject();
+        }
+        for (RegionFinder.Shape s : out) {
+            String p = names.get(s.parentId);
+            if (p != null) s.parentName = p;
+        }
+        return out;
+    }
+
+    /**
+     * Reads a Polygon's or MultiPolygon's coordinates (the reader at an array): each array of points is a
+     * ring, added to {@code out} as lon, lat pairs. Returns the point when the array is one.
+     */
+    private static double[] rings(android.util.JsonReader r, List<double[]> out) throws IOException {
+        r.beginArray();
+        if (r.peek() == android.util.JsonToken.NUMBER) {
+            double lon = r.nextDouble(), lat = r.nextDouble();
+            while (r.hasNext()) r.skipValue(); // a height
+            r.endArray();
+            return new double[]{lon, lat};
+        }
+        List<Double> ring = new ArrayList<>();
+        while (r.hasNext()) {
+            if (r.peek() != android.util.JsonToken.BEGIN_ARRAY) {
+                r.skipValue();
+                continue;
+            }
+            double[] p = rings(r, out);
+            if (p != null) {
+                ring.add(p[0]);
+                ring.add(p[1]);
+            }
+        }
+        r.endArray();
+        if (ring.size() >= 6) {
+            double[] a = new double[ring.size()];
+            for (int i = 0; i < a.length; i++) a[i] = ring.get(i);
+            out.add(a);
+        }
+        return null;
+    }
+
     /** File size in bytes, or -1. */
     public static long size(String url) {
         return head(url)[0];
