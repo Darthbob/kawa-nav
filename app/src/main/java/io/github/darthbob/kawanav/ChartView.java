@@ -8,15 +8,17 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.view.ViewConfiguration;
 
 import java.util.List;
 import java.util.Locale;
 
 /**
  * One recorded value over the ride: a line with its range on the left and the time along the bottom.
- * Touching it marks the second, so the track and the values can be looked at together. Pinching zooms
- * the time axis (two fingers then move along it, a double tap zooms in), and the value scale follows
- * what is shown, so a short stretch can be read closely.
+ * Touching it marks the second, so the track and the values can be looked at together. The stretch shown
+ * is picked with the range slider under it ({@link RangeSlider}) or by pinching (two fingers then move
+ * along it, a double tap zooms in), and the value scale follows what is shown, so a short stretch can be
+ * read closely.
  */
 public final class ChartView extends View {
 
@@ -104,6 +106,9 @@ public final class ChartView extends View {
     /** A second finger came down in this gesture: the one left does not move the mark until it is lifted. */
     private boolean multiTouch;
     private float lastFocusX;
+    /** Where the finger came down, and whether the gesture is already the chart's (sideways) or the page's. */
+    private float downX, downY;
+    private boolean sideways;
 
     public ChartView(Context context) {
         super(context);
@@ -171,6 +176,22 @@ public final class ChartView extends View {
 
     public void setOnWindow(OnWindow listener) {
         windowListener = listener;
+    }
+
+    /** Shows the stretch from {@code fromMs} to {@code toMs} (the range slider under the chart). */
+    public void setWindow(long fromMs, long toMs) {
+        if (samples == null || samples.size() < 2) return;
+        setView(fromMs, toMs - fromMs);
+    }
+
+    /** The ride's length on the chart, in ms; 0 with nothing shown. */
+    public long length() {
+        return samples == null || samples.size() < 2 ? 0 : total();
+    }
+
+    /** The stretch shown: {from, to} in ms since the start. */
+    public long[] window() {
+        return new long[]{viewFrom, viewTo};
     }
 
     /** Back to the whole ride. */
@@ -506,7 +527,23 @@ public final class ChartView extends View {
     public boolean onTouchEvent(MotionEvent e) {
         if (samples == null || samples.size() < 2 || listener == null) return false;
         int action = e.getActionMasked();
-        if (action == MotionEvent.ACTION_DOWN) multiTouch = false;
+        if (action == MotionEvent.ACTION_DOWN) {
+            multiTouch = false;
+            sideways = false;
+            downX = e.getX();
+            downY = e.getY();
+            // the chart keeps the finger until the move shows it is meant for the page
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+        } else if (action == MotionEvent.ACTION_MOVE && !sideways && !multiTouch) {
+            float dx = Math.abs(e.getX() - downX), dy = Math.abs(e.getY() - downY);
+            int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+            if (dx > slop && dx >= dy) {
+                // moving along the chart: a drift up or down later must not turn it into a page scroll
+                sideways = true;
+            } else if (dy > slop && dy > dx && getParent() != null) {
+                getParent().requestDisallowInterceptTouchEvent(false);
+            }
+        }
         if (action == MotionEvent.ACTION_POINTER_DOWN) {
             multiTouch = true;
             // two fingers zoom the chart: the page must not take them for a scroll

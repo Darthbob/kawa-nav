@@ -689,23 +689,6 @@ public class MainActivity extends KawaActivity {
                 menuTile(R.drawable.ic_bell, Lang.t(R.string.main_dash_icons), v -> openTab(TAB_SETTINGS, "dash")));
     }
 
-    /** Opens Maps on foot to where the bike was parked (where the link to it was lost). */
-    private void walkToBike() {
-        BikeData.Place p = Hub.bike.parked;
-        if (p == null) {
-            android.widget.Toast.makeText(this, Lang.t(R.string.main_no_parked),
-                    android.widget.Toast.LENGTH_LONG).show();
-            return;
-        }
-        android.net.Uri uri = android.net.Uri.parse(String.format(Locale.ROOT,
-                "https://www.google.com/maps/dir/?api=1&destination=%.6f,%.6f&travelmode=walking", p.lat, p.lon));
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (android.content.ActivityNotFoundException e) {
-            android.widget.Toast.makeText(this, Lang.t(R.string.main_no_maps_app), android.widget.Toast.LENGTH_SHORT).show();
-        }
-    }
-
     private void updateUi() {
         updateTabBar();
         // --- status: a short state in the chip, the details in the panel

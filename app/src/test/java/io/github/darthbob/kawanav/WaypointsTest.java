@@ -120,4 +120,27 @@ public class WaypointsTest {
         assertTrue(w.corners.isEmpty());
         assertFalse(w.cornersEdited);
     }
+
+    @Test
+    public void aFollowedLineLastsUntilThePointsChange() {
+        Waypoints w = new Waypoints();
+        java.util.List<double[]> line = java.util.Arrays.asList(new double[]{46, 11}, new double[]{46.1, 11.1}, new double[]{46.2, 11});
+        Waypoints.Point a = new Waypoints.Point(46, 11, "A"), b = new Waypoints.Point(46.2, 11, "B");
+        w.follow(line, "Sunday", a, b);
+        assertTrue(w.following());
+        // the other way round: the same line, reversed
+        assertTrue(w.reverse(null, ""));
+        assertTrue(w.following());
+        assertEquals(46.2, w.track.get(0)[0], 1e-9);
+        // a via point: planned between the points from now on
+        w.insertVia(new Waypoints.Point(46.1, 11.05, "V"), null);
+        assertFalse(w.following());
+        assertNull(w.track);
+        w.follow(line, "Sunday", a, b);
+        w.dest = new Waypoints.Point(47, 11, "C");
+        assertFalse(w.following());
+        w.follow(line, "Sunday", a, b);
+        w.roundTrip = true;
+        assertFalse(w.following());
+    }
 }

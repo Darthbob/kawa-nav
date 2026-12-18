@@ -105,7 +105,7 @@ final class FieldTests {
             new Test("maintenance_menu", MEANING, "The dash's maintenance reminders",
                     "The Z900 answers the 0x1E read (after an ACK that says 01). The oil change's kilometres "
                             + "count down with the odometer; the Kawasaki service's are the odometer it is due at, "
-                            + "and notify bits 0 mean a reminder that is off (both from Rideology's code). What the "
+                            + "and notify bits 0 mean a reminder that is off (both from the official app). What the "
                             + "rider's reminder's kilometres mean is not known.",
                     "1. Bike tab → Maintenance: note the three reminders.\n"
                             + "2. Open the dash's maintenance (or oil change) page and note what it shows for each.",
@@ -114,7 +114,7 @@ final class FieldTests {
                     RESULTS_NONE),
             new Test("unknown_bytes", PROTOCOL, "Bytes nobody decodes",
                     "0x30 and the unused bytes of the other frames may carry the high beam, the horn, a riding "
-                            + "mode changed on the dash and the like. Rideology reads none of them. Side stand, "
+                            + "mode changed on the dash and the like. The official app reads none of them. Side stand, "
                             + "brakes, clutch and the indicators are in none of them (Z900, 2026-10-27).",
                     "1. Bike data card: Capture frames on, connect again.\n"
                             + "2. One thing at a time, 15 s or more apart: pick it under Test mark, do it, tap Mark "
@@ -123,7 +123,7 @@ final class FieldTests {
                     "A byte steady before a mark and changed right after it, every time, is that control.",
                     RESULTS_NONE),
             new Test("init_08", PROTOCOL, "What 0x08 does",
-                    "Rideology sends 0x08 once per connect with 120 / 1000 / 200 / 100. They may be the periods of "
+                    "The official app sends 0x08 once per connect with 120 / 1000 / 200 / 100. They may be the periods of "
                             + "the 0x45/0x4A/0x4B streams; whether the dash needs it at all is not known.",
                     "1. Bike data card: Requests after connecting → Read-only, Capture frames on, connect, "
                             + "2 minutes with the engine running.\n"
@@ -133,7 +133,7 @@ final class FieldTests {
                             + "periods, and the data could come faster than once a second.",
                     RESULTS_NONE),
             new Test("ancs", PROTOCOL, "Dash notification categories",
-                    "Rideology only sends categories 1 (call) and 6 (mail) in 0x12. Whether a dash shows an icon "
+                    "The official app only sends categories 1 (call) and 6 (mail) in 0x12. Whether a dash shows an icon "
                             + "for the others is not known.",
                     "1. Bike data card → Dash notification test: show one category, look at the dash, clear it.\n"
                             + "2. Repeat for each category other than 1 and 6.",

@@ -4,7 +4,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Settings: explanations -->
-    <string name="settings_cameras_info">From the offline map data: the phone shows it and the bike\'s display gets the distance. Download the region again if it was downloaded before this version. Using camera warnings while driving is illegal in some countries (Germany, France, Switzerland)</string>
+    <string name="settings_cameras_info">From the offline maps. Not allowed while riding in some countries</string>
     <string name="settings_curves_info">The angle is the total change of direction through the whole bend: 90° is a right-angle turn, 180° a hairpin. A bend also has to be tight enough; long sweeping highway bends are not curves.\n\nOnly tight ones: from 45°, radius up to ~170 m. Only bends you really have to brake for.\n\nNormal: from 30°, radius up to ~250 m.\n\nAlso gentle ones: from 20°, radius up to ~350 m. Two bends in the same direction close together can merge into one.\n\nAll over 15°: from 16°, radius up to ~570 m. Everything except the faintest bends; bends close together stay separate. Recommended.\n\nArrow on the bike\'s display:\n• Slight: under 55° and wider than 60 m radius\n• Normal: 55° or more, or tighter than 60 m\n• Sharp: 100° or more, or tighter than 30 m\n• Hairpin (U-turn arrow): 150° or more and tighter than 35 m</string>
     <string name="settings_curve_sound_info">KawaNav says the kind of bend and its direction, like \"Sharp bend left\" or \"Hairpin right\", about 6 seconds before the bend starts at your speed: from 50 m before it when slow up to 300 m when fast. Each bend once, and nothing below 10 km/h. Your speed is the bike\'s own while it is connected, which has no GPS delay; without the bike, the GPS speed.\n\nThe kinds are those of the arrow on the bike\'s display (see \"Which curves count\"):\n• Hairpins only\n• Sharp and hairpins\n• All curves: also normal and slight bends\n\n\"Also when too fast\" adds the bends you come at too fast for your pace, with \"slow down\"; it works also with this one off.\n\nA bend that starts within 80 m after the end of the one said is named with it: \"Hairpin left, then sharp bend right\". It is not said again on its own, unless you come at it too fast.\n\nIt works with or without navigation, whatever the display shows. During navigation, a bend right before Maps\' next maneuver is left to Maps\' own voice. Needs downloaded roads, like the curves on the display. The voice is the phone\'s text-to-speech, in KawaNav\'s language (Settings → Appearance → Language).</string>
     <string name="common_off">Off</string>
@@ -26,16 +26,20 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_autostart">Start automatically</string>
-    <string name="settings_section_road">On the road</string>
+    <string name="settings_section_road">Directions and curves</string>
     <string name="settings_section_navigation">Navigation</string>
     <string name="settings_section_dash">Dash icons and clock</string>
     <string name="settings_section_recording">Ride recording</string>
     <string name="settings_section_maps">Offline maps</string>
     <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_voice">Voice in the helmet</string>
+    <string name="settings_section_cameras">Speed cameras</string>
+    <string name="settings_section_warnings">Bike warnings</string>
+    <string name="settings_section_units">Units</string>
     <string name="settings_section_about">About</string>
     <string name="settings_autostart_bike">When the bike is switched on</string>
     <string name="settings_autostart_helmet">When my helmet connects</string>
-    <string name="settings_autostart_helmet_sub">Your intercom connects by itself when switched on. While it is connected, the bike\'s display shows the headset icon</string>
+    <string name="settings_autostart_helmet_sub">Your intercom starts KawaNav when it connects</string>
     <string name="settings_helmet_saved">Saved</string>
     <string name="settings_route_planner">Route planner</string>
     <string name="settings_route_planner_sub">A to B or a round trip, on the downloaded regions</string>
@@ -53,7 +57,7 @@
     <string name="settings_maps">Google Maps directions</string>
     <string name="settings_maps_sub">While Maps is navigating, the bike\'s display shows its directions</string>
     <string name="settings_free_mode">Show upcoming curves</string>
-    <string name="settings_free_mode_sub">Without navigation, the bike\'s display shows the next curve of the road you are on</string>
+    <string name="settings_free_mode_sub">Without navigation: the next curve of the road you are on</string>
     <string name="settings_nav_curves">Curve warnings during navigation</string>
     <string name="settings_nav_curves_sub">Shown up to 300 m before a curve, between Maps directions</string>
     <string name="settings_nav_curves_sharp">Sharp only</string>
@@ -64,11 +68,11 @@
     <string name="settings_curve_sound_sharp">Sharp and hairpins</string>
     <string name="settings_curve_sound_all">All curves</string>
     <string name="settings_pace">Also when too fast</string>
-    <string name="settings_pace_sub">Any bend, with \"slow down\", when you come at it faster than your pace takes it</string>
+    <string name="settings_pace_sub">Any bend you come at faster than your pace, with \"slow down\"</string>
     <string name="settings_headset_only">Speak only through a headset</string>
-    <string name="settings_headset_only_sub">Quiet while no Bluetooth or wired headset is connected, so the phone itself does not speak</string>
+    <string name="settings_headset_only_sub">Quiet while no headset is connected, so the phone itself never speaks</string>
     <string name="settings_beeps">Beeps instead of words</string>
-    <string name="settings_beeps_sub">In the ear of the bend\'s side: one beep for a bend, two for a sharp one, three for a hairpin, higher and quicker when too fast</string>
+    <string name="settings_beeps_sub">One beep for a bend, two for a sharp one, three for a hairpin</string>
     <string name="settings_hear_sample">Hear a curve warning</string>
     <string name="settings_play">Play</string>
     <string name="settings_curves">Which curves count</string>
@@ -85,9 +89,9 @@
     <string name="settings_left_hand">Left-hand traffic</string>
     <string name="settings_left_hand_sub">UK, Ireland…: roundabouts turn clockwise</string>
     <string name="settings_battery_warnings">Battery warnings</string>
-    <string name="settings_battery_warnings_sub">When the bike\'s 12 V battery reads low, or the engine is running and it is not being charged</string>
+    <string name="settings_battery_warnings_sub">When the bike\'s 12 V battery is low or not being charged</string>
     <string name="settings_clutch">Clutch warning</string>
-    <string name="settings_clutch_sub">After a recorded ride, when the engine ran ahead of the rear wheel in more than one hard acceleration: the clutch may be slipping</string>
+    <string name="settings_clutch_sub">After a ride, when the clutch may be slipping</string>
     <string name="settings_cold_rpm">Cold engine: revs</string>
     <string name="settings_cold_rpm_sub">The warning comes above this engine speed</string>
     <string name="settings_cold_warm">Cold engine: warm from</string>
@@ -96,13 +100,13 @@
     <string name="settings_camera_warn">Warn about a camera</string>
     <string name="settings_camera_warn_sub">How far before it the warning comes</string>
     <string name="settings_camera_voice">Say speed cameras</string>
-    <string name="settings_camera_voice_sub">With speed camera warnings on, each camera is also said in the helmet when its warning comes (\"Speed camera ahead, limit 50\"), or with beeps a two-tone siren, nothing like a bend\'s beeps. Like the curve warnings, only through a headset unless that is switched off</string>
+    <string name="settings_camera_voice_sub">Also said in your helmet, or a two-tone siren with beeps</string>
     <string name="settings_ignore_caps">Send arrows and icons anyway</string>
-    <string name="settings_ignore_caps_sub">The dash says whether it has turn-by-turn and status icons at all, and KawaNav believes it, like Rideology: what it says it cannot show is not sent. Switch this on if arrows or icons worked before and stopped: some dashes answer wrongly.</string>
+    <string name="settings_ignore_caps_sub">Only if arrows or icons stopped showing on your dash</string>
     <string name="settings_phone_battery">Phone battery</string>
-    <string name="settings_phone_battery_sub">The bike\'s display shows the phone\'s battery (4 bars) and when it is charging</string>
+    <string name="settings_phone_battery_sub">The bike\'s display shows the phone\'s battery and when it is charging</string>
     <string name="settings_clock">Set the dash clock from the phone</string>
-    <string name="settings_clock_sub">Once per connection, like Rideology. Keeps the shift lamp as it is set on the bike</string>
+    <string name="settings_clock_sub">Once per connection; the shift lamp stays as set on the bike</string>
     <string name="settings_dash_calls">Call icon on the dash</string>
     <string name="settings_dash_calls_sub">An icon while a call comes in; needs notification access. No numbers or names are sent</string>
     <string name="settings_dash_mail">Mail and message icon on the dash</string>
@@ -110,9 +114,15 @@
     <string name="settings_ride_auto">Start recording by itself</string>
     <string name="settings_ride_auto_sub">As soon as the bike is connected and moving</string>
     <string name="settings_ride_end">End a ride</string>
-    <string name="settings_ride_end_sub">When the bike is switched off: at once, or a few minutes later so that a fuel stop stays in the same ride</string>
+    <string name="settings_ride_end_sub">At once, or later so that a fuel stop stays in the same ride</string>
+    <string name="settings_ride_battery">Own battery limit</string>
+    <string name="settings_ride_battery_sub">Otherwise recording stops at %1$d%% phone battery (not while charging)</string>
+    <string name="settings_ride_battery_min">Record down to</string>
+    <string name="settings_ride_battery_min_sub">Below it no ride starts, and a running one ends</string>
+    <string name="settings_ride_battery_empty">Until empty</string>
+    <string name="unit_percent">%1$d%%</string>
     <string name="settings_ride_map">Map under the track</string>
-    <string name="settings_ride_map_sub">OpenStreetMap\'s map behind a ride\'s track. The map is fetched from openstreetmap.org for the area you look at, and kept on the phone for a while</string>
+    <string name="settings_ride_map_sub">OpenStreetMap\'s map behind a ride\'s track, loaded online</string>
     <string name="settings_rides">Recorded rides</string>
     <string name="settings_rides_sub">Everything you have recorded, with track and charts</string>
     <string name="settings_maps_intro">Curves, the route planner and the navigation only work where the roads are downloaded. Download the regions you ride in, over Wi-Fi. Regions add up: e.g. Bayern now, Tirol later.</string>
@@ -137,9 +147,9 @@
     <string name="settings_nav_voice">Spoken navigation</string>
     <string name="settings_nav_voice_sub">Turn instructions in your helmet, in KawaNav\'s language</string>
     <string name="unit_m">%1$d m</string>
-    <string name="settings_hear_sample_sub">Plays the warning for a sharp bend to the left now (\"%1$s\", or its beeps), to set the volume in the helmet</string>
+    <string name="settings_hear_sample_sub">\"%1$s\" now, to set the volume in the helmet</string>
     <string name="settings_cold_engine">Cold engine warning</string>
-    <string name="settings_cold_engine_sub">\"%1$s\" in your helmet when you rev the engine above the speed set below before the coolant reaches the temperature set below</string>
+    <string name="settings_cold_engine_sub">In your helmet, when you rev the engine before it is warm</string>
     <string name="settings_dash_no_icons">Your bike\'s dash said it shows no status icons</string>
     <string name="settings_dash_no_clock">Your bike\'s dash said the phone may not set its clock</string>
     <string name="main_riding_notice">KawaNav is a riding aid, not a safety system. Directions and curves can be late, missing or wrong. Always ride by what you see on the road and keep your eyes on it.</string>
@@ -154,7 +164,7 @@
     <string name="settings_privacy_sub">What KawaNav does with your data</string>
     <string name="settings_google_play">KawaNav on Google Play</string>
     <string name="settings_google_play_sub">Opens the app\'s page in the Play Store</string>
-    <string name="settings_privacy_text">KawaNav collects no personal data: no account, no advertising, no analytics, no server of its own. What it records (rides with their GPS track, the bike\'s data, refuels, maintenance, settings) stays on your phone.\n\nLocation: used on the phone only, for curve warnings, navigation and ride recording, after autostart also in the background. It is not sent anywhere.\n\nBluetooth: only to your bike\'s dash.\n\nNotifications: KawaNav reads the directions of Google Maps and, for the icons on the dash, which kind of notification came in (call, message, mail). Nothing of it is stored or sent.\n\nData leaves the phone only when you start it:\n• Map: only after you accept, its pictures come from openstreetmap.org, which sees the area shown and your IP address.\n• Place search in the route planner: the search text, or the point you tap, goes to your phone\'s location service (on most phones Google\'s).\n• Open in Google Maps: Google Maps gets the place.\n• Offline maps are downloaded from download.geofabrik.de; nothing about you is sent.\n• Export and share: files go only where you send them.\n• Android\'s backup can keep your data end-to-end encrypted in your own Google account; you switch it on or off in the phone\'s settings.</string>
+    <string name="settings_privacy_text">KawaNav collects no personal data: no account, no advertising, no analytics, no server of its own. What it records (rides with their GPS track, the bike\'s data, refuels, maintenance, settings) stays on your phone.\n\nLocation: used on the phone only, for curve warnings, navigation and ride recording, after autostart also in the background. It is not sent anywhere.\n\nBluetooth: only to your bike\'s dash.\n\nNotifications: KawaNav reads the directions of Google Maps and, for the icons on the dash, which kind of notification came in (call, message, mail). Nothing of it is stored or sent.\n\nData leaves the phone only when you start it:\n• Map: only after you accept, its pictures come from openstreetmap.org, which sees the area shown and your IP address.\n• Place search in the route planner: the search text, or the point you tap, goes to your phone\'s location service (on most phones Google\'s).\n• Open in maps app: the app you pick gets the place.\n• Shared from Google Maps: its short link is opened at maps.app.goo.gl once, to read where the place is.\n• Offline maps are downloaded from download.geofabrik.de; nothing about you is sent.\n• Export and share: files go only where you send them.\n• Android\'s backup can keep your data end-to-end encrypted in your own Google account; you switch it on or off in the phone\'s settings.</string>
     <string name="settings_privacy_updates">The version from GitHub also asks github.com for a new version, at most every 6 hours.</string>
     <string name="settings_privacy_contact">Questions about privacy: github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Version %1$s</string>
@@ -164,7 +174,7 @@
         <item quantity="other">%1$d files in Download/KawaNav</item>
     </plurals>
     <string name="settings_autostart_on_for">On for %1$s</string>
-    <string name="settings_autostart_set_up_sub">Set up once next to the bike, ignition on, Rideology closed</string>
+    <string name="settings_autostart_set_up_sub">Set up once next to the bike, with the ignition on</string>
     <string name="settings_autostart_turn_off">Turn off</string>
     <string name="settings_autostart_set_up">Set up</string>
     <string name="settings_free_mode_active">Active</string>
@@ -184,10 +194,10 @@
     <string name="settings_mobile_data_message">You are not on Wi-Fi. The file for %1$s can be several hundred MB. Download anyway?</string>
     <string name="settings_delete_region_title">Delete %1$s?</string>
     <string name="settings_language">Language</string>
-    <string name="settings_language_sub">The app\'s texts and its voice. System default: the phone\'s language when KawaNav has it, else English</string>
+    <string name="settings_language_sub">The app\'s texts and its voice</string>
     <string name="settings_language_system">System default</string>
     <string name="settings_theme">Theme</string>
-    <string name="settings_theme_sub">White or black, with lime green. Like the phone: follows the phone\'s dark mode</string>
+    <string name="settings_theme_sub">White or black, with lime green</string>
 
     <!-- Settings -->
     <string name="settings_pace_looking">Looking at your rides…</string>
@@ -225,7 +235,7 @@
     <string name="main_range">Range</string>
     <string name="main_fuel">Fuel</string>
     <string name="main_odometer">Odometer</string>
-    <string name="main_walk">Walk to the bike</string>
+    <string name="main_walk">Open in maps app</string>
     <string name="main_dash_icons">Dash icons</string>
     <string name="main_no_parked">No parked position yet: it is saved when the link to the bike is lost</string>
     <string name="main_no_maps_app">No maps app found</string>
@@ -282,7 +292,7 @@
         <item quantity="one">%1$d setting needs your attention</item>
         <item quantity="other">%1$d settings need your attention</item>
     </plurals>
-    <string name="main_pair_hint">Ignition on and Rideology closed, then pick your bike</string>
+    <string name="main_pair_hint">Ignition on and no other app connected to the bike, then pick your bike</string>
     <string name="main_pair">Pair your bike</string>
     <string name="main_pair_button">Pair</string>
     <string name="turn_straight">Straight on</string>
@@ -432,6 +442,12 @@
     <string name="bike_parked_text">%1$s, %2$s · position within about %3$.0f m</string>
     <string name="bike_last_parked">Last parked</string>
     <string name="bike_parked">Parked</string>
+    <string name="bike_parked_pin">My motorcycle</string>
+    <string name="bike_parked_open_with">Open with</string>
+    <string name="maps_app_always">Always use this app</string>
+    <string name="settings_maps_app">Maps app</string>
+    <string name="settings_maps_app_sub">Where the parked bike\'s place opens</string>
+    <string name="settings_maps_app_ask">Ask every time</string>
     <string name="bike_maintenance_due">Due: %1$s</string>
     <string name="bike_last_fill">Last fill %1$s</string>
     <string name="bike_vin">VIN %1$s</string>
@@ -442,7 +458,7 @@
     <string name="bike_profile_no_mode">This bike has no %1$s: the riding mode was left as it was</string>
     <string name="bike_profile_replace_title">Replace the profile \"%1$s\"?</string>
     <string name="bike_profile_delete_title">Delete the profile \"%1$s\"?</string>
-    <string name="bike_name_note" tools:ignore="PluralsCandidate">Up to %1$d bytes, sent with the settings as Rideology sends the title of a setting, and the name a profile is saved under. Whether the dash shows it anywhere is not known yet.</string>
+    <string name="bike_name_note" tools:ignore="PluralsCandidate">Up to %1$d bytes, sent with the settings as the title of a setting, and the name a profile is saved under. Whether the dash shows it anywhere is not known yet.</string>
     <string name="bike_send_message">All of these go to the bike in one write:\n\n%1$s\n\nThe bike must stand still, be in neutral and have the throttle closed. KawaNav re-checks this before sending and reads the settings back afterwards.</string>
     <string name="bike_not_sent">Not sent: %1$s</string>
     <string name="bike_lamp_message_off">The dash will light its shift lamp at %1$,d rpm, or not at all.</string>
@@ -455,7 +471,7 @@
     <string name="bike_not_connected">The bike is not connected</string>
     <string name="bike_values_note">Values as the bike reported them when it was last connected. Tap the VIN to show all of it.</string>
     <string name="bike_ride_settings">Ride settings</string>
-    <string name="bike_ride_settings_note">Writes riding mode, power, KTRC and KQS to the bike, like Rideology\'s tuning screen, and a name for them if you give one. They always go together in one write: the ones you leave as they are go as the bike has them. Sport, Road and Rain set power and KTRC to their own values, as in Rideology; change either and the mode becomes Rider, which keeps yours. Saved as a profile, they are on the phone to be picked and sent again. The bike must be standing still, in neutral and with the throttle closed.</string>
+    <string name="bike_ride_settings_note">Writes riding mode, power, KTRC and KQS to the bike, and a name for them if you give one. They always go together in one write: the ones you leave as they are go as the bike has them. Sport, Road and Rain set power and KTRC to their own values; change either and the mode becomes Rider, which keeps yours. Saved as a profile, they are on the phone to be picked and sent again. The bike must be standing still, in neutral and with the throttle closed.</string>
     <string name="bike_profile">Profile</string>
     <string name="bike_power">Power</string>
     <string name="bike_not_in_mode">Not part of the riding mode</string>
@@ -496,7 +512,7 @@
     <string name="bike_modes_four">This bike reports 4 riding modes, so the list stops at Rider.</string>
     <string name="bike_no_values">No values yet</string>
     <string name="bike_no_values_sub">Start KawaNav and switch on the ignition: the bike sends its values once connected.</string>
-    <string name="bike_modes_note">Names come from Rideology; the number the bike sent is in brackets. Shown only where the bike says it has the setting.</string>
+    <string name="bike_modes_note">The number the bike sent is in brackets. Shown only where the bike says it has the setting.</string>
 
     <!-- Route planner: with values -->
     <string name="planner_shape_any">Any shape</string>
@@ -596,10 +612,18 @@
     <string name="planner_planning">Planning the route…</string>
     <string name="planner_finding_or_long_press">Finding your position… or long-press the map for the start.</string>
     <string name="planner_planning_round_trip">Planning a round trip…</string>
-    <string name="planner_no_saved">No saved routes yet: plan one and tap the star to keep it.</string>
+    <string name="planner_no_saved">No saved routes yet: plan one and tap the star to keep it, or import a GPX file.</string>
     <string name="common_ok">OK</string>
-    <string name="planner_saved_routes_edit">Saved routes (long-press to edit)</string>
-    <string name="planner_saving_failed">Saving failed</string>
+    <string name="planner_saved_routes_edit">Saved routes (long-press to rename, export or delete)</string>
+    <string name="planner_import">Import GPX</string>
+    <string name="planner_export">Export as GPX</string>
+    <string name="planner_importing">Reading the file…</string>
+    <string name="planner_imported">Imported “%1$s”</string>
+    <string name="planner_imported_name">Imported route</string>
+    <string name="planner_import_none">No route in this file. KawaNav reads GPX files with a route, a track or waypoints.</string>
+    <string name="planner_following">Follows a track</string>
+    <string name="planner_saved_track">track</string>
+    <string name="planner_follow_stop">Plan anew between start and destination</string>
 
     <!-- Ride: with values -->
     <string name="ride_distance_caption">Distance · %1$s</string>
@@ -609,7 +633,7 @@
     <string name="ride_colours_none">This ride has no %1$s where it has a position: the track is grey.</string>
     <string name="ride_track_note">The green dot is where it started; zooming the chart fades the rest of the ride. Pinch or double-tap the map to zoom, drag it to move around.</string>
     <string name="ride_chart_missing">this ride has no %1$s</string>
-    <string name="ride_chart_hint">Touch the line to see the second, pinch or double-tap to zoom in</string>
+    <string name="ride_chart_hint">Touch the line to see the second; drag the ends of the bar below to zoom in, the middle to move along</string>
     <string name="ride_chart_marks">marks below: traction control (orange), ABS (red)</string>
     <string name="ride_bends_none">none</string>
     <plurals name="ride_bends">
@@ -625,8 +649,6 @@
     <string name="ride_bend_snap">throttle snapped open</string>
     <string name="ride_bend_shifted">shifted down</string>
     <string name="ride_grip_note">Each dot is a second of riding: sideways from the lean, forward and back from the change of speed. Hardest braking %1$.2f g, hardest acceleration %2$.2f g, most sideways %3$.2f g.</string>
-    <string name="ride_economy">%1$.1f L/100 km over %2$,.1f km</string>
-    <string name="ride_economy_estimated">estimated from the instant fuel economy: this bike sends no fuel counter</string>
     <string name="ride_legend">Lowest, average and highest of the seconds the bike sent this.</string>
     <string name="ride_legend_extremes">Lowest, average and highest of the seconds the bike sent this; where an average says nothing (rotation rates, slip), the lowest to the highest.</string>
     <string name="ride_legend_economy">The fuel economy\'s average is the distance over the litres it burned.</string>
@@ -690,11 +712,18 @@
     <string name="ride_export_gpx">Export GPX</string>
     <string name="ride_export_full">CSV (all values)</string>
     <string name="ride_export_raw">Raw file</string>
-    <string name="ride_export_note">CSV has Rideology\'s columns, so the existing tools can read the ride. \"CSV (all values)\" has every value KawaNav records, one column each — the same table the app keeps, which is what \"Raw file\" gives too, in the app\'s own format. GPX is a track for map programs. All of them go to Download/KawaNav.</string>
+    <string name="ride_export_note">CSV has the usual columns of a riding log, so other tools can read the ride. \"CSV (all values)\" has every value KawaNav records, one column each — the same table the app keeps, which is what \"Raw file\" gives too, in the app\'s own format. GPX is a track for map programs. You choose where each goes: a folder of your choice or another app. All but the first can be imported again in Rides.</string>
+    <string name="ride_save_route">Save as route</string>
+    <string name="ride_route_saved_title">Saved as a route</string>
+    <string name="ride_route_saved">“%1$s” is in the route planner\'s saved routes. Navigation follows the roads of this ride.</string>
+    <string name="ride_open_planner">Open in the planner</string>
     <string name="ride_recording_title">This ride is being recorded</string>
     <string name="ride_recording_message">Stop the ride first (the record button on Home), then delete it.</string>
     <string name="ride_delete_title">Delete this ride?</string>
     <string name="ride_delete_message">The recorded ride and its track are removed from the phone.</string>
+    <string name="ride_delete_day">Delete day</string>
+    <string name="ride_delete_day_title">Delete the whole day?</string>
+    <string name="ride_delete_day_message">All rides of this day and their tracks are removed from the phone.</string>
     <string name="ride_export_failed">Export failed</string>
 
     <!-- Ride: names -->
@@ -774,6 +803,7 @@
         <item quantity="other">%1$d: %2$,.0f km · %3$d rides</item>
     </plurals>
     <string name="rides_recording_now">recording now</string>
+    <string name="rides_paused_now">paused</string>
     <string name="rides_recovered">recovered after a restart</string>
     <string name="rides_track_lost">track lost</string>
     <string name="rides_max_speed">max %1$.0f km/h</string>
@@ -782,6 +812,12 @@
     <!-- Rides -->
     <string name="rides_title">Riding log</string>
     <string name="rides_note">Rides are stored on the phone only. Nothing is uploaded anywhere.</string>
+    <string name="rides_import">Import a ride</string>
+    <string name="rides_imported">“%1$s” is in the riding log now.</string>
+    <string name="rides_import_twice">This ride is in the riding log already.</string>
+    <string name="rides_import_none">No ride in this file. KawaNav reads its own ride files (CSV with all values, raw file) and GPX tracks with times.</string>
+    <string name="rides_import_no_times">This track has no times, so it is a route, not a ride. Import it in the route planner instead.</string>
+    <string name="common_file_unreadable">The file could not be read: %1$s</string>
     <string name="rides_this_week">This week</string>
     <string name="rides_this_month">This month</string>
     <string name="rides_this_year">This year</string>
@@ -958,7 +994,6 @@
     <string name="main_ride_recording_plain">Recording the ride</string>
     <string name="record_starting">Starting KawaNav and recording the ride</string>
     <string name="record_paused_title">Ride paused</string>
-    <string name="common_what_options">What do the options mean?</string>
     <string name="bg_location_title">Location: \"Allow all the time\"</string>
     <string name="bg_location_message">KawaNav collects your location to show curve warnings on your bike\'s display and to record your ride, even when the app is closed or not in use: autostart starts KawaNav while your phone is locked in your pocket. Your location is only processed on your phone and not shared.\n\nOn the next screen, select \"Allow all the time\".\n\nWithout it, Google Maps arrows still work, but curve warnings only start after you open KawaNav.</string>
 
@@ -1001,7 +1036,7 @@
     <string name="bridge_bluetooth_not_allowed">Bluetooth not allowed</string>
     <string name="bridge_pair_hint">Pair the bike once: \"Pair your bike\" in the orange banner (ignition on).</string>
     <string name="bridge_several">Several Kawasakis are paired with this phone. Set up \"Start automatically\" with yours, next to it with the ignition on, so KawaNav knows which one; or remove the other in Bluetooth settings.</string>
-    <string name="bridge_ignition">Switch on the ignition. Rideology must be closed: the bike talks to one app at a time.</string>
+    <string name="bridge_ignition">Switch on the ignition. No other app may be connected to the bike: it talks to one app at a time.</string>
     <string name="bridge_no_turn_by_turn">This bike\'s display reports no turn-by-turn support, so arrows and curves are not being sent to it. If they used to work, turn on \"Send arrows and icons anyway\" in Settings.</string>
     <string name="bridge_no_status_icons">This bike\'s display reports no status icons, so the call, mail and phone icons are not being sent to it. \"Send arrows and icons anyway\" in Settings overrides this.</string>
     <string name="bridge_reconnecting">Connection lost, reconnecting…</string>
@@ -1034,11 +1069,11 @@
     <string name="curves_gps_off">GPS is off</string>
 
     <!-- Pairing -->
-    <string name="pair_looking">Looking for the bike: ignition on, Rideology closed…</string>
-    <string name="pair_failed">Pairing failed: ignition on, Rideology closed, then try again</string>
+    <string name="pair_looking">Looking for the bike: ignition on, no other app connected to it…</string>
+    <string name="pair_failed">Pairing failed: ignition on, no other app connected to the bike, then try again</string>
     <string name="pair_pairing">Pairing… confirm on the phone (and the dash) if asked</string>
     <string name="pair_could_not_start">Pairing could not start: ignition on, then try again</string>
-    <string name="pair_no_bike">No bike selected: ignition on, Rideology closed, then try again</string>
+    <string name="pair_no_bike">No bike selected: ignition on, no other app connected to the bike, then try again</string>
 
     <!-- Offline maps: with values -->
     <string name="offline_failed">Failed: %1$s</string>
@@ -1186,4 +1221,67 @@
         <item quantity="one">%1$s, %2$d sample</item>
         <item quantity="other">%1$s, %2$d samples</item>
     </plurals>
+    <!-- Settings: the help sheet of a row's "?" (HelpSheet) -->
+    <string name="help_explain">Explain: %1$s</string>
+    <string name="help_autostart_bike">Set it up once, next to the bike with the ignition on and no other app connected to it (the bike talks to one app at a time): Android then knows your bike. From then on KawaNav starts by itself when you switch the bike on, also with the phone locked in your pocket, and connects to the display.\n\nAfter starting by itself it also stops by itself, once the bike has been gone for 5 minutes. If you stop KawaNav by hand, it waits until the bike has been switched off, or one hour at most, before it starts by itself again.</string>
+    <string name="help_autostart_helmet">Your intercom connects to the phone by itself when you switch it on. With it picked here, that starts KawaNav too, also with the phone locked: a second way to start in case the bike\'s autostart misses.\n\nWhile the intercom is connected, the bike\'s display shows its headset icon. With Off, the icon stays off.</string>
+    <string name="help_maps">Navigate with Google Maps as usual: KawaNav reads Maps\' directions and sends each turn with its distance to the bike\'s display, so the phone can stay in your pocket. It needs notification access.\n\nSwitched off, KawaNav ignores Maps completely, and \"Show upcoming curves\" keeps running during navigation.</string>
+    <string name="help_free_mode">Without navigation, KawaNav follows the road you are on, like a rider without a map, and the display shows what comes next: the next curve with the distance to where it starts, a roundabout with the exit that continues your road, or on a straight the straight arrow with the distance to the next curve.\n\nAt a junction it keeps to the road with the same name or number. It needs the roads of the area downloaded (Offline maps).</string>
+    <string name="help_nav_curves">While Google Maps navigates, a curve on the way to the next turn can take over the display for a moment: from 300 m before it, then Maps\' arrow comes back. A curve right at Maps\' next turn is left to Maps.\n\nSharp only: sharp bends and hairpins. All: every curve that counts under \"Which curves count\". It needs downloaded roads.</string>
+    <string name="help_beeps">Instead of words, a bend beeps in the ear on its side; the other ear hears it faintly, so a mono intercom still plays it. One beep for a slight or normal bend, two for a sharp one, three for a hairpin, higher and quicker when you are too fast for it.\n\nA speed camera sounds like a siren instead, and the cold engine warning like two long low tones.</string>
+    <string name="help_lookahead">How far ahead a curve or roundabout gets its own arrow on the display. Further away, the display shows the straight arrow with the distance to it.\n\nA longer look ahead shows bends earlier; a shorter one keeps the straight arrow longer on roads with few bends. 1000 m is about 36 seconds at 100 km/h.</string>
+    <string name="help_left_hand">For countries that drive on the left. It only matters when KawaNav has to read a Google Maps direction from its text instead of its arrow, which is rare: a roundabout is then shown turning clockwise, and an exit without a number counts from the other side.\n\nWithout navigation, KawaNav reads the direction of a roundabout from the road itself.</string>
+    <string name="help_battery_warnings">KawaNav warns when the bike\'s 12 V battery reads low with the engine off, or is not being charged with the engine running.\n\nBoth readings of the bike must say so, and again 20 seconds later, so the dip while starting the engine is no warning.</string>
+    <string name="help_clutch">While the clutch holds, the engine turns a fixed number of times per metre of the rear wheel in each gear. After each recorded ride, KawaNav compares the hard accelerations with the same gear at light throttle: a slipping clutch lets the engine rev higher.\n\nIf it did so in two hard accelerations or more, a notification says so and opens the ride. Switched off, the ride still shows the check.</string>
+    <string name="help_cold_engine">\"%1$s\" in your helmet when the engine goes above the revs set below while the coolant is still colder than the temperature set below; with beeps, two long low tones. At most once a minute.\n\nOnce the engine has been warm, it stays quiet until the bike has been gone 10 minutes or more, so a long descent that cools the engine does not set it off.</string>
+    <string name="help_cameras">From the speed cameras in the downloaded map data: while a camera is within the distance set, the phone shows a card and a notification, and the bike\'s display shows its destination flag with the metres to the camera (it has no camera icon). A camera beside or behind you is not warned again.\n\nCamera data in OpenStreetMap is incomplete, so do not rely on it: speed limits always apply. Check the rules where you ride.</string>
+    <string name="help_camera_voice">Each camera is also said in your helmet when its warning comes, with the speed limit when the map data has it.\n\nWith \"Beeps instead of words\" it is a two-tone siren, high-low in both ears, so it cannot be taken for the beeps of a bend. It waits for a bend being said to finish.</string>
+    <string name="help_ignore_caps">When it connects, the dash tells the phone what it can show: turn arrows, status icons. KawaNav believes it and does not send what the dash says it cannot show.\n\nSome dashes answer wrongly. If arrows or icons worked before and then stopped, switch this on: KawaNav then sends them anyway.</string>
+    <string name="help_ride_end">When the bike is switched off, the ride ends once the bike has been gone 20 seconds. With 5 or 15 minutes, a bike switched on again before then continues the same ride, so a fuel stop does not split it.\n\nA link lost while riding counts as a dropout, not as the ignition: KawaNav then waits at least 5 minutes, whatever is set here.</string>
+    <string name="help_ride_map">OpenStreetMap\'s map behind a ride\'s track, in the route planner and where the bike is parked. Its pictures are fetched from openstreetmap.org for the area you look at, which sees that area and your IP address, and kept on the phone for a while.\n\nSwitched off, the track is drawn on a plain background and nothing leaves the phone.</string>
+    <string name="help_offline_maps">Curves, speed cameras, the route planner and the navigation work only where the roads are downloaded; nothing is fetched while riding.\n\nSearch a region you ride in and download it, best over Wi-Fi: the phone converts it into much smaller road tiles. Regions add up, and Update appears when newer data is available.</string>
+    <string name="help_roads">The kind of route the route planner starts with; you can change it for each route in the planner.\n\nFastest takes the quickest roads. Curvy gives up some time for winding roads. Extra curvy takes long detours for them.</string>
+    <string name="planner_shared_finding">Finding the shared place…</string>
+    <string name="planner_shared_title">Shared place</string>
+    <string name="planner_shared_none">KawaNav found no place in what was shared.</string>
+    <string name="planner_shared_failed">The link could not be opened (%1$s). Is the phone online?</string>
+    <string name="planner_outside_title">Not downloaded</string>
+    <string name="planner_outside_dest">The destination is not in your offline maps.</string>
+    <string name="planner_outside_start">The start is not in your offline maps.</string>
+    <string name="planner_outside_both">Neither the start nor the destination is in your offline maps.</string>
+    <string name="planner_outside_via">A via point is not in your offline maps.</string>
+    <string name="planner_outside_way">The way between your points leaves your offline maps.</string>
+    <string name="planner_outside_track">The ridden line leaves your offline maps.</string>
+    <string name="planner_outside_round_trip">The start of the round trip is not in your offline maps.</string>
+    <string name="planner_outside_finding">Looking for the region to download…</string>
+    <string name="planner_outside_download">To plan and ride here offline, download:</string>
+    <string name="planner_outside_pick">To plan and ride here offline, download its region in Offline maps.</string>
+    <string name="planner_region_size">%1$s · %2$d MB</string>
+    <string name="planner_download_region">Download %1$s</string>
+    <string name="planner_download_title">Download %1$s?</string>
+    <string name="planner_download_text">%1$d MB to download. KawaNav then prepares the region on the phone, which can take a while; Offline maps shows how far it is. Best over Wi-Fi.</string>
+    <string name="planner_download_text_unknown">KawaNav downloads the region and prepares it on the phone, which can take a while; Offline maps shows how far it is. Best over Wi-Fi.</string>
+    <string name="export_save_to">Save to a folder…</string>
+    <string name="export_share">Share…</string>
+    <string name="export_saved">Saved: %1$s</string>
+    <string name="rides_filter">Show rides</string>
+    <string name="rides_by_day">By day</string>
+    <string name="rides_every_ride">Every ride on its own</string>
+    <string name="rides_today">Today</string>
+    <string name="rides_yesterday">Yesterday</string>
+    <string name="rides_view_day">View the whole day</string>
+    <string name="ride_day_name">Rides of %1$s</string>
+    <string name="ride_day_rides">Rides of this day</string>
+    <plurals name="rides_day_summary">
+        <item quantity="one">%1$d ride · %2$s · %3$s</item>
+        <item quantity="other">%1$d rides · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="ride_day_when">
+        <item quantity="one">%1$d ride · %2$s – %3$s</item>
+        <item quantity="other">%1$d rides · %2$s – %3$s</item>
+    </plurals>
+    <string name="ride_chart_range">Stretch of the ride shown on the chart</string>
+    <string name="settings_regions_map">Map</string>
+    <string name="settings_regions_map_title">Downloaded regions</string>
+    <string name="settings_regions_map_legend">Red lines: the borders of the downloaded regions. Routes can be planned inside them.</string>
 </resources>

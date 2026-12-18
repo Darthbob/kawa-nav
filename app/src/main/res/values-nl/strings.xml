@@ -4,7 +4,7 @@
 <resources>
 
     <!-- Settings: explanations -->
-    <string name="settings_cameras_info">Uit de offline kaartgegevens: de telefoon toont hem en het display van de motor krijgt de afstand. Download de regio opnieuw als die vóór deze versie is gedownload. Flitserwaarschuwingen tijdens het rijden zijn in sommige landen verboden (Duitsland, Frankrijk, Zwitserland)</string>
+    <string name="settings_cameras_info">Uit de offline kaarten. In sommige landen verboden tijdens het rijden</string>
     <string name="settings_curves_info">De hoek is de totale richtingsverandering door de hele bocht: 90° is een haakse bocht, 180° een haarspeldbocht. Een bocht moet ook krap genoeg zijn; lange, ruime snelwegbochten tellen niet.\n\nAlleen krappe: vanaf 45°, straal tot ~170 m. Alleen bochten waarvoor je echt moet remmen.\n\nNormaal: vanaf 30°, straal tot ~250 m.\n\nOok flauwe: vanaf 20°, straal tot ~350 m. Twee bochten in dezelfde richting dicht na elkaar kunnen samensmelten tot één.\n\nAlle boven 15°: vanaf 16°, straal tot ~570 m. Alles behalve de flauwste bochten; bochten dicht na elkaar blijven apart. Aanbevolen.\n\nPijl op het display van de motor:\n• Flauw: minder dan 55° en ruimer dan 60 m straal\n• Normaal: 55° of meer, of krapper dan 60 m\n• Scherp: 100° of meer, of krapper dan 30 m\n• Haarspeld (keerpijl): 150° of meer en krapper dan 35 m</string>
     <string name="settings_curve_sound_info">KawaNav zegt het soort bocht en de richting, zoals „Scherpe bocht links” of „Haarspeldbocht rechts”, zo’n 6 seconden voordat de bocht bij jouw snelheid begint: van 50 m ervoor als je langzaam rijdt tot 300 m als je snel rijdt. Elke bocht één keer, en niets onder 10 km/h. Je snelheid is die van de motor zolang die verbonden is, zonder gps-vertraging; zonder motor die van de gps.\n\nDe soorten zijn die van de pijl op het display van de motor (zie „Welke bochten tellen”):\n• Alleen haarspeldbochten\n• Scherpe en haarspeldbochten\n• Alle bochten: ook normale en flauwe\n\n„Ook als te snel” voegt de bochten toe waar je voor jouw tempo te snel op afkomt, met „rem af”; dat werkt ook als deze instelling uit staat.\n\nEen bocht die binnen 80 m na het einde van de genoemde begint, wordt er samen mee genoemd: „Haarspeldbocht links, daarna scherpe bocht rechts”. Hij wordt niet nog eens apart gezegd, tenzij je er te snel op afkomt.\n\nHet werkt met en zonder navigatie, wat het display ook toont. Tijdens navigatie wordt een bocht vlak voor de volgende manoeuvre van Maps aan de stem van Maps overgelaten. Heeft gedownloade wegen nodig, net als de bochten op het display. De stem is de spraakuitvoer van de telefoon, in de taal van KawaNav (Instellingen → Weergave → Taal).</string>
     <string name="common_off">Uit</string>
@@ -26,16 +26,20 @@
     <!-- Settings -->
     <string name="settings_title">Instellingen</string>
     <string name="settings_section_autostart">Automatisch starten</string>
-    <string name="settings_section_road">Onderweg</string>
+    <string name="settings_section_road">Routebeschrijving en bochten</string>
     <string name="settings_section_navigation">Navigatie</string>
     <string name="settings_section_dash">Displaysymbolen en klok</string>
     <string name="settings_section_recording">Ritopname</string>
     <string name="settings_section_maps">Offline kaarten</string>
     <string name="settings_section_appearance">Weergave</string>
+    <string name="settings_section_voice">Stem in de helm</string>
+    <string name="settings_section_cameras">Flitsers</string>
+    <string name="settings_section_warnings">Motorwaarschuwingen</string>
+    <string name="settings_section_units">Eenheden</string>
     <string name="settings_section_about">Over</string>
     <string name="settings_autostart_bike">Als de motor wordt aangezet</string>
     <string name="settings_autostart_helmet">Als mijn helm verbinding maakt</string>
-    <string name="settings_autostart_helmet_sub">Je intercom maakt vanzelf verbinding als je hem aanzet. Zolang hij verbonden is, toont het display van de motor het headsetsymbool</string>
+    <string name="settings_autostart_helmet_sub">Je intercom start KawaNav als hij verbinding maakt</string>
     <string name="settings_helmet_saved">Opgeslagen</string>
     <string name="settings_route_planner">Routeplanner</string>
     <string name="settings_route_planner_sub">Van A naar B of een rondrit, op de gedownloade regio’s</string>
@@ -53,7 +57,7 @@
     <string name="settings_maps">Aanwijzingen van Google Maps</string>
     <string name="settings_maps_sub">Terwijl Maps navigeert, toont het display van de motor de aanwijzingen</string>
     <string name="settings_free_mode">Komende bochten tonen</string>
-    <string name="settings_free_mode_sub">Zonder navigatie toont het display van de motor de volgende bocht van de weg waarop je rijdt</string>
+    <string name="settings_free_mode_sub">Zonder navigatie: de volgende bocht van de weg waarop je rijdt</string>
     <string name="settings_nav_curves">Bochtwaarschuwingen tijdens navigatie</string>
     <string name="settings_nav_curves_sub">Getoond tot 300 m voor een bocht, tussen de aanwijzingen van Maps</string>
     <string name="settings_nav_curves_sharp">Alleen scherpe</string>
@@ -64,11 +68,11 @@
     <string name="settings_curve_sound_sharp">Scherpe en haarspeldbochten</string>
     <string name="settings_curve_sound_all">Alle bochten</string>
     <string name="settings_pace">Ook als te snel</string>
-    <string name="settings_pace_sub">Elke bocht, met „rem af”, als je er sneller op afkomt dan je tempo hem neemt</string>
+    <string name="settings_pace_sub">Elke bocht waar je sneller dan je tempo op afkomt, met „rem af”</string>
     <string name="settings_headset_only">Alleen via een headset spreken</string>
-    <string name="settings_headset_only_sub">Stil zolang er geen bluetooth- of bedrade headset verbonden is, zodat de telefoon zelf niet spreekt</string>
+    <string name="settings_headset_only_sub">Stil zolang er geen headset verbonden is, zodat de telefoon zelf nooit spreekt</string>
     <string name="settings_beeps">Piepjes in plaats van woorden</string>
-    <string name="settings_beeps_sub">In het oor aan de kant van de bocht: één piep voor een bocht, twee voor een scherpe, drie voor een haarspeld, hoger en sneller als te snel</string>
+    <string name="settings_beeps_sub">Eén piep voor een bocht, twee voor een scherpe, drie voor een haarspeld</string>
     <string name="settings_hear_sample">Een bochtwaarschuwing beluisteren</string>
     <string name="settings_play">Afspelen</string>
     <string name="settings_curves">Welke bochten tellen</string>
@@ -85,9 +89,9 @@
     <string name="settings_left_hand">Linksrijdend verkeer</string>
     <string name="settings_left_hand_sub">VK, Ierland…: rotondes met de klok mee</string>
     <string name="settings_battery_warnings">Accuwaarschuwingen</string>
-    <string name="settings_battery_warnings_sub">Als de 12V-accu van de motor laag staat, of de motor draait en hij niet wordt geladen</string>
+    <string name="settings_battery_warnings_sub">Als de 12V-accu van de motor laag staat of niet wordt geladen</string>
     <string name="settings_clutch">Koppelingswaarschuwing</string>
-    <string name="settings_clutch_sub">Na een opgenomen rit, als de motor bij meer dan één flinke acceleratie op het achterwiel vooruitliep: de koppeling slipt misschien</string>
+    <string name="settings_clutch_sub">Na een rit, als de koppeling misschien slipt</string>
     <string name="settings_cold_rpm">Koude motor: toerental</string>
     <string name="settings_cold_rpm_sub">De waarschuwing komt boven dit toerental</string>
     <string name="settings_cold_warm">Koude motor: warm vanaf</string>
@@ -96,13 +100,13 @@
     <string name="settings_camera_warn">Waarschuwen voor een flitser</string>
     <string name="settings_camera_warn_sub">Hoe ver ervoor de waarschuwing komt</string>
     <string name="settings_camera_voice">Flitsers aankondigen</string>
-    <string name="settings_camera_voice_sub">Met flitserwaarschuwingen aan wordt elke flitser ook in de helm genoemd als zijn waarschuwing komt („Flitser verderop, limiet 50”), of met piepjes een tweetonige sirene, heel anders dan de piepjes van een bocht. Net als de bochtwaarschuwingen alleen via een headset, tenzij dat uit staat</string>
+    <string name="settings_camera_voice_sub">Ook in je helm genoemd, of een tweetonige sirene met piepjes</string>
     <string name="settings_ignore_caps">Pijlen en symbolen toch sturen</string>
-    <string name="settings_ignore_caps_sub">Het display zegt of het afslaginstructies en statussymbolen heeft, en KawaNav gelooft het, net als Rideology: wat het zegt niet te kunnen tonen, wordt niet gestuurd. Zet dit aan als pijlen of symbolen eerder werkten en zijn gestopt: sommige displays antwoorden verkeerd.</string>
+    <string name="settings_ignore_caps_sub">Alleen als pijlen of symbolen niet meer op je display verschijnen</string>
     <string name="settings_phone_battery">Telefoonaccu</string>
-    <string name="settings_phone_battery_sub">Het display van de motor toont de accu van de telefoon (4 streepjes) en of hij laadt</string>
+    <string name="settings_phone_battery_sub">Het display van de motor toont de accu van de telefoon en of hij laadt</string>
     <string name="settings_clock">Displayklok instellen vanaf de telefoon</string>
-    <string name="settings_clock_sub">Eén keer per verbinding, net als Rideology. Laat het schakellampje zoals het op de motor is ingesteld</string>
+    <string name="settings_clock_sub">Eén keer per verbinding; het schakellampje blijft zoals op de motor ingesteld</string>
     <string name="settings_dash_calls">Belsymbool op het display</string>
     <string name="settings_dash_calls_sub">Een symbool terwijl er een oproep binnenkomt; heeft toegang tot meldingen nodig. Er worden geen nummers of namen gestuurd</string>
     <string name="settings_dash_mail">Mail- en berichtsymbool op het display</string>
@@ -110,9 +114,15 @@
     <string name="settings_ride_auto">Vanzelf opnemen</string>
     <string name="settings_ride_auto_sub">Zodra de motor verbonden is en rijdt</string>
     <string name="settings_ride_end">Een rit beëindigen</string>
-    <string name="settings_ride_end_sub">Als de motor wordt uitgezet: meteen, of een paar minuten later zodat een tankstop in dezelfde rit blijft</string>
+    <string name="settings_ride_end_sub">Meteen, of later zodat een tankstop in dezelfde rit blijft</string>
+    <string name="settings_ride_battery">Eigen accugrens</string>
+    <string name="settings_ride_battery_sub">Anders stopt de opname bij %1$d%% accu van de telefoon (niet tijdens het laden)</string>
+    <string name="settings_ride_battery_min">Opnemen tot</string>
+    <string name="settings_ride_battery_min_sub">Daaronder start geen rit en eindigt een lopende rit</string>
+    <string name="settings_ride_battery_empty">Tot de accu leeg is</string>
+    <string name="unit_percent">%1$d%%</string>
     <string name="settings_ride_map">Kaart onder het spoor</string>
-    <string name="settings_ride_map_sub">De kaart van OpenStreetMap achter het spoor van een rit. De kaart wordt voor het gebied dat je bekijkt van openstreetmap.org gehaald en een tijdje op de telefoon bewaard</string>
+    <string name="settings_ride_map_sub">De kaart van OpenStreetMap achter het spoor van een rit, online geladen</string>
     <string name="settings_rides">Opgenomen ritten</string>
     <string name="settings_rides_sub">Alles wat je hebt opgenomen, met spoor en grafieken</string>
     <string name="settings_maps_intro">Bochten, de routeplanner en de navigatie werken alleen waar de wegen zijn gedownload. Download de regio’s waar je rijdt, via wifi. Regio’s tellen op: bijv. nu Beieren, later Tirol.</string>
@@ -137,9 +147,9 @@
     <string name="settings_nav_voice">Gesproken navigatie</string>
     <string name="settings_nav_voice_sub">Afslaginstructies in je helm, in de taal van KawaNav</string>
     <string name="unit_m">%1$d m</string>
-    <string name="settings_hear_sample_sub">Speelt nu de waarschuwing voor een scherpe bocht naar links („%1$s”, of de piepjes ervan), om het volume in de helm in te stellen</string>
+    <string name="settings_hear_sample_sub">Nu „%1$s”, om het volume in de helm in te stellen</string>
     <string name="settings_cold_engine">Waarschuwing koude motor</string>
-    <string name="settings_cold_engine_sub">„%1$s” in je helm als je de motor boven het hieronder ingestelde toerental jaagt voordat de koelvloeistof de hieronder ingestelde temperatuur haalt</string>
+    <string name="settings_cold_engine_sub">In je helm, als je de motor optrekt voordat hij warm is</string>
     <string name="settings_dash_no_icons">Het display van je motor zegt dat het geen statussymbolen toont</string>
     <string name="settings_dash_no_clock">Het display van je motor zegt dat de telefoon de klok niet mag instellen</string>
     <string name="main_riding_notice">KawaNav is een rijhulp, geen veiligheidssysteem. Aanwijzingen en bochten kunnen te laat komen, ontbreken of fout zijn. Rij altijd op wat je op de weg ziet en houd je ogen erop.</string>
@@ -154,7 +164,7 @@
     <string name="settings_privacy_sub">Wat KawaNav met je gegevens doet</string>
     <string name="settings_google_play">KawaNav op Google Play</string>
     <string name="settings_google_play_sub">Opent de pagina van de app in de Play Store</string>
-    <string name="settings_privacy_text">KawaNav verzamelt geen persoonsgegevens: geen account, geen reclame, geen analyse, geen eigen server. Wat de app opneemt (ritten met hun gps-spoor, gegevens van de motor, tankbeurten, onderhoud, instellingen) blijft op je telefoon.\n\nLocatie: alleen op de telefoon gebruikt, voor bochtwaarschuwingen, navigatie en ritopname, na de autostart ook op de achtergrond. Ze wordt nergens heen gestuurd.\n\nBluetooth: alleen naar het dashboard van je motor.\n\nMeldingen: KawaNav leest de aanwijzingen van Google Maps en, voor de pictogrammen op het dashboard, welk soort melding binnenkwam (oproep, bericht, e-mail). Daarvan wordt niets opgeslagen of verstuurd.\n\nGegevens verlaten de telefoon alleen als jij dat start:\n• Kaart: pas nadat je akkoord gaat, komen de kaartbeelden van openstreetmap.org, dat het getoonde gebied en je IP-adres ziet.\n• Plaatsen zoeken in de routeplanner: de zoektekst, of het punt dat je aantikt, gaat naar de locatiedienst van je telefoon (op de meeste telefoons die van Google).\n• Openen in Google Maps: Google Maps krijgt de plaats.\n• Offline kaarten worden gedownload van download.geofabrik.de; er wordt niets over jou verstuurd.\n• Exporteren en delen: bestanden gaan alleen naar waar jij ze heen stuurt.\n• De back-up van Android kan je gegevens end-to-end versleuteld in je eigen Google-account bewaren; je zet hem aan of uit in de instellingen van de telefoon.</string>
+    <string name="settings_privacy_text">KawaNav verzamelt geen persoonsgegevens: geen account, geen reclame, geen analyse, geen eigen server. Wat de app opneemt (ritten met hun gps-spoor, gegevens van de motor, tankbeurten, onderhoud, instellingen) blijft op je telefoon.\n\nLocatie: alleen op de telefoon gebruikt, voor bochtwaarschuwingen, navigatie en ritopname, na de autostart ook op de achtergrond. Ze wordt nergens heen gestuurd.\n\nBluetooth: alleen naar het dashboard van je motor.\n\nMeldingen: KawaNav leest de aanwijzingen van Google Maps en, voor de pictogrammen op het dashboard, welk soort melding binnenkwam (oproep, bericht, e-mail). Daarvan wordt niets opgeslagen of verstuurd.\n\nGegevens verlaten de telefoon alleen als jij dat start:\n• Kaart: pas nadat je akkoord gaat, komen de kaartbeelden van openstreetmap.org, dat het getoonde gebied en je IP-adres ziet.\n• Plaatsen zoeken in de routeplanner: de zoektekst, of het punt dat je aantikt, gaat naar de locatiedienst van je telefoon (op de meeste telefoons die van Google).\n• Openen in kaarten-app: de app die je kiest krijgt de plaats.\n• Gedeeld vanuit Google Maps: de korte link wordt één keer geopend bij maps.app.goo.gl om te lezen waar de plek ligt.\n• Offline kaarten worden gedownload van download.geofabrik.de; er wordt niets over jou verstuurd.\n• Exporteren en delen: bestanden gaan alleen naar waar jij ze heen stuurt.\n• De back-up van Android kan je gegevens end-to-end versleuteld in je eigen Google-account bewaren; je zet hem aan of uit in de instellingen van de telefoon.</string>
     <string name="settings_privacy_updates">De versie van GitHub vraagt bovendien hoogstens elke 6 uur aan github.com of er een nieuwe versie is.</string>
     <string name="settings_privacy_contact">Vragen over privacy: github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Versie %1$s</string>
@@ -164,7 +174,7 @@
         <item quantity="other">%1$d bestanden in Download/KawaNav</item>
     </plurals>
     <string name="settings_autostart_on_for">Aan voor %1$s</string>
-    <string name="settings_autostart_set_up_sub">Eén keer instellen naast de motor, contact aan, Rideology gesloten</string>
+    <string name="settings_autostart_set_up_sub">Eén keer instellen naast de motor, met het contact aan</string>
     <string name="settings_autostart_turn_off">Uitzetten</string>
     <string name="settings_autostart_set_up">Instellen</string>
     <string name="settings_free_mode_active">Actief</string>
@@ -184,10 +194,10 @@
     <string name="settings_mobile_data_message">Je zit niet op wifi. Het bestand voor %1$s kan honderden MB groot zijn. Toch downloaden?</string>
     <string name="settings_delete_region_title">%1$s verwijderen?</string>
     <string name="settings_language">Taal</string>
-    <string name="settings_language_sub">De teksten van de app en de stem. Systeemstandaard: de taal van de telefoon als KawaNav die heeft, anders Engels</string>
+    <string name="settings_language_sub">De teksten van de app en de stem</string>
     <string name="settings_language_system">Systeemstandaard</string>
     <string name="settings_theme">Thema</string>
-    <string name="settings_theme_sub">Wit of zwart, met limoengroen. Zoals de telefoon: volgt de donkere modus van de telefoon</string>
+    <string name="settings_theme_sub">Wit of zwart, met limoengroen</string>
 
     <!-- Settings -->
     <string name="settings_pace_looking">Je ritten worden bekeken…</string>
@@ -225,7 +235,7 @@
     <string name="main_range">Bereik</string>
     <string name="main_fuel">Brandstof</string>
     <string name="main_odometer">Kilometerstand</string>
-    <string name="main_walk">Lopend naar de motor</string>
+    <string name="main_walk">Openen in kaarten-app</string>
     <string name="main_dash_icons">Displaysymbolen</string>
     <string name="main_no_parked">Nog geen parkeerpositie: die wordt opgeslagen als de verbinding met de motor wegvalt</string>
     <string name="main_no_maps_app">Geen kaarten-app gevonden</string>
@@ -282,7 +292,7 @@
         <item quantity="one">%1$d instelling vraagt je aandacht</item>
         <item quantity="other">%1$d instellingen vragen je aandacht</item>
     </plurals>
-    <string name="main_pair_hint">Contact aan en Rideology gesloten, kies dan je motor</string>
+    <string name="main_pair_hint">Contact aan en geen andere app met de motor verbonden, kies dan je motor</string>
     <string name="main_pair">Je motor koppelen</string>
     <string name="main_pair_button">Koppelen</string>
     <string name="turn_straight">Rechtdoor</string>
@@ -432,6 +442,12 @@
     <string name="bike_parked_text">%1$s, %2$s · positie tot op ongeveer %3$.0f m</string>
     <string name="bike_last_parked">Laatst geparkeerd</string>
     <string name="bike_parked">Geparkeerd</string>
+    <string name="bike_parked_pin">Mijn motor</string>
+    <string name="bike_parked_open_with">Openen met</string>
+    <string name="maps_app_always">Altijd deze app gebruiken</string>
+    <string name="settings_maps_app">Kaarten-app</string>
+    <string name="settings_maps_app_sub">Waarin de plek van de geparkeerde motor opent</string>
+    <string name="settings_maps_app_ask">Elke keer vragen</string>
     <string name="bike_maintenance_due">Te doen: %1$s</string>
     <string name="bike_last_fill">Laatste tankbeurt %1$s</string>
     <string name="bike_vin">VIN %1$s</string>
@@ -442,7 +458,7 @@
     <string name="bike_profile_no_mode">Deze motor heeft geen %1$s: de rijmodus bleef zoals hij was</string>
     <string name="bike_profile_replace_title">Het profiel „%1$s” vervangen?</string>
     <string name="bike_profile_delete_title">Het profiel „%1$s” verwijderen?</string>
-    <string name="bike_name_note">Tot %1$d bytes, meegestuurd met de instellingen zoals Rideology de titel van een instelling stuurt, en de naam waaronder een profiel wordt opgeslagen. Of het display hem ergens toont, is nog niet bekend.</string>
+    <string name="bike_name_note">Tot %1$d bytes, meegestuurd met de instellingen als titel van een instelling, en de naam waaronder een profiel wordt opgeslagen. Of het display hem ergens toont, is nog niet bekend.</string>
     <string name="bike_send_message">Dit gaat allemaal in één schrijfactie naar de motor:\n\n%1$s\n\nDe motor moet stilstaan, in neutraal staan en het gas moet dicht zijn. KawaNav controleert dit opnieuw voor het sturen en leest de instellingen daarna terug.</string>
     <string name="bike_not_sent">Niet gestuurd: %1$s</string>
     <string name="bike_lamp_message_off">Het display laat het schakellampje oplichten bij %1$,d tpm, of helemaal niet.</string>
@@ -455,7 +471,7 @@
     <string name="bike_not_connected">De motor is niet verbonden</string>
     <string name="bike_values_note">Waarden zoals de motor ze bij de laatste verbinding gaf. Tik op het VIN om het helemaal te tonen.</string>
     <string name="bike_ride_settings">Rij-instellingen</string>
-    <string name="bike_ride_settings_note">Schrijft rijmodus, vermogen, KTRC en KQS naar de motor, net als het tuningscherm van Rideology, en een naam ervoor als je die geeft. Ze gaan altijd samen in één schrijfactie: wat je laat zoals het is, gaat zoals de motor het heeft. Sport, Road en Rain zetten vermogen en KTRC op hun eigen waarden, net als in Rideology; verander er een en de modus wordt Rider, die de jouwe houdt. Als profiel opgeslagen staan ze op de telefoon om te kiezen en opnieuw te sturen. De motor moet stilstaan, in neutraal staan en het gas moet dicht zijn.</string>
+    <string name="bike_ride_settings_note">Schrijft rijmodus, vermogen, KTRC en KQS naar de motor, en een naam ervoor als je die geeft. Ze gaan altijd samen in één schrijfactie: wat je laat zoals het is, gaat zoals de motor het heeft. Sport, Road en Rain zetten vermogen en KTRC op hun eigen waarden; verander er een en de modus wordt Rider, die de jouwe houdt. Als profiel opgeslagen staan ze op de telefoon om te kiezen en opnieuw te sturen. De motor moet stilstaan, in neutraal staan en het gas moet dicht zijn.</string>
     <string name="bike_profile">Profiel</string>
     <string name="bike_power">Vermogen</string>
     <string name="bike_not_in_mode">Geen deel van de rijmodus</string>
@@ -496,7 +512,7 @@
     <string name="bike_modes_four">Deze motor meldt 4 rijmodi, dus de lijst stopt bij Rider.</string>
     <string name="bike_no_values">Nog geen waarden</string>
     <string name="bike_no_values_sub">Start KawaNav en zet het contact aan: de motor stuurt zijn waarden zodra hij verbonden is.</string>
-    <string name="bike_modes_note">De namen komen uit Rideology; het getal dat de motor stuurde, staat tussen haakjes. Alleen getoond waar de motor zegt de instelling te hebben.</string>
+    <string name="bike_modes_note">Het getal dat de motor stuurde, staat tussen haakjes. Alleen getoond waar de motor zegt de instelling te hebben.</string>
 
     <!-- Route planner: with values -->
     <string name="planner_shape_any">Elke vorm</string>
@@ -596,10 +612,18 @@
     <string name="planner_planning">Route wordt gepland…</string>
     <string name="planner_finding_or_long_press">Je positie wordt bepaald… of druk lang op de kaart voor de start.</string>
     <string name="planner_planning_round_trip">Rondrit wordt gepland…</string>
-    <string name="planner_no_saved">Nog geen opgeslagen routes: plan er een en tik op de ster om hem te bewaren.</string>
+    <string name="planner_no_saved">Nog geen opgeslagen routes: plan er een en tik op de ster om hem te bewaren, of importeer een GPX-bestand.</string>
     <string name="common_ok">OK</string>
-    <string name="planner_saved_routes_edit">Opgeslagen routes (lang drukken om te bewerken)</string>
-    <string name="planner_saving_failed">Opslaan mislukt</string>
+    <string name="planner_saved_routes_edit">Opgeslagen routes (lang drukken om te hernoemen, exporteren of verwijderen)</string>
+    <string name="planner_import">GPX importeren</string>
+    <string name="planner_export">Exporteren als GPX</string>
+    <string name="planner_importing">Bestand wordt gelezen…</string>
+    <string name="planner_imported">„%1$s” geïmporteerd</string>
+    <string name="planner_imported_name">Geïmporteerde route</string>
+    <string name="planner_import_none">Geen route in dit bestand. KawaNav leest GPX-bestanden met een route, een spoor of waypoints.</string>
+    <string name="planner_following">Volgt een spoor</string>
+    <string name="planner_saved_track">spoor</string>
+    <string name="planner_follow_stop">Opnieuw plannen tussen start en bestemming</string>
 
     <!-- Ride: with values -->
     <string name="ride_distance_caption">Afstand · %1$s</string>
@@ -609,7 +633,7 @@
     <string name="ride_colours_none">Deze rit heeft geen %1$s waar hij een positie heeft: het spoor is grijs.</string>
     <string name="ride_track_note">De groene stip is het begin; inzoomen op de grafiek vervaagt de rest van de rit. Knijp of tik twee keer op de kaart om te zoomen, sleep om te verschuiven.</string>
     <string name="ride_chart_missing">deze rit heeft geen %1$s</string>
-    <string name="ride_chart_hint">Raak de lijn aan om de seconde te zien, knijp of tik twee keer om in te zoomen</string>
+    <string name="ride_chart_hint">Raak de lijn aan om de seconde te zien; sleep de uiteinden van de balk eronder om in te zoomen, het midden om te verschuiven</string>
     <string name="ride_chart_marks">markeringen onder: tractiecontrole (oranje), ABS (rood)</string>
     <string name="ride_bends_none">geen</string>
     <plurals name="ride_bends">
@@ -625,8 +649,6 @@
     <string name="ride_bend_snap">gas ineens open</string>
     <string name="ride_bend_shifted">teruggeschakeld</string>
     <string name="ride_grip_note">Elke stip is een seconde rijden: zijwaarts uit de helling, voor- en achterwaarts uit de snelheidsverandering. Hardst remmen %1$.2f g, hardst optrekken %2$.2f g, meest zijwaarts %3$.2f g.</string>
-    <string name="ride_economy">%1$.1f L/100 km over %2$,.1f km</string>
-    <string name="ride_economy_estimated">geschat uit het momentane verbruik: deze motor stuurt geen brandstofteller</string>
     <string name="ride_legend">Laagste, gemiddelde en hoogste van de seconden waarin de motor dit stuurde.</string>
     <string name="ride_legend_extremes">Laagste, gemiddelde en hoogste van de seconden waarin de motor dit stuurde; waar een gemiddelde niets zegt (draaisnelheden, slip), van het laagste tot het hoogste.</string>
     <string name="ride_legend_economy">Het gemiddelde verbruik is de afstand gedeeld door de verbrande liters.</string>
@@ -690,11 +712,18 @@
     <string name="ride_export_gpx">GPX exporteren</string>
     <string name="ride_export_full">CSV (alle waarden)</string>
     <string name="ride_export_raw">Ruw bestand</string>
-    <string name="ride_export_note">CSV heeft de kolommen van Rideology, zodat de bestaande tools de rit kunnen lezen. „CSV (alle waarden)” heeft elke waarde die KawaNav opneemt, elk in een kolom — dezelfde tabel die de app bijhoudt, en die „Ruw bestand” ook geeft, in het eigen formaat van de app. GPX is een spoor voor kaartprogramma’s. Ze komen allemaal in Download/KawaNav.</string>
+    <string name="ride_export_note">CSV heeft de gebruikelijke kolommen van een rittenlog, zodat andere tools de rit kunnen lezen. „CSV (alle waarden)” heeft elke waarde die KawaNav opneemt, elk in een kolom — dezelfde tabel die de app bijhoudt, en die „Ruw bestand” ook geeft, in het eigen formaat van de app. GPX is een spoor voor kaartprogramma’s. Je kiest zelf waar elk heen gaat: een map naar keuze of een andere app. Op de eerste na kunnen ze allemaal weer in het rittenboek worden geïmporteerd.</string>
+    <string name="ride_save_route">Opslaan als route</string>
+    <string name="ride_route_saved_title">Opgeslagen als route</string>
+    <string name="ride_route_saved">„%1$s” staat bij de opgeslagen routes van de routeplanner. De navigatie volgt de wegen van deze rit.</string>
+    <string name="ride_open_planner">Openen in de planner</string>
     <string name="ride_recording_title">Deze rit wordt nog opgenomen</string>
     <string name="ride_recording_message">Stop eerst de rit (met de opnameknop op Start) en verwijder hem dan.</string>
     <string name="ride_delete_title">Deze rit verwijderen?</string>
     <string name="ride_delete_message">De opgenomen rit en het spoor ervan worden van de telefoon verwijderd.</string>
+    <string name="ride_delete_day">Dag verwijderen</string>
+    <string name="ride_delete_day_title">De hele dag verwijderen?</string>
+    <string name="ride_delete_day_message">Alle ritten van deze dag en hun sporen worden van de telefoon verwijderd.</string>
     <string name="ride_export_failed">Exporteren mislukt</string>
 
     <!-- Ride: names -->
@@ -774,6 +803,7 @@
         <item quantity="other">%1$d: %2$,.0f km · %3$d ritten</item>
     </plurals>
     <string name="rides_recording_now">wordt nu opgenomen</string>
+    <string name="rides_paused_now">gepauzeerd</string>
     <string name="rides_recovered">hersteld na een herstart</string>
     <string name="rides_track_lost">spoor kwijt</string>
     <string name="rides_max_speed">max. %1$.0f km/h</string>
@@ -782,6 +812,12 @@
     <!-- Rides -->
     <string name="rides_title">Rittenboek</string>
     <string name="rides_note">Ritten worden alleen op de telefoon bewaard. Er wordt nergens iets geüpload.</string>
+    <string name="rides_import">Rit importeren</string>
+    <string name="rides_imported">„%1$s” staat nu in het rittenboek.</string>
+    <string name="rides_import_twice">Deze rit staat al in het rittenboek.</string>
+    <string name="rides_import_none">Geen rit in dit bestand. KawaNav leest zijn eigen ritbestanden (CSV met alle waarden, ruw bestand) en GPX-sporen met tijden.</string>
+    <string name="rides_import_no_times">Dit spoor heeft geen tijden, dus het is een route en geen rit. Importeer het in plaats daarvan in de routeplanner.</string>
+    <string name="common_file_unreadable">Het bestand kon niet worden gelezen: %1$s</string>
     <string name="rides_this_week">Deze week</string>
     <string name="rides_this_month">Deze maand</string>
     <string name="rides_this_year">Dit jaar</string>
@@ -958,7 +994,6 @@
     <string name="main_ride_recording_plain">Rit wordt opgenomen</string>
     <string name="record_starting">KawaNav start en neemt de rit op</string>
     <string name="record_paused_title">Rit gepauzeerd</string>
-    <string name="common_what_options">Wat betekenen de opties?</string>
     <string name="bg_location_title">Locatie: „Altijd toestaan”</string>
     <string name="bg_location_message">KawaNav verzamelt je locatie om bochtwaarschuwingen op het display van de motor te tonen en je rit op te nemen, ook als de app gesloten is of niet wordt gebruikt: het automatisch starten start KawaNav terwijl je telefoon vergrendeld in je zak zit. Je locatie wordt alleen op je telefoon verwerkt en niet gedeeld.\n\nKies op het volgende scherm „Altijd toestaan”.\n\nZonder dat werken de pijlen van Google Maps toch, maar de bochtwaarschuwingen beginnen pas nadat je KawaNav opent.</string>
 
@@ -1001,7 +1036,7 @@
     <string name="bridge_bluetooth_not_allowed">Bluetooth niet toegestaan</string>
     <string name="bridge_pair_hint">Koppel de motor één keer: „Je motor koppelen” in de oranje balk (contact aan).</string>
     <string name="bridge_several">Er zijn meerdere Kawasaki’s aan deze telefoon gekoppeld. Stel „Automatisch starten” in met de jouwe, ernaast met het contact aan, zodat KawaNav weet welke; of verwijder de andere in de bluetooth-instellingen.</string>
-    <string name="bridge_ignition">Zet het contact aan. Rideology moet gesloten zijn: de motor praat met één app tegelijk.</string>
+    <string name="bridge_ignition">Zet het contact aan. Er mag geen andere app met de motor verbonden zijn: de motor praat met één app tegelijk.</string>
     <string name="bridge_no_turn_by_turn">Het display van deze motor meldt geen afslaginstructies, dus pijlen en bochten worden niet gestuurd. Als ze eerder werkten, zet dan „Pijlen en symbolen toch sturen” aan in Instellingen.</string>
     <string name="bridge_no_status_icons">Het display van deze motor meldt geen statussymbolen, dus de symbolen voor oproepen, mail en de telefoon worden niet gestuurd. „Pijlen en symbolen toch sturen” in Instellingen gaat daaroverheen.</string>
     <string name="bridge_reconnecting">Verbinding verloren, opnieuw verbinden…</string>
@@ -1034,11 +1069,11 @@
     <string name="curves_gps_off">Gps staat uit</string>
 
     <!-- Pairing -->
-    <string name="pair_looking">Motor wordt gezocht: contact aan, Rideology gesloten…</string>
-    <string name="pair_failed">Koppelen mislukt: contact aan, Rideology gesloten, probeer het dan opnieuw</string>
+    <string name="pair_looking">Motor wordt gezocht: contact aan, geen andere app ermee verbonden…</string>
+    <string name="pair_failed">Koppelen mislukt: contact aan, geen andere app met de motor verbonden, probeer het dan opnieuw</string>
     <string name="pair_pairing">Koppelen… bevestig op de telefoon (en het display) als daarom wordt gevraagd</string>
     <string name="pair_could_not_start">Koppelen kon niet starten: contact aan, probeer het dan opnieuw</string>
-    <string name="pair_no_bike">Geen motor gekozen: contact aan, Rideology gesloten, probeer het dan opnieuw</string>
+    <string name="pair_no_bike">Geen motor gekozen: contact aan, geen andere app met de motor verbonden, probeer het dan opnieuw</string>
 
     <!-- Offline maps: with values -->
     <string name="offline_failed">Mislukt: %1$s</string>
@@ -1186,4 +1221,67 @@
         <item quantity="one">%1$s, %2$d meetpunt</item>
         <item quantity="other">%1$s, %2$d meetpunten</item>
     </plurals>
+    <!-- Settings: the help sheet of a row's "?" (HelpSheet) -->
+    <string name="help_explain">Uitleg: %1$s</string>
+    <string name="help_autostart_bike">Stel het één keer in, naast de motor met het contact aan en geen andere app ermee verbonden (de motor praat met één app tegelijk): dan kent Android je motor. Vanaf dan start KawaNav vanzelf als je de motor aanzet, ook met de telefoon vergrendeld in je zak, en maakt het verbinding met het display.\n\nNa een start vanzelf stopt het ook vanzelf, zodra de motor 5 minuten weg is. Stop je KawaNav met de hand, dan wacht het tot de motor is uitgezet, of hooguit een uur, voordat het weer vanzelf start.</string>
+    <string name="help_autostart_helmet">Je intercom maakt vanzelf verbinding met de telefoon als je hem aanzet. Is hij hier gekozen, dan start dat ook KawaNav, ook met de telefoon vergrendeld: een tweede manier om te starten voor het geval de autostart via de motor mislukt.\n\nZolang de intercom verbonden is, toont het display van de motor zijn headsetsymbool. Met „Uit” blijft het symbool uit.</string>
+    <string name="help_maps">Navigeer zoals altijd met Google Maps: KawaNav leest de aanwijzingen van Maps en stuurt elke afslag met de afstand ernaartoe naar het display van de motor, zodat de telefoon in je zak kan blijven. Het heeft toegang tot meldingen nodig.\n\nUitgezet negeert KawaNav Maps helemaal, en „Komende bochten tonen” blijft tijdens de navigatie werken.</string>
+    <string name="help_free_mode">Zonder navigatie volgt KawaNav de weg waarop je rijdt, zoals een rijder zonder kaart, en het display toont wat er komt: de volgende bocht met de afstand tot waar hij begint, een rotonde met de afslag waarmee je weg verdergaat, of op een recht stuk de rechtdoor-pijl met de afstand tot de volgende bocht.\n\nOp een kruising blijft het op de weg met dezelfde naam of hetzelfde nummer. Het heeft de wegen van de omgeving gedownload nodig (Offline kaarten).</string>
+    <string name="help_nav_curves">Terwijl Google Maps navigeert, kan een bocht op weg naar de volgende afslag het display even overnemen: vanaf 300 m ervoor, daarna komt de pijl van Maps terug. Een bocht vlak bij de volgende afslag van Maps wordt aan Maps overgelaten.\n\nAlleen scherpe: scherpe bochten en haarspeldbochten. Alle: elke bocht die telt onder „Welke bochten tellen”. Heeft gedownloade wegen nodig.</string>
+    <string name="help_beeps">In plaats van woorden piept een bocht in het oor aan zijn kant; het andere oor hoort het zacht mee, zodat ook een mono-intercom het afspeelt. Eén piep voor een flauwe of normale bocht, twee voor een scherpe, drie voor een haarspeldbocht, hoger en sneller als je er te snel voor bent.\n\nEen flitser klinkt in plaats daarvan als een sirene, en de waarschuwing koude motor als twee lange, lage tonen.</string>
+    <string name="help_lookahead">Hoe ver vooruit een bocht of rotonde een eigen pijl op het display krijgt. Verder weg toont het display de rechtdoor-pijl met de afstand ernaartoe.\n\nEen langere vooruitblik toont bochten eerder; een kortere houdt de rechtdoor-pijl langer op wegen met weinig bochten. 1000 m is ongeveer 36 seconden bij 100 km/h.</string>
+    <string name="help_left_hand">Voor landen waar links wordt gereden. Het telt alleen als KawaNav een aanwijzing van Google Maps uit de tekst moet lezen in plaats van uit de pijl, wat zelden gebeurt: een rotonde wordt dan met de klok mee getoond, en een afslag zonder nummer wordt van de andere kant geteld.\n\nZonder navigatie leest KawaNav de richting van een rotonde uit de weg zelf.</string>
+    <string name="help_battery_warnings">KawaNav waarschuwt als de 12V-accu van de motor laag staat terwijl het blok uit is, of niet wordt geladen terwijl het blok draait.\n\nBeide metingen van de motor moeten dat zeggen, en 20 seconden later nog eens, zodat de dip bij het starten geen waarschuwing geeft.</string>
+    <string name="help_clutch">Zolang de koppeling pakt, draait het blok in elke versnelling een vast aantal keer per meter van het achterwiel. Na elke opgenomen rit vergelijkt KawaNav de flinke acceleraties met dezelfde versnelling bij weinig gas: een slippende koppeling laat het blok hoger toeren.\n\nGebeurde dat bij twee flinke acceleraties of meer, dan zegt een melding het en opent die de rit. Uitgezet toont de rit de controle toch.</string>
+    <string name="help_cold_engine">„%1$s” in je helm als het blok boven het hieronder ingestelde toerental komt terwijl de koelvloeistof nog kouder is dan de hieronder ingestelde temperatuur; met piepjes twee lange, lage tonen. Hooguit één keer per minuut.\n\nIs het blok eenmaal warm geweest, dan blijft het stil tot de motor 10 minuten of langer weg is geweest, zodat een lange afdaling die het blok afkoelt geen waarschuwing geeft.</string>
+    <string name="help_cameras">Op basis van de flitsers in de gedownloade kaartgegevens: zolang een flitser binnen de ingestelde afstand is, toont de telefoon een kaart en een melding, en toont het display van de motor zijn finishvlag met de meters tot de flitser (een flitsersymbool heeft het niet). Een flitser naast of achter je wordt niet nog eens gemeld.\n\nDe flitsergegevens in OpenStreetMap zijn onvolledig, dus vertrouw er niet op: de snelheidslimieten gelden altijd. Zoek de regels op waar je rijdt.</string>
+    <string name="help_camera_voice">Elke flitser wordt ook in je helm gezegd als de waarschuwing komt, met de snelheidslimiet als de kaartgegevens die hebben.\n\nMet „Piepjes in plaats van woorden” is het een tweetonige sirene, hoog-laag in beide oren, zodat je hem niet kunt verwarren met de piepjes van een bocht. Hij wacht tot een bocht die net wordt gezegd klaar is.</string>
+    <string name="help_ignore_caps">Bij het verbinden vertelt het display de telefoon wat het kan tonen: afslagpijlen, statussymbolen. KawaNav gelooft het en stuurt niet wat het display zegt niet te kunnen tonen.\n\nSommige displays antwoorden verkeerd. Als pijlen of symbolen eerder werkten en daarna zijn gestopt, zet dit dan aan: KawaNav stuurt ze dan toch.</string>
+    <string name="help_ride_end">Wordt de motor uitgezet, dan eindigt de rit zodra hij 20 seconden weg is. Met 5 of 15 minuten gaat een motor die daarvoor weer wordt aangezet verder met dezelfde rit, zodat een tankstop hem niet in tweeën deelt.\n\nEen verbinding die onder het rijden wegvalt, telt als onderbreking, niet als contact uit: KawaNav wacht dan minstens 5 minuten, wat hier ook is ingesteld.</string>
+    <string name="help_ride_map">De kaart van OpenStreetMap achter het spoor van een rit, in de routeplanner en waar de motor geparkeerd staat. De afbeeldingen worden voor het gebied dat je bekijkt opgehaald van openstreetmap.org, dat dat gebied en je IP-adres ziet, en een tijdje op de telefoon bewaard.\n\nUitgezet wordt het spoor op een effen achtergrond getekend en verlaat niets de telefoon.</string>
+    <string name="help_offline_maps">Bochten, flitsers, de routeplanner en de navigatie werken alleen waar de wegen zijn gedownload; tijdens het rijden wordt niets opgehaald.\n\nZoek een regio waar je rijdt en download die, het liefst via wifi: de telefoon zet hem om in veel kleinere wegtegels. Regio’s tellen op, en „Bijwerken” verschijnt als er nieuwere gegevens zijn.</string>
+    <string name="help_roads">Het soort route waarmee de routeplanner begint; in de planner kun je het per route wijzigen.\n\nSnelste neemt de snelste wegen. Bochtig levert wat tijd in voor kronkelige wegen. Extra bochtig maakt er lange omwegen voor.</string>
+    <string name="planner_shared_finding">Gedeelde plek zoeken…</string>
+    <string name="planner_shared_title">Gedeelde plek</string>
+    <string name="planner_shared_none">KawaNav vond geen plek in wat er gedeeld is.</string>
+    <string name="planner_shared_failed">De link kon niet worden geopend (%1$s). Is de telefoon online?</string>
+    <string name="planner_outside_title">Niet gedownload</string>
+    <string name="planner_outside_dest">De bestemming staat niet in je offline kaarten.</string>
+    <string name="planner_outside_start">De start staat niet in je offline kaarten.</string>
+    <string name="planner_outside_both">Start en bestemming staan geen van beide in je offline kaarten.</string>
+    <string name="planner_outside_via">Een tussenpunt staat niet in je offline kaarten.</string>
+    <string name="planner_outside_way">De weg tussen je punten gaat buiten je offline kaarten.</string>
+    <string name="planner_outside_track">De gereden lijn gaat buiten je offline kaarten.</string>
+    <string name="planner_outside_round_trip">De start van de rondrit staat niet in je offline kaarten.</string>
+    <string name="planner_outside_finding">Regio zoeken om te downloaden…</string>
+    <string name="planner_outside_download">Om hier offline te plannen en te rijden, download:</string>
+    <string name="planner_outside_pick">Om hier offline te plannen en te rijden, download de regio in Offline kaarten.</string>
+    <string name="planner_region_size">%1$s · %2$d MB</string>
+    <string name="planner_download_region">%1$s downloaden</string>
+    <string name="planner_download_title">%1$s downloaden?</string>
+    <string name="planner_download_text">%1$d MB downloaden. Daarna bereidt KawaNav de regio voor op de telefoon, wat even kan duren; Offline kaarten laat zien hoe ver het is. Liefst via wifi.</string>
+    <string name="planner_download_text_unknown">KawaNav downloadt de regio en bereidt hem voor op de telefoon, wat even kan duren; Offline kaarten laat zien hoe ver het is. Liefst via wifi.</string>
+    <string name="export_save_to">Opslaan in een map…</string>
+    <string name="export_share">Delen…</string>
+    <string name="export_saved">Opgeslagen: %1$s</string>
+    <string name="rides_filter">Ritten tonen</string>
+    <string name="rides_by_day">Per dag</string>
+    <string name="rides_every_ride">Elke rit apart</string>
+    <string name="rides_today">Vandaag</string>
+    <string name="rides_yesterday">Gisteren</string>
+    <string name="rides_view_day">De hele dag bekijken</string>
+    <string name="ride_day_name">Ritten van %1$s</string>
+    <string name="ride_day_rides">Ritten van deze dag</string>
+    <plurals name="rides_day_summary">
+        <item quantity="one">%1$d rit · %2$s · %3$s</item>
+        <item quantity="other">%1$d ritten · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="ride_day_when">
+        <item quantity="one">%1$d rit · %2$s – %3$s</item>
+        <item quantity="other">%1$d ritten · %2$s – %3$s</item>
+    </plurals>
+    <string name="ride_chart_range">Deel van de rit dat de grafiek toont</string>
+    <string name="settings_regions_map">Kaart</string>
+    <string name="settings_regions_map_title">Gedownloade gebieden</string>
+    <string name="settings_regions_map_legend">Rode lijnen: de grenzen van de gedownloade gebieden. Daarbinnen kun je routes plannen.</string>
 </resources>

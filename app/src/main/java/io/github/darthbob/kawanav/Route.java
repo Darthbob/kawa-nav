@@ -28,6 +28,13 @@ public final class Route {
     public final List<double[]> asked;
     /** A generated round trip: its via points are the planner's, not the rider's (they are not announced). */
     public boolean roundTrip;
+    /** A route along a ridden line ({@link TrackRoute}): its via points are guide points, not the rider's. */
+    public boolean followsTrack;
+
+    /** The via points are the planner's, not the rider's: they are not announced, shown or skipped. */
+    public boolean hidesVias() {
+        return roundTrip || followsTrack;
+    }
 
     Route(double[] lat, double[] lon, double[] dist, int[] states, double[] stateFrom, double[] stateTo,
           double[] vias, double time, double[] kmByLevel, RouteProfile profile, List<double[]> asked) {

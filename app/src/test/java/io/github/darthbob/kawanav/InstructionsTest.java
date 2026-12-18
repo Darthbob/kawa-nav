@@ -131,4 +131,12 @@ public class InstructionsTest {
         assertEquals(7, m.get(1).turn);
         assertTrue(Instructions.next(route(crossing(), 100, 0, 1000, 900), 0).kind == Instructions.Kind.TURN);
     }
+
+    @Test
+    public void viaPointOnTheWayIsNoUTurn() throws Exception {
+        // the via point lies on the road ridden on: the route goes through it, nothing to turn
+        List<Instructions.Maneuver> m = inner(route(crossing(), 100, 0, 500, 0, 1800, 0));
+        assertEquals(1, m.size());
+        assertEquals(Instructions.Kind.VIA, m.get(0).kind);
+    }
 }

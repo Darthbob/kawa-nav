@@ -4,7 +4,7 @@
 <resources>
 
     <!-- Settings: explanations -->
-    <string name="settings_cameras_info">Dai dati delle mappe offline: il telefono lo mostra e il display della moto riceve la distanza. Scarica di nuovo la regione se è stata scaricata prima di questa versione. Gli avvisi degli autovelox durante la guida sono vietati in alcuni paesi (Germania, Francia, Svizzera)</string>
+    <string name="settings_cameras_info">Dalle mappe offline. Vietato durante la guida in alcuni paesi</string>
     <string name="settings_curves_info">L’angolo è il cambio di direzione totale lungo tutta la curva: 90° è una curva ad angolo retto, 180° un tornante. Una curva deve anche essere abbastanza stretta; i lunghi curvoni autostradali non contano.\n\nSolo strette: da 45°, raggio fino a ~170 m. Solo le curve per cui devi davvero frenare.\n\nNormale: da 30°, raggio fino a ~250 m.\n\nAnche dolci: da 20°, raggio fino a ~350 m. Due curve nella stessa direzione ravvicinate possono fondersi in una.\n\nTutte oltre 15°: da 16°, raggio fino a ~570 m. Tutto tranne le curve più leggere; le curve ravvicinate restano separate. Consigliato.\n\nFreccia sul display della moto:\n• Leggera: sotto 55° e raggio oltre 60 m\n• Normale: 55° o più, o più stretta di 60 m\n• Stretta: 100° o più, o più stretta di 30 m\n• Tornante (freccia di inversione): 150° o più e più stretta di 35 m</string>
     <string name="settings_curve_sound_info">KawaNav dice il tipo di curva e la sua direzione, come «Curva stretta a sinistra» o «Tornante a destra», circa 6 secondi prima che la curva inizi alla tua velocità: da 50 m prima se vai piano fino a 300 m se vai veloce. Ogni curva una volta, e niente sotto i 10 km/h. La velocità è quella della moto finché è collegata, senza il ritardo del GPS; senza moto, quella del GPS.\n\nI tipi sono quelli della freccia sul display della moto (vedi «Quali curve contano»):\n• Solo tornanti\n• Strette e tornanti\n• Tutte le curve: anche normali e leggere\n\n«Anche se troppo veloce» aggiunge le curve a cui arrivi troppo veloce per il tuo ritmo, con «rallenta»; funziona anche con questa opzione spenta.\n\nUna curva che inizia entro 80 m dalla fine di quella detta viene nominata insieme: «Tornante a sinistra, poi curva stretta a destra». Non viene ripetuta da sola, a meno che non ci arrivi troppo veloce.\n\nFunziona con o senza navigazione, qualunque cosa mostri il display. Durante la navigazione, una curva subito prima della prossima manovra di Maps è lasciata alla voce di Maps. Servono strade scaricate, come per le curve sul display. La voce è la sintesi vocale del telefono, nella lingua di KawaNav (Impostazioni → Aspetto → Lingua).</string>
     <string name="common_off">Spento</string>
@@ -27,16 +27,20 @@
     <!-- Settings -->
     <string name="settings_title">Impostazioni</string>
     <string name="settings_section_autostart">Avvio automatico</string>
-    <string name="settings_section_road">In strada</string>
+    <string name="settings_section_road">Indicazioni e curve</string>
     <string name="settings_section_navigation">Navigazione</string>
     <string name="settings_section_dash">Icone e orologio del display</string>
     <string name="settings_section_recording">Registrazione dei giri</string>
     <string name="settings_section_maps">Mappe offline</string>
     <string name="settings_section_appearance">Aspetto</string>
+    <string name="settings_section_voice">Voce nel casco</string>
+    <string name="settings_section_cameras">Autovelox</string>
+    <string name="settings_section_warnings">Avvisi della moto</string>
+    <string name="settings_section_units">Unità</string>
     <string name="settings_section_about">Informazioni</string>
     <string name="settings_autostart_bike">Quando la moto si accende</string>
     <string name="settings_autostart_helmet">Quando si collega il mio casco</string>
-    <string name="settings_autostart_helmet_sub">L’interfono si collega da solo quando lo accendi. Finché è collegato, il display della moto mostra l’icona delle cuffie</string>
+    <string name="settings_autostart_helmet_sub">L’interfono avvia KawaNav quando si collega</string>
     <string name="settings_helmet_saved">Salvato</string>
     <string name="settings_route_planner">Pianificatore di percorsi</string>
     <string name="settings_route_planner_sub">Da A a B o un giro ad anello, sulle regioni scaricate</string>
@@ -54,7 +58,7 @@
     <string name="settings_maps">Indicazioni di Google Maps</string>
     <string name="settings_maps_sub">Mentre Maps naviga, il display della moto mostra le sue indicazioni</string>
     <string name="settings_free_mode">Mostra le curve in arrivo</string>
-    <string name="settings_free_mode_sub">Senza navigazione, il display della moto mostra la prossima curva della strada che percorri</string>
+    <string name="settings_free_mode_sub">Senza navigazione: la prossima curva della strada che percorri</string>
     <string name="settings_nav_curves">Avvisi delle curve durante la navigazione</string>
     <string name="settings_nav_curves_sub">Mostrati fino a 300 m prima di una curva, tra le indicazioni di Maps</string>
     <string name="settings_nav_curves_sharp">Solo strette</string>
@@ -65,11 +69,11 @@
     <string name="settings_curve_sound_sharp">Strette e tornanti</string>
     <string name="settings_curve_sound_all">Tutte le curve</string>
     <string name="settings_pace">Anche se troppo veloce</string>
-    <string name="settings_pace_sub">Qualsiasi curva, con «rallenta», quando ci arrivi più veloce di quanto il tuo ritmo la affronti</string>
+    <string name="settings_pace_sub">Ogni curva in cui arrivi più veloce del tuo ritmo, con «rallenta»</string>
     <string name="settings_headset_only">Parla solo tramite cuffie</string>
-    <string name="settings_headset_only_sub">Silenzioso finché non sono collegate cuffie Bluetooth o con filo, così il telefono non parla da solo</string>
+    <string name="settings_headset_only_sub">Silenzioso senza cuffie collegate, così il telefono non parla mai da solo</string>
     <string name="settings_beeps">Bip invece delle parole</string>
-    <string name="settings_beeps_sub">Nell’orecchio dal lato della curva: un bip per una curva, due per una stretta, tre per un tornante, più acuti e rapidi se troppo veloce</string>
+    <string name="settings_beeps_sub">Un bip per una curva, due per una stretta, tre per un tornante</string>
     <string name="settings_hear_sample">Ascolta un avviso di curva</string>
     <string name="settings_play">Riproduci</string>
     <string name="settings_curves">Quali curve contano</string>
@@ -86,9 +90,9 @@
     <string name="settings_left_hand">Guida a sinistra</string>
     <string name="settings_left_hand_sub">Regno Unito, Irlanda…: le rotonde girano in senso orario</string>
     <string name="settings_battery_warnings">Avvisi della batteria</string>
-    <string name="settings_battery_warnings_sub">Quando la batteria da 12 V della moto è bassa, o il motore gira e non viene ricaricata</string>
+    <string name="settings_battery_warnings_sub">Quando la batteria da 12 V della moto è bassa o non si ricarica</string>
     <string name="settings_clutch">Avviso frizione</string>
-    <string name="settings_clutch_sub">Dopo un giro registrato, quando il motore è andato più su della ruota posteriore in più di un’accelerazione forte: la frizione forse slitta</string>
+    <string name="settings_clutch_sub">Dopo un giro, quando la frizione forse slitta</string>
     <string name="settings_cold_rpm">Motore freddo: giri</string>
     <string name="settings_cold_rpm_sub">L’avviso arriva sopra questo regime</string>
     <string name="settings_cold_warm">Motore freddo: caldo da</string>
@@ -97,13 +101,13 @@
     <string name="settings_camera_warn">Avvisa di un autovelox</string>
     <string name="settings_camera_warn_sub">Quanto prima arriva l’avviso</string>
     <string name="settings_camera_voice">Annuncia gli autovelox</string>
-    <string name="settings_camera_voice_sub">Con gli avvisi autovelox attivi, ogni autovelox viene anche detto nel casco quando arriva il suo avviso («Autovelox più avanti, limite 50»), o con i bip una sirena bitonale, ben diversa dai bip di una curva. Come gli avvisi delle curve, solo tramite cuffie, a meno che non sia disattivato</string>
+    <string name="settings_camera_voice_sub">Detto anche nel casco, o una sirena bitonale con i bip</string>
     <string name="settings_ignore_caps">Invia comunque frecce e icone</string>
-    <string name="settings_ignore_caps_sub">Il display dice se ha le indicazioni di svolta e le icone di stato, e KawaNav gli crede, come Rideology: ciò che dice di non poter mostrare non viene inviato. Attivalo se frecce o icone funzionavano e hanno smesso: alcuni display rispondono in modo errato.</string>
+    <string name="settings_ignore_caps_sub">Solo se frecce o icone non appaiono più sul display</string>
     <string name="settings_phone_battery">Batteria del telefono</string>
-    <string name="settings_phone_battery_sub">Il display della moto mostra la batteria del telefono (4 tacche) e quando è in carica</string>
+    <string name="settings_phone_battery_sub">Il display della moto mostra la batteria del telefono e quando è in carica</string>
     <string name="settings_clock">Regola l’orologio del display dal telefono</string>
-    <string name="settings_clock_sub">Una volta per collegamento, come Rideology. Lascia la spia di cambiata come è impostata sulla moto</string>
+    <string name="settings_clock_sub">Una volta per collegamento; la spia di cambiata resta come sulla moto</string>
     <string name="settings_dash_calls">Icona chiamata sul display</string>
     <string name="settings_dash_calls_sub">Un’icona mentre arriva una chiamata; serve l’accesso alle notifiche. Non vengono inviati numeri né nomi</string>
     <string name="settings_dash_mail">Icona mail e messaggi sul display</string>
@@ -111,9 +115,15 @@
     <string name="settings_ride_auto">Registra da solo</string>
     <string name="settings_ride_auto_sub">Appena la moto è collegata e in movimento</string>
     <string name="settings_ride_end">Termina un giro</string>
-    <string name="settings_ride_end_sub">Quando la moto si spegne: subito, o qualche minuto dopo così che un rifornimento resti nello stesso giro</string>
+    <string name="settings_ride_end_sub">Subito, o più tardi così che un rifornimento resti nello stesso giro</string>
+    <string name="settings_ride_battery">Limite batteria personale</string>
+    <string name="settings_ride_battery_sub">Altrimenti la registrazione si ferma al %1$d%% di batteria del telefono (non in carica)</string>
+    <string name="settings_ride_battery_min">Registra fino a</string>
+    <string name="settings_ride_battery_min_sub">Sotto non parte nessun giro e quello in corso termina</string>
+    <string name="settings_ride_battery_empty">Fino a batteria scarica</string>
+    <string name="unit_percent">%1$d%%</string>
     <string name="settings_ride_map">Mappa sotto la traccia</string>
-    <string name="settings_ride_map_sub">La mappa di OpenStreetMap dietro la traccia di un giro. La mappa viene presa da openstreetmap.org per la zona che guardi e tenuta sul telefono per un po’</string>
+    <string name="settings_ride_map_sub">La mappa di OpenStreetMap dietro la traccia di un giro, caricata online</string>
     <string name="settings_rides">Giri registrati</string>
     <string name="settings_rides_sub">Tutto quello che hai registrato, con traccia e grafici</string>
     <string name="settings_maps_intro">Le curve, il pianificatore e la navigazione funzionano solo dove le strade sono scaricate. Scarica le regioni in cui guidi, tramite Wi-Fi. Le regioni si sommano: ad es. ora Baviera, poi Tirolo.</string>
@@ -138,9 +148,9 @@
     <string name="settings_nav_voice">Navigazione vocale</string>
     <string name="settings_nav_voice_sub">Indicazioni di svolta nel casco, nella lingua di KawaNav</string>
     <string name="unit_m">%1$d m</string>
-    <string name="settings_hear_sample_sub">Riproduce ora l’avviso di una curva stretta a sinistra («%1$s», o i suoi bip), per regolare il volume nel casco</string>
+    <string name="settings_hear_sample_sub">«%1$s» ora, per regolare il volume nel casco</string>
     <string name="settings_cold_engine">Avviso motore freddo</string>
-    <string name="settings_cold_engine_sub">«%1$s» nel casco quando porti il motore sopra il regime impostato qui sotto prima che il liquido di raffreddamento raggiunga la temperatura impostata qui sotto</string>
+    <string name="settings_cold_engine_sub">Nel casco, quando dai gas prima che il motore sia caldo</string>
     <string name="settings_dash_no_icons">Il display della tua moto dice di non mostrare icone di stato</string>
     <string name="settings_dash_no_clock">Il display della tua moto dice che il telefono non può regolarne l’orologio</string>
     <string name="main_riding_notice">KawaNav è un aiuto alla guida, non un sistema di sicurezza. Indicazioni e curve possono arrivare tardi, mancare o essere sbagliate. Guida sempre secondo ciò che vedi sulla strada e tieni gli occhi su di essa.</string>
@@ -155,7 +165,7 @@
     <string name="settings_privacy_sub">Cosa fa KawaNav con i tuoi dati</string>
     <string name="settings_google_play">KawaNav su Google Play</string>
     <string name="settings_google_play_sub">Apre la pagina dell\'app nel Play Store</string>
-    <string name="settings_privacy_text">KawaNav non raccoglie dati personali: nessun account, nessuna pubblicità, nessuna analisi, nessun server proprio. Ciò che registra (giri con la traccia GPS, dati della moto, rifornimenti, manutenzione, impostazioni) resta sul tuo telefono.\n\nPosizione: usata solo sul telefono, per gli avvisi di curva, la navigazione e la registrazione dei giri, dopo l\'avvio automatico anche in background. Non viene inviata da nessuna parte.\n\nBluetooth: solo verso il cruscotto della tua moto.\n\nNotifiche: KawaNav legge le indicazioni di Google Maps e, per le icone sul cruscotto, il tipo di notifica arrivata (chiamata, messaggio, e-mail). Nulla di ciò viene salvato o inviato.\n\nI dati lasciano il telefono solo quando lo avvii tu:\n• Mappa: solo dopo che hai accettato, le sue immagini arrivano da openstreetmap.org, che vede la zona mostrata e il tuo indirizzo IP.\n• Ricerca di luoghi nel pianificatore: il testo cercato, o il punto che tocchi, va al servizio di localizzazione del telefono (sulla maggior parte dei telefoni quello di Google).\n• Apri in Google Maps: Google Maps riceve il luogo.\n• Le mappe offline vengono scaricate da download.geofabrik.de; non viene inviato nulla su di te.\n• Esporta e condividi: i file vanno solo dove li mandi tu.\n• Il backup di Android può conservare i tuoi dati con crittografia end-to-end nel tuo account Google; lo attivi o disattivi nelle impostazioni del telefono.</string>
+    <string name="settings_privacy_text">KawaNav non raccoglie dati personali: nessun account, nessuna pubblicità, nessuna analisi, nessun server proprio. Ciò che registra (giri con la traccia GPS, dati della moto, rifornimenti, manutenzione, impostazioni) resta sul tuo telefono.\n\nPosizione: usata solo sul telefono, per gli avvisi di curva, la navigazione e la registrazione dei giri, dopo l\'avvio automatico anche in background. Non viene inviata da nessuna parte.\n\nBluetooth: solo verso il cruscotto della tua moto.\n\nNotifiche: KawaNav legge le indicazioni di Google Maps e, per le icone sul cruscotto, il tipo di notifica arrivata (chiamata, messaggio, e-mail). Nulla di ciò viene salvato o inviato.\n\nI dati lasciano il telefono solo quando lo avvii tu:\n• Mappa: solo dopo che hai accettato, le sue immagini arrivano da openstreetmap.org, che vede la zona mostrata e il tuo indirizzo IP.\n• Ricerca di luoghi nel pianificatore: il testo cercato, o il punto che tocchi, va al servizio di localizzazione del telefono (sulla maggior parte dei telefoni quello di Google).\n• Apri nell\'app mappe: l\'app che scegli riceve il luogo.\n• Condiviso da Google Maps: il suo link breve viene aperto una volta su maps.app.goo.gl per sapere dove si trova il luogo.\n• Le mappe offline vengono scaricate da download.geofabrik.de; non viene inviato nulla su di te.\n• Esporta e condividi: i file vanno solo dove li mandi tu.\n• Il backup di Android può conservare i tuoi dati con crittografia end-to-end nel tuo account Google; lo attivi o disattivi nelle impostazioni del telefono.</string>
     <string name="settings_privacy_updates">La versione di GitHub chiede inoltre a github.com se c\'è una nuova versione, al massimo ogni 6 ore.</string>
     <string name="settings_privacy_contact">Domande sulla privacy: github.com/Darthbob/kawa-nav/issues</string>
     <string name="settings_about_version">Versione %1$s</string>
@@ -166,7 +176,7 @@
         <item quantity="other">%1$d file in Download/KawaNav</item>
     </plurals>
     <string name="settings_autostart_on_for">Attivo per %1$s</string>
-    <string name="settings_autostart_set_up_sub">Da configurare una volta vicino alla moto, quadro acceso, Rideology chiusa</string>
+    <string name="settings_autostart_set_up_sub">Da configurare una volta vicino alla moto, con il quadro acceso</string>
     <string name="settings_autostart_turn_off">Disattiva</string>
     <string name="settings_autostart_set_up">Configura</string>
     <string name="settings_free_mode_active">Attivo</string>
@@ -186,10 +196,10 @@
     <string name="settings_mobile_data_message">Non sei in Wi-Fi. Il file per %1$s può essere di diverse centinaia di MB. Scaricare comunque?</string>
     <string name="settings_delete_region_title">Eliminare %1$s?</string>
     <string name="settings_language">Lingua</string>
-    <string name="settings_language_sub">I testi dell’app e la sua voce. Predefinita di sistema: la lingua del telefono se KawaNav la ha, altrimenti inglese</string>
+    <string name="settings_language_sub">I testi dell’app e la sua voce</string>
     <string name="settings_language_system">Predefinita di sistema</string>
     <string name="settings_theme">Tema</string>
-    <string name="settings_theme_sub">Bianco o nero, con verde lime. Come il telefono: segue la modalità scura del telefono</string>
+    <string name="settings_theme_sub">Bianco o nero, con verde lime</string>
 
     <!-- Settings -->
     <string name="settings_pace_looking">Analisi dei tuoi giri…</string>
@@ -227,7 +237,7 @@
     <string name="main_range">Autonomia</string>
     <string name="main_fuel">Carburante</string>
     <string name="main_odometer">Contachilometri</string>
-    <string name="main_walk">Raggiungi la moto a piedi</string>
+    <string name="main_walk">Apri nell\'app mappe</string>
     <string name="main_dash_icons">Icone del display</string>
     <string name="main_no_parked">Ancora nessuna posizione di parcheggio: viene salvata quando il collegamento con la moto si interrompe</string>
     <string name="main_no_maps_app">Nessuna app di mappe trovata</string>
@@ -285,7 +295,7 @@
         <item quantity="many">%1$d impostazioni richiedono la tua attenzione</item>
         <item quantity="other">%1$d impostazioni richiedono la tua attenzione</item>
     </plurals>
-    <string name="main_pair_hint">Quadro acceso e Rideology chiusa, poi scegli la tua moto</string>
+    <string name="main_pair_hint">Quadro acceso e nessun’altra app collegata alla moto, poi scegli la tua moto</string>
     <string name="main_pair">Associa la tua moto</string>
     <string name="main_pair_button">Associa</string>
     <string name="turn_straight">Dritto</string>
@@ -436,6 +446,12 @@
     <string name="bike_parked_text">%1$s, %2$s · posizione entro circa %3$.0f m</string>
     <string name="bike_last_parked">Ultimo parcheggio</string>
     <string name="bike_parked">Parcheggiata</string>
+    <string name="bike_parked_pin">La mia moto</string>
+    <string name="bike_parked_open_with">Apri con</string>
+    <string name="maps_app_always">Usa sempre questa app</string>
+    <string name="settings_maps_app">App mappe</string>
+    <string name="settings_maps_app_sub">Dove si apre la posizione della moto parcheggiata</string>
+    <string name="settings_maps_app_ask">Chiedi ogni volta</string>
     <string name="bike_maintenance_due">In scadenza: %1$s</string>
     <string name="bike_last_fill">Ultimo rifornimento %1$s</string>
     <string name="bike_vin">VIN %1$s</string>
@@ -446,7 +462,7 @@
     <string name="bike_profile_no_mode">Questa moto non ha %1$s: la modalità di guida è rimasta com’era</string>
     <string name="bike_profile_replace_title">Sostituire il profilo «%1$s»?</string>
     <string name="bike_profile_delete_title">Eliminare il profilo «%1$s»?</string>
-    <string name="bike_name_note">Fino a %1$d byte, inviati con le impostazioni come Rideology invia il titolo di un’impostazione, e il nome con cui viene salvato un profilo. Non si sa ancora se il display lo mostri da qualche parte.</string>
+    <string name="bike_name_note">Fino a %1$d byte, inviati con le impostazioni come titolo di un’impostazione, e il nome con cui viene salvato un profilo. Non si sa ancora se il display lo mostri da qualche parte.</string>
     <string name="bike_send_message">Tutto questo va alla moto in un’unica scrittura:\n\n%1$s\n\nLa moto deve essere ferma, in folle e con l’acceleratore chiuso. KawaNav lo ricontrolla prima di inviare e rilegge le impostazioni dopo.</string>
     <string name="bike_not_sent">Non inviato: %1$s</string>
     <string name="bike_lamp_message_off">Il display accenderà la spia di cambiata a %1$,d giri/min, o per niente.</string>
@@ -459,7 +475,7 @@
     <string name="bike_not_connected">La moto non è collegata</string>
     <string name="bike_values_note">Valori come la moto li ha comunicati all’ultimo collegamento. Tocca il VIN per vederlo per intero.</string>
     <string name="bike_ride_settings">Impostazioni di guida</string>
-    <string name="bike_ride_settings_note">Scrive modalità di guida, potenza, KTRC e KQS sulla moto, come la schermata di tuning di Rideology, e un nome se ne dai uno. Vanno sempre insieme in un’unica scrittura: quelle che lasci come sono vanno come le ha la moto. Sport, Road e Rain impostano potenza e KTRC sui propri valori, come in Rideology; cambiane una e la modalità diventa Rider, che tiene le tue. Salvate come profilo, restano sul telefono per essere scelte e inviate di nuovo. La moto deve essere ferma, in folle e con l’acceleratore chiuso.</string>
+    <string name="bike_ride_settings_note">Scrive modalità di guida, potenza, KTRC e KQS sulla moto, e un nome se ne dai uno. Vanno sempre insieme in un’unica scrittura: quelle che lasci come sono vanno come le ha la moto. Sport, Road e Rain impostano potenza e KTRC sui propri valori; cambiane una e la modalità diventa Rider, che tiene le tue. Salvate come profilo, restano sul telefono per essere scelte e inviate di nuovo. La moto deve essere ferma, in folle e con l’acceleratore chiuso.</string>
     <string name="bike_profile">Profilo</string>
     <string name="bike_power">Potenza</string>
     <string name="bike_not_in_mode">Non fa parte della modalità di guida</string>
@@ -500,7 +516,7 @@
     <string name="bike_modes_four">Questa moto comunica 4 modalità di guida, quindi l’elenco si ferma a Rider.</string>
     <string name="bike_no_values">Ancora nessun valore</string>
     <string name="bike_no_values_sub">Avvia KawaNav e accendi il quadro: la moto invia i suoi valori quando è collegata.</string>
-    <string name="bike_modes_note">I nomi vengono da Rideology; il numero inviato dalla moto è tra parentesi. Mostrati solo dove la moto dice di avere l’impostazione.</string>
+    <string name="bike_modes_note">Il numero inviato dalla moto è tra parentesi. Mostrati solo dove la moto dice di avere l’impostazione.</string>
 
     <!-- Route planner: with values -->
     <string name="planner_shape_any">Qualsiasi forma</string>
@@ -600,10 +616,18 @@
     <string name="planner_planning">Pianificazione del percorso…</string>
     <string name="planner_finding_or_long_press">Ricerca della tua posizione… o tieni premuto sulla mappa per la partenza.</string>
     <string name="planner_planning_round_trip">Pianificazione di un giro ad anello…</string>
-    <string name="planner_no_saved">Ancora nessun percorso salvato: pianificane uno e tocca la stella per tenerlo.</string>
+    <string name="planner_no_saved">Ancora nessun percorso salvato: pianificane uno e tocca la stella per tenerlo, oppure importa un file GPX.</string>
     <string name="common_ok">OK</string>
-    <string name="planner_saved_routes_edit">Percorsi salvati (tieni premuto per modificare)</string>
-    <string name="planner_saving_failed">Salvataggio non riuscito</string>
+    <string name="planner_saved_routes_edit">Percorsi salvati (tieni premuto per rinominare, esportare o eliminare)</string>
+    <string name="planner_import">Importa GPX</string>
+    <string name="planner_export">Esporta come GPX</string>
+    <string name="planner_importing">Lettura del file…</string>
+    <string name="planner_imported">Importato «%1$s»</string>
+    <string name="planner_imported_name">Percorso importato</string>
+    <string name="planner_import_none">Nessun percorso in questo file. KawaNav legge file GPX con un percorso, una traccia o dei waypoint.</string>
+    <string name="planner_following">Segue una traccia</string>
+    <string name="planner_saved_track">traccia</string>
+    <string name="planner_follow_stop">Pianifica di nuovo tra partenza e destinazione</string>
 
     <!-- Ride: with values -->
     <string name="ride_distance_caption">Distanza · %1$s</string>
@@ -613,7 +637,7 @@
     <string name="ride_colours_none">Questo giro non ha %1$s dove ha una posizione: la traccia è grigia.</string>
     <string name="ride_track_note">Il punto verde è la partenza; lo zoom sul grafico attenua il resto del giro. Avvicina le dita o tocca due volte la mappa per lo zoom, trascinala per spostarti.</string>
     <string name="ride_chart_missing">questo giro non ha %1$s</string>
-    <string name="ride_chart_hint">Tocca la linea per vedere il secondo, avvicina le dita o tocca due volte per lo zoom</string>
+    <string name="ride_chart_hint">Tocca la linea per vedere il secondo; trascina le estremità della barra sotto per lo zoom, il centro per spostarti</string>
     <string name="ride_chart_marks">segni sotto: controllo di trazione (arancione), ABS (rosso)</string>
     <string name="ride_bends_none">nessuna</string>
     <plurals name="ride_bends">
@@ -630,8 +654,6 @@
     <string name="ride_bend_snap">gas spalancato di colpo</string>
     <string name="ride_bend_shifted">scalato</string>
     <string name="ride_grip_note">Ogni punto è un secondo di guida: di lato dalla piega, avanti e indietro dal cambio di velocità. Frenata più forte %1$.2f g, accelerazione più forte %2$.2f g, più laterale %3$.2f g.</string>
-    <string name="ride_economy">%1$.1f L/100 km su %2$,.1f km</string>
-    <string name="ride_economy_estimated">stimato dal consumo istantaneo: questa moto non invia un contatore del carburante</string>
     <string name="ride_legend">Minimo, media e massimo dei secondi in cui la moto lo ha inviato.</string>
     <string name="ride_legend_extremes">Minimo, media e massimo dei secondi in cui la moto lo ha inviato; dove una media non dice nulla (velocità di rotazione, slittamento), dal minimo al massimo.</string>
     <string name="ride_legend_economy">La media del consumo è la distanza divisa per i litri bruciati.</string>
@@ -695,11 +717,18 @@
     <string name="ride_export_gpx">Esporta GPX</string>
     <string name="ride_export_full">CSV (tutti i valori)</string>
     <string name="ride_export_raw">File grezzo</string>
-    <string name="ride_export_note">Il CSV ha le colonne di Rideology, così gli strumenti esistenti possono leggere il giro. «CSV (tutti i valori)» ha ogni valore che KawaNav registra, una colonna ciascuno — la stessa tabella che tiene l’app, che è anche ciò che dà «File grezzo», nel formato dell’app. GPX è una traccia per i programmi di mappe. Tutti finiscono in Download/KawaNav.</string>
+    <string name="ride_export_note">Il CSV ha le colonne consuete di un registro di guida, così altri strumenti possono leggere il giro. «CSV (tutti i valori)» ha ogni valore che KawaNav registra, una colonna ciascuno — la stessa tabella che tiene l’app, che è anche ciò che dà «File grezzo», nel formato dell’app. GPX è una traccia per i programmi di mappe. Scegli tu dove va ciascuno: in una cartella a tua scelta o a un\'altra app. Tutti tranne il primo si possono importare di nuovo nel diario di guida.</string>
+    <string name="ride_save_route">Salva come percorso</string>
+    <string name="ride_route_saved_title">Salvato come percorso</string>
+    <string name="ride_route_saved">«%1$s» è tra i percorsi salvati del pianificatore. La navigazione segue le strade di questo giro.</string>
+    <string name="ride_open_planner">Apri nel pianificatore</string>
     <string name="ride_recording_title">Questo giro è in registrazione</string>
     <string name="ride_recording_message">Termina prima il giro (il pulsante di registrazione nella Home), poi eliminalo.</string>
     <string name="ride_delete_title">Eliminare questo giro?</string>
     <string name="ride_delete_message">Il giro registrato e la sua traccia vengono rimossi dal telefono.</string>
+    <string name="ride_delete_day">Elimina giornata</string>
+    <string name="ride_delete_day_title">Eliminare l\'intera giornata?</string>
+    <string name="ride_delete_day_message">Tutti i giri di questa giornata e le loro tracce vengono rimossi dal telefono.</string>
     <string name="ride_export_failed">Esportazione non riuscita</string>
 
     <!-- Ride: names -->
@@ -781,6 +810,7 @@
         <item quantity="other">%1$d: %2$,.0f km · %3$d giri</item>
     </plurals>
     <string name="rides_recording_now">in registrazione ora</string>
+    <string name="rides_paused_now">in pausa</string>
     <string name="rides_recovered">recuperato dopo un riavvio</string>
     <string name="rides_track_lost">traccia persa</string>
     <string name="rides_max_speed">max %1$.0f km/h</string>
@@ -789,6 +819,12 @@
     <!-- Rides -->
     <string name="rides_title">Diario di guida</string>
     <string name="rides_note">I giri sono salvati solo sul telefono. Niente viene caricato da nessuna parte.</string>
+    <string name="rides_import">Importa un giro</string>
+    <string name="rides_imported">«%1$s» ora è nel diario di guida.</string>
+    <string name="rides_import_twice">Questo giro è già nel diario di guida.</string>
+    <string name="rides_import_none">Nessun giro in questo file. KawaNav legge i propri file dei giri (CSV con tutti i valori, file grezzo) e tracce GPX con gli orari.</string>
+    <string name="rides_import_no_times">Questa traccia non ha orari, quindi è un percorso e non un giro. Importala invece nel pianificatore di percorsi.</string>
+    <string name="common_file_unreadable">Impossibile leggere il file: %1$s</string>
     <string name="rides_this_week">Questa settimana</string>
     <string name="rides_this_month">Questo mese</string>
     <string name="rides_this_year">Quest’anno</string>
@@ -970,7 +1006,6 @@
     <string name="main_ride_recording_plain">Registrazione del giro</string>
     <string name="record_starting">Avvio di KawaNav e registrazione del giro</string>
     <string name="record_paused_title">Giro in pausa</string>
-    <string name="common_what_options">Cosa significano le opzioni?</string>
     <string name="bg_location_title">Posizione: «Consenti sempre»</string>
     <string name="bg_location_message">KawaNav rileva la tua posizione per mostrare gli avvisi delle curve sul display della moto e registrare il tuo giro, anche quando l’app è chiusa o non in uso: l’avvio automatico avvia KawaNav mentre il telefono è bloccato in tasca. La posizione viene elaborata solo sul telefono e non viene condivisa.\n\nNella schermata successiva scegli «Consenti sempre».\n\nSenza, le frecce di Google Maps funzionano comunque, ma gli avvisi delle curve iniziano solo dopo che apri KawaNav.</string>
 
@@ -1014,7 +1049,7 @@
     <string name="bridge_bluetooth_not_allowed">Bluetooth non consentito</string>
     <string name="bridge_pair_hint">Associa la moto una volta: «Associa la tua moto» nel banner arancione (quadro acceso).</string>
     <string name="bridge_several">Più Kawasaki sono associate a questo telefono. Configura «Avvio automatico» con la tua, accanto a essa con il quadro acceso, così KawaNav sa quale; o rimuovi l’altra nelle impostazioni Bluetooth.</string>
-    <string name="bridge_ignition">Accendi il quadro. Rideology deve essere chiusa: la moto parla con un’app alla volta.</string>
+    <string name="bridge_ignition">Accendi il quadro. Nessun’altra app deve essere collegata alla moto: parla con un’app alla volta.</string>
     <string name="bridge_no_turn_by_turn">Il display di questa moto comunica di non supportare le indicazioni di svolta, quindi frecce e curve non vengono inviate. Se funzionavano, attiva «Invia comunque frecce e icone» nelle Impostazioni.</string>
     <string name="bridge_no_status_icons">Il display di questa moto comunica di non avere icone di stato, quindi le icone di chiamata, mail e telefono non vengono inviate. «Invia comunque frecce e icone» nelle Impostazioni lo ignora.</string>
     <string name="bridge_reconnecting">Collegamento perso, riconnessione…</string>
@@ -1047,11 +1082,11 @@
     <string name="curves_gps_off">Il GPS è spento</string>
 
     <!-- Pairing -->
-    <string name="pair_looking">Ricerca della moto: quadro acceso, Rideology chiusa…</string>
-    <string name="pair_failed">Associazione non riuscita: quadro acceso, Rideology chiusa, poi riprova</string>
+    <string name="pair_looking">Ricerca della moto: quadro acceso, nessun’altra app collegata…</string>
+    <string name="pair_failed">Associazione non riuscita: quadro acceso, nessun’altra app collegata alla moto, poi riprova</string>
     <string name="pair_pairing">Associazione… conferma sul telefono (e sul display) se richiesto</string>
     <string name="pair_could_not_start">Impossibile avviare l’associazione: quadro acceso, poi riprova</string>
-    <string name="pair_no_bike">Nessuna moto scelta: quadro acceso, Rideology chiusa, poi riprova</string>
+    <string name="pair_no_bike">Nessuna moto scelta: quadro acceso, nessun’altra app collegata alla moto, poi riprova</string>
 
     <!-- Offline maps: with values -->
     <string name="offline_failed">Non riuscito: %1$s</string>
@@ -1201,4 +1236,69 @@
         <item quantity="many">%1$s, %2$d campioni</item>
         <item quantity="other">%1$s, %2$d campioni</item>
     </plurals>
+    <!-- Settings: the help sheet of a row's "?" (HelpSheet) -->
+    <string name="help_explain">Spiegazione: %1$s</string>
+    <string name="help_autostart_bike">Da configurare una volta sola, vicino alla moto con il quadro acceso e nessun’altra app collegata (la moto parla con un’app alla volta): così Android conosce la tua moto. Da quel momento KawaNav si avvia da solo quando accendi la moto, anche con il telefono bloccato in tasca, e si collega al display.\n\nDopo un avvio automatico si ferma anche da solo, quando la moto è assente da 5 minuti. Se fermi KawaNav a mano, aspetta che la moto venga spenta, al massimo un’ora, prima di riavviarsi da solo.</string>
+    <string name="help_autostart_helmet">Il tuo interfono si collega da solo al telefono quando lo accendi. Se lo scegli qui, questo avvia anche KawaNav, pure con il telefono bloccato: un secondo modo di partire nel caso l’avvio automatico con la moto non funzioni.\n\nMentre l’interfono è collegato, il display della moto mostra la sua icona delle cuffie. Con Spento, l’icona resta spenta.</string>
+    <string name="help_maps">Naviga con Google Maps come al solito: KawaNav legge le indicazioni di Maps e invia ogni svolta con la sua distanza al display della moto, così il telefono può restare in tasca. Serve l’accesso alle notifiche.\n\nSe disattivato, KawaNav ignora del tutto Maps e «Mostra le curve in arrivo» continua a funzionare durante la navigazione.</string>
+    <string name="help_free_mode">Senza navigazione, KawaNav segue la strada che stai percorrendo, come un motociclista senza mappa, e il display mostra cosa arriva: la prossima curva con la distanza dal suo inizio, una rotonda con l’uscita che prosegue sulla tua strada, oppure in rettilineo la freccia dritta con la distanza dalla prossima curva.\n\nA un incrocio resta sulla strada con lo stesso nome o numero. Servono le strade della zona scaricate (Mappe offline).</string>
+    <string name="help_nav_curves">Mentre Google Maps naviga, una curva prima della prossima svolta può prendere il display per un momento: da 300 m prima, poi torna la freccia di Maps. Una curva proprio alla prossima svolta di Maps resta a Maps.\n\nSolo strette: curve strette e tornanti. Tutte: ogni curva che conta secondo «Quali curve contano». Servono le strade scaricate.</string>
+    <string name="help_beeps">Invece delle parole, una curva fa un bip nell’orecchio dal suo lato; l’altro orecchio lo sente piano, così anche un interfono mono lo riproduce. Un bip per una curva leggera o normale, due per una stretta, tre per un tornante, più acuti e rapidi se vai troppo veloce per affrontarla.\n\nUn autovelox suona invece come una sirena, e l’avviso motore freddo come due toni lunghi e bassi.</string>
+    <string name="help_lookahead">Quanto in anticipo una curva o una rotonda ottiene la sua freccia sul display. Più lontano, il display mostra la freccia dritta con la distanza.\n\nUn anticipo più lungo mostra prima le curve; uno più corto tiene più a lungo la freccia dritta sulle strade con poche curve. 1000 m sono circa 36 secondi a 100 km/h.</string>
+    <string name="help_left_hand">Per i paesi in cui si guida a sinistra. Conta solo quando KawaNav deve leggere un’indicazione di Google Maps dal testo invece che dalla freccia, cosa rara: una rotonda viene allora mostrata in senso orario e un’uscita senza numero si conta dall’altro lato.\n\nSenza navigazione, KawaNav ricava il senso di una rotonda dalla strada stessa.</string>
+    <string name="help_battery_warnings">KawaNav avvisa quando la batteria a 12 V della moto risulta bassa a motore spento, o non viene caricata a motore acceso.\n\nEntrambe le letture della moto devono indicarlo, e di nuovo 20 secondi dopo, così il calo durante l’avviamento non è un avviso.</string>
+    <string name="help_clutch">Finché la frizione tiene, il motore fa un numero fisso di giri per ogni metro della ruota posteriore in ciascuna marcia. Dopo ogni giro registrato, KawaNav confronta le accelerazioni forti con la stessa marcia a gas leggero: una frizione che slitta fa salire di più i giri del motore.\n\nSe succede in due o più accelerazioni forti, una notifica lo segnala e apre il giro. Se disattivato, il giro mostra comunque il controllo.</string>
+    <string name="help_cold_engine">«%1$s» nel casco quando il motore supera i giri impostati qui sotto mentre il liquido di raffreddamento è ancora sotto la temperatura impostata qui sotto; con i bip, due toni lunghi e bassi. Al massimo una volta al minuto.\n\nUna volta che il motore è stato caldo, resta in silenzio finché la moto non è assente da 10 minuti o più, così una lunga discesa che raffredda il motore non lo fa scattare.</string>
+    <string name="help_cameras">Dagli autovelox nei dati delle mappe scaricate: mentre un autovelox è entro la distanza impostata, il telefono mostra una scheda e una notifica, e il display della moto mostra la sua bandierina di destinazione con i metri fino all’autovelox (non ha un’icona autovelox). Un autovelox accanto o dietro di te non viene segnalato di nuovo.\n\nI dati degli autovelox in OpenStreetMap sono incompleti, quindi non farci affidamento: i limiti di velocità valgono sempre. Verifica le regole dove guidi.</string>
+    <string name="help_camera_voice">Ogni autovelox viene anche annunciato nel casco quando arriva il suo avviso, con il limite di velocità se i dati della mappa lo riportano.\n\nCon «Bip invece delle parole» è una sirena bitonale, alto-basso in entrambe le orecchie, così non si confonde con i bip di una curva. Aspetta che finisca l’annuncio di una curva.</string>
+    <string name="help_ignore_caps">Quando si collega, il cruscotto dice al telefono cosa può mostrare: frecce di svolta, icone di stato. KawaNav gli crede e non invia ciò che il cruscotto dice di non poter mostrare.\n\nAlcuni cruscotti rispondono in modo sbagliato. Se frecce o icone funzionavano e poi hanno smesso, attiva questa opzione: KawaNav le invia comunque.</string>
+    <string name="help_ride_end">Quando la moto viene spenta, il giro termina dopo che è assente da 20 secondi. Con 5 o 15 minuti, una moto riaccesa prima di allora continua lo stesso giro, così una sosta per il rifornimento non lo divide.\n\nUn collegamento perso durante la guida conta come un’interruzione, non come lo spegnimento: KawaNav aspetta allora almeno 5 minuti, qualunque sia l’impostazione qui.</string>
+    <string name="help_ride_map">La mappa di OpenStreetMap sotto la traccia di un giro, nel pianificatore di percorsi e dove è parcheggiata la moto. Le sue immagini vengono scaricate da openstreetmap.org per la zona che guardi, che vede quella zona e il tuo indirizzo IP, e restano sul telefono per un po’.\n\nSe disattivata, la traccia viene disegnata su uno sfondo semplice e nulla lascia il telefono.</string>
+    <string name="help_offline_maps">Curve, autovelox, pianificatore di percorsi e navigazione funzionano solo dove le strade sono scaricate; durante la guida non viene scaricato nulla.\n\nCerca una regione in cui guidi e scaricala, meglio tramite Wi-Fi: il telefono la converte in tasselli stradali molto più piccoli. Le regioni si sommano, e appare Aggiorna quando ci sono dati più recenti.</string>
+    <string name="help_roads">Il tipo di percorso con cui parte il pianificatore di percorsi; puoi cambiarlo per ogni percorso nel pianificatore.\n\nPiù veloce prende le strade più rapide. Con curve rinuncia a un po’ di tempo per strade tortuose. Molte curve fa lunghe deviazioni per trovarle.</string>
+    <string name="planner_shared_finding">Cerco il luogo condiviso…</string>
+    <string name="planner_shared_title">Luogo condiviso</string>
+    <string name="planner_shared_none">KawaNav non ha trovato nessun luogo in ciò che è stato condiviso.</string>
+    <string name="planner_shared_failed">Impossibile aprire il link (%1$s). Il telefono è online?</string>
+    <string name="planner_outside_title">Non scaricata</string>
+    <string name="planner_outside_dest">La destinazione non è nelle tue mappe offline.</string>
+    <string name="planner_outside_start">La partenza non è nelle tue mappe offline.</string>
+    <string name="planner_outside_both">Né la partenza né la destinazione sono nelle tue mappe offline.</string>
+    <string name="planner_outside_via">Una tappa non è nelle tue mappe offline.</string>
+    <string name="planner_outside_way">Il percorso tra i tuoi punti esce dalle tue mappe offline.</string>
+    <string name="planner_outside_track">Il tracciato percorso esce dalle tue mappe offline.</string>
+    <string name="planner_outside_round_trip">La partenza del giro non è nelle tue mappe offline.</string>
+    <string name="planner_outside_finding">Cerco la regione da scaricare…</string>
+    <string name="planner_outside_download">Per pianificare e guidare qui offline, scarica:</string>
+    <string name="planner_outside_pick">Per pianificare e guidare qui offline, scarica la sua regione in Mappe offline.</string>
+    <string name="planner_region_size">%1$s · %2$d MB</string>
+    <string name="planner_download_region">Scarica %1$s</string>
+    <string name="planner_download_title">Scaricare %1$s?</string>
+    <string name="planner_download_text">%1$d MB da scaricare. Poi KawaNav prepara la regione sul telefono, il che può richiedere un po\' di tempo; Mappe offline mostra a che punto è. Meglio in Wi-Fi.</string>
+    <string name="planner_download_text_unknown">KawaNav scarica la regione e la prepara sul telefono, il che può richiedere un po\' di tempo; Mappe offline mostra a che punto è. Meglio in Wi-Fi.</string>
+    <string name="export_save_to">Salva in una cartella…</string>
+    <string name="export_share">Condividi…</string>
+    <string name="export_saved">Salvato: %1$s</string>
+    <string name="rides_filter">Mostra i giri</string>
+    <string name="rides_by_day">Per giorno</string>
+    <string name="rides_every_ride">Ogni giro a sé</string>
+    <string name="rides_today">Oggi</string>
+    <string name="rides_yesterday">Ieri</string>
+    <string name="rides_view_day">Vedi tutta la giornata</string>
+    <string name="ride_day_name">Giri del %1$s</string>
+    <string name="ride_day_rides">Giri di questo giorno</string>
+    <plurals name="rides_day_summary">
+        <item quantity="one">%1$d giro · %2$s · %3$s</item>
+        <item quantity="many">%1$d giri · %2$s · %3$s</item>
+        <item quantity="other">%1$d giri · %2$s · %3$s</item>
+    </plurals>
+    <plurals name="ride_day_when">
+        <item quantity="one">%1$d giro · %2$s – %3$s</item>
+        <item quantity="many">%1$d giri · %2$s – %3$s</item>
+        <item quantity="other">%1$d giri · %2$s – %3$s</item>
+    </plurals>
+    <string name="ride_chart_range">Tratto del giro mostrato nel grafico</string>
+    <string name="settings_regions_map">Mappa</string>
+    <string name="settings_regions_map_title">Regioni scaricate</string>
+    <string name="settings_regions_map_legend">Linee rosse: i confini delle regioni scaricate. Al loro interno si possono pianificare percorsi.</string>
 </resources>

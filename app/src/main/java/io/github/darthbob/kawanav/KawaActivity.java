@@ -286,6 +286,15 @@ public abstract class KawaActivity extends Activity {
      * The bar on top of a tab or screen: the title in the middle, a back arrow on the left when
      * {@code back} is given, and room for an action on the right.
      */
+    /** A header with two actions on the right (the title stays in the middle). */
+    protected LinearLayout headerBar(String title, View.OnClickListener back, View action, View second) {
+        LinearLayout r = headerBar(title, back, action);
+        // room for the second on the left as well, so the title keeps the middle
+        r.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(dp(Ui.TOUCH_MIN) * 2, dp(Ui.TOUCH_MIN)));
+        r.addView(second, r.getChildCount() - 1, new LinearLayout.LayoutParams(dp(Ui.TOUCH_MIN), dp(Ui.TOUCH_MIN)));
+        return r;
+    }
+
     protected LinearLayout headerBar(String title, View.OnClickListener back, View action) {
         LinearLayout r = row();
         r.setPadding(0, dp(Ui.SPACE2), 0, dp(Ui.SPACE2));
@@ -1009,59 +1018,237 @@ public abstract class KawaActivity extends Activity {
 
     /** A row with a switch: any change is stored and the bridge is told. */
     protected View switchRow(String title, String sub, String key, boolean byDefault) {
-        return switchRow(title, sub, key, byDefault, null);
+        return switchRow(title, sub, null, key, byDefault, null, null);
     }
 
     /** @param after run after the setting was stored (e.g. to tell the listener about a dash-icon change) */
     protected View switchRow(String title, String sub, String key, boolean byDefault, java.util.function.Consumer<Boolean> after) {
+        return switchRow(title, sub, null, key, byDefault, after, null);
+    }
+
+    /** @param help what the "?" after the title explains, or null for none */
+    protected View switchRow(String title, String sub, String key, boolean byDefault, java.util.function.Consumer<Boolean> after,
+                             Help help) {
+        return switchRow(title, sub, null, key, byDefault, after, help);
+    }
+
+    /**
+     * A setting that is on or off: its name (with the "?" of its help), a short line under it, the switch
+     * at the end. A tap anywhere on the row flips it.
+     *
+     * @param under a line under the text that the caller keeps up to date (a status), or null
+     */
+    protected View switchRow(String title, String sub, View under, String key, boolean byDefault,
+                             java.util.function.Consumer<Boolean> after, Help help) {
         LinearLayout r = settingRow();
-        LinearLayout t = column();
-        t.addView(itemTitle(title));
-        t.addView(secondary(sub));
-        r.addView(t, weight());
+        r.addView(rowText(r, title, sub, under, help), weight());
         Switch s = accentSwitch(prefs.getBoolean(key, byDefault));
         s.setOnCheckedChangeListener((b, on) -> {
             prefs.edit().putBoolean(key, on).apply();
             BridgeService.settingsChanged();
             if (after != null) after.accept(on);
         });
-        r.addView(s);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = dp(Ui.SPACE3);
+        r.addView(s, lp);
+        tappable(r, v -> s.toggle());
         return r;
     }
 
     protected View choiceRow(String title, String sub, String[] items, int selected, OnPos f) {
-        return choiceRow(title, sub, null, items, selected, f);
+        return choiceRow(title, sub, null, null, items, selected, f);
     }
 
-    /** With info: a link under the text opens it as explanation of the options. */
-    protected View choiceRow(String title, String sub, String info, String[] items, int selected, OnPos f) {
-        return choiceRow(title, sub, info, null, items, selected, f);
+    /** @param help what the "?" after the title explains, or null for none */
+    protected View choiceRow(String title, String sub, Help help, String[] items, int selected, OnPos f) {
+        return choiceRow(title, sub, help, null, items, selected, f);
     }
 
-    /** @param under a line under the text that the caller keeps up to date (a status), or null */
-    protected View choiceRow(String title, String sub, String info, View under, String[] items, int selected, OnPos f) {
+    /**
+     * A setting with a few choices: its name (with the "?" of its help) and a short line on the left, the
+     * chosen one on the right in the accent colour. A tap on the row opens the choices ({@link Sheet#choose}).
+     *
+     * @param under a line under the text that the caller keeps up to date (a status), or null
+     */
+    protected View choiceRow(String title, String sub, Help help, View under, String[] items, int selected, OnPos f) {
         LinearLayout r = settingRow();
-        LinearLayout t = column();
-        t.addView(itemTitle(title));
-        t.addView(secondary(sub));
-        if (under != null) t.addView(under);
-        if (info != null) {
-            TextView more = text(13, false);
-            more.setText(Lang.t(R.string.common_what_options));
-            more.setTextColor(Ui.accentText(night));
-            more.setPadding(0, dp(Ui.SPACE1), 0, dp(Ui.SPACE1));
-            more.setOnClickListener(v -> new AlertDialog.Builder(this)
-                    .setTitle(title)
-                    .setMessage(info)
-                    .setPositiveButton(Lang.t(R.string.common_ok), null)
-                    .show());
-            t.addView(more);
-        }
-        r.addView(t, weight());
-        Spinner s = spinner(items, selected);
-        s.setOnItemSelectedListener(onSelect(f));
-        r.addView(s, controlWidth());
+        r.addView(rowText(r, title, sub, under, help), weight());
+        int[] chosen = {Math.max(0, Math.min(items.length - 1, selected))};
+        TextView value = text(15, false);
+        value.setText(items[chosen[0]]);
+        value.setTextColor(Ui.accentText(night));
+        value.setGravity(Gravity.END);
+        value.setMaxWidth(dp(140));
+        value.setMaxLines(2);
+        value.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = dp(Ui.SPACE3);
+        r.addView(value, lp);
+        TextView more = chevron();
+        r.addView(more);
+        tappable(r, v -> Sheet.choose(this, value, title, items, chosen[0], pos -> {
+            if (pos == chosen[0]) return;
+            chosen[0] = pos;
+            value.setText(items[pos]);
+            f.on(pos);
+        }));
         return r;
+    }
+
+    /** The text of a settings row: its name with the "?" of its help, a short line, and a status line. */
+    private LinearLayout rowText(View row, String title, String sub, View under, Help help) {
+        LinearLayout t = column();
+        t.addView(rowTitle(row, title, help));
+        if (sub != null && !sub.isEmpty()) {
+            TextView s = secondary(sub);
+            s.setPadding(0, dp(2), 0, 0);
+            t.addView(s);
+        }
+        if (under != null) t.addView(under);
+        return t;
+    }
+
+    /** Makes a whole row react to a tap, with the ripple of a plain surface. */
+    protected void tappable(View row, View.OnClickListener l) {
+        row.setOnClickListener(l);
+        row.setBackground(new RippleDrawable(ColorStateList.valueOf(Ui.rippleOnPlain(night)), null,
+                new android.graphics.drawable.ColorDrawable(0xFFFFFFFF)));
+    }
+
+    /**
+     * What the "?" of a setting explains: a picture drawn for the help sheet's dark panel
+     * ({@code R.drawable.help_…}, 0 for none) and the text under it.
+     */
+    protected record Help(int picture, String text) {}
+
+    /** A setting's help: its picture and its text. */
+    protected static Help help(int picture, int text) {
+        return new Help(picture, Lang.t(text));
+    }
+
+    /**
+     * The name of a settings row. With help, a "?" follows the last word (it wraps with it): a tap on it, or
+     * near it, opens the help sheet out of it; a tap anywhere else is the row's. Screen readers get it as
+     * an action of the row.
+     */
+    protected TextView rowTitle(View row, String title, Help help) {
+        if (help == null) return itemTitle(title);
+        int size = dp(18), gap = dp(6);
+        float slop = dp(Ui.SPACE3);
+        android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder(title).append('\u00A0');
+        int at = s.length();
+        s.append('?');
+        // the title's own touch: a tap on the "?" (or near it) is its click, anything else goes to the row
+        TextView t = new TextView(this) {
+            private final android.graphics.RectF mark = new android.graphics.RectF();
+
+            private boolean onMark(float x, float y) {
+                android.text.Layout l = getLayout();
+                if (l == null) return false;
+                int line = l.getLineForOffset(at);
+                float left = l.getPrimaryHorizontal(at) + getTotalPaddingLeft() + gap;
+                mark.set(left, l.getLineTop(line) + getTotalPaddingTop(), left + size, l.getLineBottom(line) + getTotalPaddingTop());
+                return x >= mark.left - slop && x <= mark.right + slop && y >= mark.top - slop && y <= mark.bottom + slop;
+            }
+
+            @Override
+            public boolean onTouchEvent(android.view.MotionEvent e) {
+                if (!onMark(e.getX(), e.getY())) return super.onTouchEvent(e);
+                if (e.getAction() == android.view.MotionEvent.ACTION_UP) performClick();
+                return true;
+            }
+
+            @Override
+            public boolean performClick() {
+                super.performClick();
+                int[] on = new int[2];
+                getLocationOnScreen(on);
+                if (mark.isEmpty()) onMark(0, 0);
+                Sheet.help(KawaActivity.this, on[0] + mark.centerX(), on[1] + mark.centerY(), title, help);
+                return true;
+            }
+        };
+        t.setTextSize(15);
+        t.setTextColor(Ui.ink(night));
+        android.graphics.drawable.Drawable q = getDrawable(R.drawable.ic_help);
+        if (q == null) {
+            t.setText(title);
+            return t;
+        }
+        q = q.mutate();
+        q.setTint(Ui.ink(night)); // the title's colour: white in the dark theme, near black in the light one
+        android.graphics.drawable.InsetDrawable icon = new android.graphics.drawable.InsetDrawable(q, gap, 0, 0, 0);
+        icon.setBounds(0, 0, size + gap, size);
+        s.setSpan(new android.text.style.ImageSpan(icon, android.text.style.DynamicDrawableSpan.ALIGN_CENTER), at, at + 1,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        t.setText(s);
+        t.setContentDescription(title); // the "?" is the row's action for a screen reader, not a word to read
+        String label = Lang.t(R.string.help_explain, title);
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.action_explain, label));
+            }
+
+            @Override
+            public boolean performAccessibilityAction(View host, int action, android.os.Bundle args) {
+                if (action != R.id.action_explain) return super.performAccessibilityAction(host, action, args);
+                int[] at2 = new int[2];
+                t.getLocationOnScreen(at2);
+                Sheet.help(KawaActivity.this, at2[0] + t.getWidth() / 2f, at2[1] + t.getHeight() / 2f, title, help);
+                return true;
+            }
+        });
+        return t;
+    }
+
+    /**
+     * Settings that only matter while another one is on: indented under it with a thin line, and folded
+     * away while it is off. Add the rows to {@link #rows} with {@link #addRow}, the {@link #box} to the
+     * group right after the setting they depend on.
+     */
+    protected final class Dependents {
+        final LinearLayout rows;
+        final LinearLayout box;
+
+        Dependents(boolean shown) {
+            box = column();
+            View d = new View(KawaActivity.this);
+            d.setBackgroundColor(Ui.divider(night));
+            LinearLayout.LayoutParams dl = matchWrap();
+            dl.height = Math.max(1, dp(1));
+            box.addView(d, dl);
+            LinearLayout indent = row();
+            indent.setGravity(Gravity.NO_GRAVITY);
+            View line = new View(KawaActivity.this);
+            GradientDrawable lb = new GradientDrawable();
+            lb.setColor(Ui.brand(night));
+            lb.setAlpha(110);
+            lb.setCornerRadius(dp(1));
+            line.setBackground(lb);
+            LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(dp(2), ViewGroup.LayoutParams.MATCH_PARENT);
+            ll.setMargins(dp(Ui.SPACE1), dp(Ui.SPACE3), dp(Ui.SPACE3), dp(Ui.SPACE3));
+            indent.addView(line, ll);
+            rows = column();
+            indent.addView(rows, weight());
+            box.addView(indent, matchWrap());
+            show(shown);
+        }
+
+        void show(boolean on) {
+            box.setVisibility(on ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    /** A group whose rows fold and unfold smoothly (see {@link Dependents}). */
+    protected LinearLayout foldingGroup() {
+        LinearLayout c = group();
+        android.animation.LayoutTransition t = new android.animation.LayoutTransition();
+        t.enableTransitionType(android.animation.LayoutTransition.CHANGING);
+        t.setDuration(220);
+        c.setLayoutTransition(t);
+        return c;
     }
 
     /** A drop-down: the closed view is a quiet value, the open list has full-height rows. */
@@ -1227,5 +1414,226 @@ public abstract class KawaActivity extends Activity {
         } catch (android.content.ActivityNotFoundException e) {
             Logger.log("No app for the Play Store page: " + e);
         }
+    }
+
+    // ------------------------------------------------------------------ files
+
+    /** Files bigger than this are not read (a GPX of a very long ride is a few MB). */
+    protected static final int MAX_IMPORT_BYTES = 64 * 1024 * 1024;
+
+    /** The answer of Android's "save as" screen: where {@link #pendingExport} goes. */
+    private static final int SAVE_FILE = 49;
+    /** The file waiting for the rider to choose where it goes. */
+    private byte[] pendingExport;
+
+    /**
+     * Exports a file where the rider chooses: into a folder they pick (Android's "save as" screen: the phone,
+     * a memory card, a cloud drive), or to another app (share). The folder picked last opens next time.
+     */
+    protected void export(String name, String mime, byte[] bytes) {
+        new AlertDialog.Builder(this)
+                .setTitle(name)
+                .setItems(new String[]{Lang.t(R.string.export_save_to), Lang.t(R.string.export_share)}, (d, which) -> {
+                    if (which == 0) {
+                        saveAs(name, mime, bytes);
+                    } else if (saveAndShare(name, mime, bytes) == null) {
+                        android.widget.Toast.makeText(this, Lang.t(R.string.ride_export_failed), android.widget.Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton(Lang.t(R.string.common_cancel), null)
+                .show();
+    }
+
+    private void saveAs(String name, String mime, byte[] bytes) {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(mime).putExtra(Intent.EXTRA_TITLE, name);
+        String last = Hub.prefs(this).getString(Hub.KEY_EXPORT_FOLDER, null);
+        if (last != null) i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.net.Uri.parse(last));
+        pendingExport = bytes;
+        try {
+            startActivityForResult(i, SAVE_FILE);
+        } catch (android.content.ActivityNotFoundException e) {
+            // no "save as" screen on this phone: Download/KawaNav and the share menu, as before
+            Logger.log("No save-as screen: " + e);
+            pendingExport = null;
+            if (saveAndShare(name, mime, bytes) == null) {
+                android.widget.Toast.makeText(this, Lang.t(R.string.ride_export_failed), android.widget.Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != SAVE_FILE) return;
+        byte[] bytes = pendingExport;
+        pendingExport = null;
+        if (result != RESULT_OK || data == null || data.getData() == null || bytes == null) return;
+        android.net.Uri uri = data.getData();
+        new Thread(() -> {
+            String name = pickedName(uri);
+            boolean ok;
+            // "wt": an existing file the rider chose to replace is written anew, not over its start
+            try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                if (out == null) throw new java.io.IOException("no stream");
+                out.write(bytes);
+                ok = true;
+                Logger.log("Exported " + name + " (" + bytes.length + " bytes) to a chosen folder");
+            } catch (java.io.IOException | RuntimeException e) {
+                Logger.log("Export to a chosen folder failed: " + e);
+                ok = false;
+            }
+            boolean saved = ok;
+            runOnUiThread(() -> {
+                if (saved) Hub.prefs(this).edit().putString(Hub.KEY_EXPORT_FOLDER, uri.toString()).apply();
+                android.widget.Toast.makeText(this, saved ? Lang.t(R.string.export_saved, name)
+                        : Lang.t(R.string.ride_export_failed), android.widget.Toast.LENGTH_LONG).show();
+            });
+        }, "export").start();
+    }
+
+    /** The bike's parked place as a geo: link, with "My motorcycle" as its name; null when none is known. */
+    static android.net.Uri parkedPlace() {
+        BikeData.Place p = Hub.bike.parked;
+        if (p == null) return null;
+        String at = String.format(java.util.Locale.ROOT, "%.6f,%.6f", p.lat, p.lon);
+        return android.net.Uri.parse("geo:" + at + "?q=" + at
+                + "(" + android.net.Uri.encode(Lang.t(R.string.bike_parked_pin)) + ")");
+    }
+
+    /** The apps that can show a place, by name. */
+    protected List<android.content.pm.ResolveInfo> mapsApps() {
+        android.content.pm.PackageManager pm = getPackageManager();
+        List<android.content.pm.ResolveInfo> apps = new ArrayList<>(pm.queryIntentActivities(
+                new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("geo:0,0?q=0,0")), 0));
+        apps.removeIf(r -> getPackageName().equals(r.activityInfo.packageName));
+        apps.sort((x, y) -> String.valueOf(x.loadLabel(pm)).compareToIgnoreCase(String.valueOf(y.loadLabel(pm))));
+        return apps;
+    }
+
+    static String component(android.content.pm.ResolveInfo r) {
+        return new android.content.ComponentName(r.activityInfo.packageName, r.activityInfo.name).flattenToString();
+    }
+
+    /**
+     * Where the bike was parked, in a maps app: the one chosen to always open it, the only one there is, or
+     * the one the rider picks in a card (which can make it the one to always use). A toast when no place
+     * is known yet.
+     */
+    protected void walkToBike() {
+        android.net.Uri geo = parkedPlace();
+        if (geo == null) {
+            android.widget.Toast.makeText(this, Lang.t(R.string.main_no_parked), android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        List<android.content.pm.ResolveInfo> apps = mapsApps();
+        String always = prefs.getString(Hub.KEY_MAPS_APP, null);
+        for (android.content.pm.ResolveInfo r : apps) {
+            if (component(r).equals(always)) {
+                openIn(r, geo);
+                return;
+            }
+        }
+        if (always != null) prefs.edit().remove(Hub.KEY_MAPS_APP).apply(); // that app is gone
+        if (apps.isEmpty()) {
+            android.widget.Toast.makeText(this, Lang.t(R.string.main_no_maps_app), android.widget.Toast.LENGTH_SHORT).show();
+        } else if (apps.size() == 1) {
+            openIn(apps.get(0), geo);
+        } else {
+            Sheet.apps(this, Lang.t(R.string.bike_parked_open_with), apps, (r, keep) -> {
+                if (keep) prefs.edit().putString(Hub.KEY_MAPS_APP, component(r)).apply();
+                openIn(r, geo);
+            });
+        }
+    }
+
+    private void openIn(android.content.pm.ResolveInfo r, android.net.Uri geo) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, geo)
+                    .setComponent(new android.content.ComponentName(r.activityInfo.packageName, r.activityInfo.name)));
+        } catch (RuntimeException e) {
+            Logger.log("Maps app failed: " + e);
+            android.widget.Toast.makeText(this, Lang.t(R.string.main_no_maps_app), android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * Writes the file into Download/KawaNav and offers to share it. Returns its name as saved, or null
+     * when it could not be written.
+     */
+    protected String saveAndShare(String name, String mime, byte[] bytes) {
+        android.content.ContentValues v = new android.content.ContentValues();
+        v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name);
+        v.put(android.provider.MediaStore.Downloads.MIME_TYPE, mime);
+        v.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/KawaNav");
+        android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        if (uri == null) return null;
+        try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+            if (out == null) throw new java.io.IOException("no stream");
+            out.write(bytes);
+        } catch (java.io.IOException e) {
+            Logger.log("Export failed: " + e);
+            getContentResolver().delete(uri, null, null);
+            return null;
+        }
+        Logger.log("Exported " + name + " (" + bytes.length + " bytes)");
+        Intent share = new Intent(Intent.ACTION_SEND).setType(mime)
+                .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(Intent.createChooser(share, Lang.t(R.string.planner_share, name)));
+        } catch (android.content.ActivityNotFoundException e) {
+            android.widget.Toast.makeText(this, Lang.t(R.string.planner_gpx_saved, name), android.widget.Toast.LENGTH_LONG).show();
+        }
+        return name;
+    }
+
+    /** Asks the rider for a file (any type: phones do not agree on one for GPX); the answer comes to onActivityResult. */
+    protected void pickFile(int request) {
+        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        try {
+            startActivityForResult(pick, request);
+        } catch (android.content.ActivityNotFoundException e) {
+            Logger.log("No file picker: " + e);
+        }
+    }
+
+    /** The picked file's text (UTF-8). Blocks: not on the main thread. */
+    protected String readPicked(android.net.Uri uri) throws java.io.IOException {
+        try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new java.io.IOException("no stream");
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[65536];
+            for (int n; (n = in.read(buf)) > 0; ) {
+                out.write(buf, 0, n);
+                if (out.size() > MAX_IMPORT_BYTES) throw new java.io.IOException("file too big");
+            }
+            byte[] b = out.toByteArray();
+            // a gzipped file (a ride's own file as kept on the phone) is read as its content
+            if (b.length > 2 && (b[0] & 0xFF) == 0x1F && (b[1] & 0xFF) == 0x8B) {
+                try (java.io.InputStream z = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(b))) {
+                    java.io.ByteArrayOutputStream un = new java.io.ByteArrayOutputStream();
+                    for (int n; (n = z.read(buf)) > 0; ) {
+                        un.write(buf, 0, n);
+                        if (un.size() > MAX_IMPORT_BYTES) throw new java.io.IOException("file too big");
+                    }
+                    b = un.toByteArray();
+                }
+            }
+            return new String(b, java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    /** The picked file's name as the rider sees it, or "". */
+    protected String pickedName(android.net.Uri uri) {
+        try (android.database.Cursor c = getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                String n = c.getString(0);
+                return n == null ? "" : n;
+            }
+        } catch (RuntimeException e) {
+            Logger.log("No name for the picked file: " + e);
+        }
+        return "";
     }
 }

@@ -12,6 +12,10 @@ import java.util.Locale;
  * Routes saved in the planner, one small text file each. A file keeps what was asked for (the points,
  * the route kind and what to avoid), not the line: opening it plans the route again on the downloaded
  * roads, which gives the same route as long as the regions are the same.
+ *
+ * A route kept from a ride or a GPX track is the line itself ({@link Saved#track}): opening it follows
+ * that line on the roads ({@link TrackRoute}) instead of planning anew; its points are then only the
+ * line's start and end, for the list.
  */
 public final class SavedRoutes {
 
@@ -25,8 +29,14 @@ public final class SavedRoutes {
         public double km;
         /** Start, via points and destination; a round trip's start, corners and start again. */
         public final List<Places.Place> points = new ArrayList<>();
+        /** The line to follow, {lat, lon} each; empty for a planned route. */
+        public final List<double[]> track = new ArrayList<>();
         /** Where it is kept (null until saved). */
         public File file;
+
+        public boolean isTrack() {
+            return track.size() >= 2;
+        }
 
         public RouteProfile profile() {
             return new RouteProfile(kind, avoidMotorways, avoidTolls, avoidUnpaved);
@@ -46,6 +56,7 @@ public final class SavedRoutes {
         sb.append("avoid_unpaved=").append(s.avoidUnpaved).append('\n');
         sb.append("km=").append(String.format(Locale.ROOT, "%.1f", s.km)).append('\n');
         for (Places.Place p : s.points) sb.append("point=").append(Places.line(p)).append('\n');
+        for (double[] t : s.track) sb.append(String.format(Locale.ROOT, "t=%.6f,%.6f", t[0], t[1])).append('\n');
         return sb.toString();
     }
 
@@ -66,6 +77,12 @@ public final class SavedRoutes {
                     case "avoid_tolls": s.avoidTolls = Boolean.parseBoolean(v); break;
                     case "avoid_unpaved": s.avoidUnpaved = Boolean.parseBoolean(v); break;
                     case "km": s.km = Double.parseDouble(v); break;
+                    case "t": {
+                        int comma = v.indexOf(',');
+                        if (comma > 0) s.track.add(new double[]{Double.parseDouble(v.substring(0, comma)),
+                                Double.parseDouble(v.substring(comma + 1))});
+                        break;
+                    }
                     case "point": {
                         Places.Place p = Places.place(line.substring(eq + 1));
                         if (p != null) s.points.add(p);

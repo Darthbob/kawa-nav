@@ -19,7 +19,18 @@ public final class RideRecorder implements android.location.LocationListener {
     /** The ride is longer than this: stop it (Rideology's limit is 24 h). */
     private static final long MAX_RIDE_MS = 24 * 60 * 60_000L;
     /** Stop when the phone is that low and not charging, like Rideology. */
-    private static final int MIN_BATTERY_PERCENT = 10;
+    /** Below this charge (not charging) no ride is recorded, unless the rider set a limit of their own. */
+    static final int MIN_BATTERY_PERCENT = 10;
+    /** The limits the rider can pick ({@link Hub#KEY_RIDE_BATTERY_MIN}); 0: until the phone is empty. */
+    static final int[] BATTERY_LIMITS = {0, 5, 10, 15, 20, 25, 30};
+    static final int BATTERY_LIMIT_DEFAULT = 5;
+
+    /** The charge at or below which no ride is recorded: the rider's own limit, or 10 %. */
+    static int batteryLimit(Context context) {
+        android.content.SharedPreferences p = Hub.prefs(context);
+        return p.getBoolean(Hub.KEY_RIDE_BATTERY_CUSTOM, false)
+                ? p.getInt(Hub.KEY_RIDE_BATTERY_MIN, BATTERY_LIMIT_DEFAULT) : MIN_BATTERY_PERCENT;
+    }
     /** Refuse to start with less free space than this. */
     private static final long MIN_FREE_BYTES = 50_000_000;
     /** A GPS fix counts as current this long. */
@@ -86,6 +97,8 @@ public final class RideRecorder implements android.location.LocationListener {
     public String start(boolean manual) {
         if (state != IDLE) return "a ride is already running";
         if (context.getFilesDir().getUsableSpace() < MIN_FREE_BYTES) return Lang.t(R.string.record_no_space);
+        // it would end at its first second (see sample): not started, so no empty ride is left behind
+        if (lowBattery(context)) return Lang.t(R.string.ride_end_battery);
         ride = new Ride();
         ride.id = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(new java.util.Date());
         ride.name = Ride.defaultName(System.currentTimeMillis());
@@ -179,11 +192,16 @@ public final class RideRecorder implements android.location.LocationListener {
         ride.state = "done";
         store.close();
         ride.summarize(store.samples(ride.id));
-        store.save(ride);
-        store.compact(ride.id);
+        boolean empty = ride.samples == 0;
+        if (empty) {
+            store.delete(ride.id); // not a single second recorded: nothing to keep in the riding log
+        } else {
+            store.save(ride);
+            store.compact(ride.id);
+        }
         stopGps();
         Logger.log("Ride: finished (" + reason + "), " + ride.samples + " samples, " + ride.distance()
-                + ", " + ride.duration());
+                + ", " + ride.duration() + (empty ? ", deleted (empty)" : ""));
         String name = ride.name;
         String line = RideStats.summaryLine(ride);
         Ride finished = ride;
@@ -191,7 +209,7 @@ public final class RideRecorder implements android.location.LocationListener {
         state = IDLE;
         Hub.rideId = null; // nothing is being written any more, so the ride is deletable again
         // what the ride came to, where the rider will see it (the recording itself is over by then)
-        if (!line.isEmpty()) {
+        if (!empty && !line.isEmpty()) {
             BridgeService.announceRide(context, name.isEmpty() ? Ride.defaultName(finished.start) : name,
                     line, finished.id);
         }
@@ -270,7 +288,7 @@ public final class RideRecorder implements android.location.LocationListener {
             finish("24 hours reached");
             return;
         }
-        if (lowBattery()) {
+        if (lowBattery(context)) {
             finish("phone battery low");
             return;
         }
@@ -379,7 +397,8 @@ public final class RideRecorder implements android.location.LocationListener {
 
         store.append(s);
         samples++;
-        if (now - lastSaveAt >= 60_000) saveSummary();
+        // often enough that the ride list and the ride screen show a ride being recorded nearly as it is
+        if (now - lastSaveAt >= 10_000) saveSummary();
     }
 
     /** Writes the summary while the ride goes on, so the list shows its length and distance. */
@@ -405,14 +424,15 @@ public final class RideRecorder implements android.location.LocationListener {
         store.save(ride);
     }
 
-    private boolean lowBattery() {
+    /** The phone is at {@link #batteryLimit} or less and not charging: no ride is recorded then. */
+    static boolean lowBattery(Context context) {
         android.os.BatteryManager bm = context.getSystemService(android.os.BatteryManager.class);
         int percent = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
         android.content.Intent battery = context.registerReceiver(null,
                 new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
         boolean charging = battery != null
                 && battery.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0;
-        return !charging && percent > 0 && percent <= MIN_BATTERY_PERCENT;
+        return !charging && percent > 0 && percent <= batteryLimit(context);
     }
 
     /** Auto-start: with the bike connected and moving (its speed or, without it, the GPS speed). */

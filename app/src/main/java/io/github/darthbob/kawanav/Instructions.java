@@ -63,9 +63,11 @@ public final class Instructions {
             int prev = r.states[i - 1], cur = r.states[i];
             double at = r.stateFrom[i];
             while (via < r.vias.length - 1 && r.vias[via] <= at + 0.5) {
-                if (!r.roundTrip) list.add(new Maneuver(Kind.VIA, 0, via + 1, r.vias[via], 44 + Math.min(via, 11), ""));
+                if (!r.hidesVias()) list.add(new Maneuver(Kind.VIA, 0, via + 1, r.vias[via], 44 + Math.min(via, 11), ""));
                 via++;
             }
+            // a via point in the middle of a road: the same road on in the same direction, no turn
+            if (prev == cur) continue;
             int pe = RouteGraph.edgeOf(prev), ce = RouteGraph.edgeOf(cur);
             int pf = g.flags(pe), cf = g.flags(ce);
             boolean prb = RouteGraph.roundabout(pf), crb = RouteGraph.roundabout(cf);
@@ -146,7 +148,7 @@ public final class Instructions {
             list.add(new Maneuver(kind, side, 0, at, turnId(kind, side), road));
         }
         while (via < r.vias.length - 1) {
-            if (!r.roundTrip) list.add(new Maneuver(Kind.VIA, 0, via + 1, r.vias[via], 44 + Math.min(via, 11), ""));
+            if (!r.hidesVias()) list.add(new Maneuver(Kind.VIA, 0, via + 1, r.vias[via], 44 + Math.min(via, 11), ""));
             via++;
         }
         list.add(new Maneuver(Kind.ARRIVE, 0, 0, r.length, 43, ""));

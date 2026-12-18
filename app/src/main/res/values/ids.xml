@@ -3,4 +3,6 @@
     <!-- a page's scroll view: with an id Android keeps its position when the screen is recreated
          (the theme changed in the settings) -->
     <item name="page_scroll" type="id" />
+    <!-- the screen-reader action of a settings row that opens its help -->
+    <item name="action_explain" type="id" />
 </resources>

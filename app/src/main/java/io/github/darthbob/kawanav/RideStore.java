@@ -55,7 +55,7 @@ public final class RideStore {
         dir.mkdirs();
     }
 
-    /** Waits for the store's own thread: tests only (the app never blocks on a ride write). */
+    /** Waits for the store's own thread: tests, and an import (never the recorder: it must not block). */
     void awaitIdle() {
         try {
             io.submit(() -> { }).get(10, java.util.concurrent.TimeUnit.SECONDS);
@@ -472,6 +472,40 @@ public final class RideStore {
 
     private static double round(double v) {
         return v != v ? 0 : Math.round(v * 100) / 100.0;
+    }
+
+    /**
+     * Adds a ride from elsewhere (an imported file) as a finished one: its samples gzipped, then its
+     * summary. False when the log has a ride with its id already (the same ride, imported twice or
+     * recorded here). Blocks: not on the main thread.
+     */
+    public boolean add(Ride r, List<RideTsv.Sample> samples) throws IOException {
+        if (!addSamples(r.id, samples)) return false;
+        save(r);
+        awaitIdle();
+        return true;
+    }
+
+    /** The samples of a ride from elsewhere, gzipped; false when the log has a ride with the id already. */
+    boolean addSamples(String id, List<RideTsv.Sample> samples) throws IOException {
+        synchronized (LOCK) {
+            if (new File(dir, id + ".json").exists() || tsv(id).exists() || gz(id).exists()) return false;
+            File tmp = new File(dir, id + ".tsv.gz.tmp");
+            try (Writer w = new java.io.OutputStreamWriter(new java.util.zip.GZIPOutputStream(
+                    new java.io.FileOutputStream(tmp)), java.nio.charset.StandardCharsets.UTF_8)) {
+                w.write(RideTsv.magic() + "\n");
+                w.write(RideTsv.header() + "\n");
+                for (RideTsv.Sample s : samples) w.write(s.line() + "\n");
+            } catch (IOException e) {
+                tmp.delete();
+                throw e;
+            }
+            if (!tmp.renameTo(gz(id))) {
+                tmp.delete();
+                throw new IOException("cannot rename " + tmp);
+            }
+        }
+        return true;
     }
 
     /** Renames a ride. */

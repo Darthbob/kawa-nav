@@ -1,6 +1,33 @@
 {
   "versions": [
     {
+      "version": "1.6.0",
+      "changes": [
+        "The settings are grouped by what they are for, with shorter texts; a setting that only matters while another one is on sits under it and folds away while that one is off",
+        "The offline maps in the settings have a Map button that shows where the downloaded regions are",
+        "A bar under a ride's chart sets the stretch shown: drag its ends to zoom in and its middle to move along the ride",
+        "The Bike tab shows where the bike is parked on the map, if you accepted the map",
+        "Walk to the bike is now Open in maps app: you pick the app that shows the place, and can make it the one always used (Settings, Offline maps, Maps app)",
+        "The ride being recorded has a red dot in the riding log (an orange pause sign while paused), and the log and its screen keep up with it while it runs",
+        "A ride is deleted with the trash icon at the top, next to renaming it",
+        "With the phone battery low, the record button says so instead of leaving an empty ride in the log at each tap",
+        "A setting of its own sets down to which phone battery charge a ride is recorded, also until it is empty",
+        "Dragging along a ride's chart keeps going when the finger drifts up or down, instead of scrolling the page",
+        "A ride's consumption is a tile in its overview, in the unit chosen in the settings",
+        "Settings opened from another screen, such as Autostart from Home, light up twice where they are",
+        "A choice in the settings shows the chosen value and opens its choices with a tap",
+        "A question mark after a setting's name opens an explanation with a picture of what it does",
+        "A recorded ride can be saved as a route: the planner then follows the roads you rode",
+        "Saved routes can be exported and imported as GPX; a GPX track from another app is followed as it is",
+        "An exported ride or route can be saved to a folder of your choice instead of only being shared",
+        "The riding log groups the rides of a day with several rides, and the merge icon shows them as one ride, where the trash icon at the top deletes them all; the filter button at the top lists every ride on its own",
+        "Rides can be imported into the riding log: KawaNav's own ride files and GPX tracks with times",
+        "When a route's start, destination or a via point lies outside your offline maps, the route planner says so and names the region to download, with a button to download it",
+        "A place shared from Google Maps to KawaNav opens the route planner with that place as the destination",
+        "A via point on the road you ride along is no longer announced as a U-turn"
+      ]
+    },
+    {
       "version": "1.5.3",
       "changes": [
         "Large countries such as India can be downloaded as offline maps: they no longer stop with \"region too large for this phone\"",

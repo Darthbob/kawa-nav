@@ -30,6 +30,11 @@
          engine for the spoken curve warnings -->
     <queries>
         <package android:name="com.google.android.apps.maps" />
+        <!-- the maps apps the parked bike's place can open in (KawaActivity.mapsApps) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
@@ -122,6 +127,27 @@
             android:label="Route planner"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <!-- a place shared with KawaNav (Google Maps' Share) or a geo: link opened with it:
+             the planner opens on it (ShareActivity shows nothing) -->
+        <activity
+            android:name=".ShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="geo" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".NavActivity"

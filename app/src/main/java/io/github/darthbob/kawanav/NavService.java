@@ -218,7 +218,7 @@ public class NavService extends Service implements LocationListener {
      * destination. While a new route is still being computed, it waits for it.
      */
     private void skipVia() {
-        if (navigator == null || lastMoveFix == null || navigator.route().roundTrip) return;
+        if (navigator == null || lastMoveFix == null || navigator.route().hidesVias()) return;
         if (rerouting) {
             main.postDelayed(this::skipVia, 1000);
             return;
@@ -249,6 +249,7 @@ public class NavService extends Service implements LocationListener {
                 req.leftHandTraffic = lh;
                 next = new Router(graph).route(req);
                 next.roundTrip = old.roundTrip;
+                next.followsTrack = old.followsTrack;
             } catch (Exception e) {
                 Logger.log("Navigation: no new route (" + e.getMessage() + ")");
             }

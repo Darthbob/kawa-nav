@@ -469,6 +469,29 @@ public final class RouteMapView extends View {
         invalidate();
     }
 
+    /** Shows all the regions' borders ({@link #setBorders}); false when there are none or no size yet. */
+    public boolean fitBorders() {
+        double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (double[] b : borderBoxes) {
+            minX = Math.min(minX, b[0]);
+            minY = Math.min(minY, b[1]);
+            maxX = Math.max(maxX, b[2]);
+            maxY = Math.max(maxY, b[3]);
+        }
+        if (minX > maxX || getWidth() == 0) return false;
+        float pad = density * 24;
+        double w = Math.max(1, getWidth() - 2 * pad), h = Math.max(1, getHeight() - 2 * pad);
+        double span = Math.max((maxX - minX) / w, (maxY - minY) / h);
+        targetPpw = 0;
+        ppw = span <= 0 ? tilePx * (1 << 10) : Math.max(tilePx * 4, Math.min(tilePx * (1 << 14), 1 / span));
+        cx = (minX + maxX) / 2;
+        cy = (minY + maxY) / 2;
+        follow = false;
+        aim();
+        invalidate();
+        return true;
+    }
+
     /** {lat, lon} of the view's centre. */
     public double[] centre() {
         return new double[]{lat(cy), cx * 360 - 180};

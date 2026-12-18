@@ -136,6 +136,17 @@ public final class TrackView extends View {
         invalidate();
     }
 
+    /**
+     * More of the same ride (it is being recorded): its new seconds are drawn, and the view stays where the
+     * rider zoomed or moved it (else the whole ride is fitted again).
+     */
+    public void grow(List<RideTsv.Sample> samples) {
+        this.samples = samples;
+        project();
+        if (!moved) fit();
+        invalidate();
+    }
+
     /** Starts drawing OpenStreetMap's map under the track (the rider just accepted it). */
     public void showMap() {
         if (tiles == null) tiles = new MapTiles(getContext(), this::postInvalidateOnAnimation);
